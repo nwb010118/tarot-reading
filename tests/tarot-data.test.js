@@ -153,7 +153,7 @@ console.log('All 78 cards have valid a/b pool structure for upright/reversed, 6 
 // 2026-09-08 categories 랜덤화 설계 참고)
 // ---------------------------------------------------------------------------
 
-const BOILERPLATE_SUFFIXES = ['시기입니다', '것입니다', '있어요', '좋습니다', '됩니다', '합니다', '해보세요', '주세요', '두세요', '하세요', '보세요', '세요'];
+const BOILERPLATE_SUFFIXES = ['시기입니다', '것입니다', '있어요', '있습니다', '좋습니다', '됩니다', '합니다', '해보세요', '주세요', '두세요', '하세요', '보세요', '세요'];
 const stripBoilerplateSuffix = makeStripBoilerplateSuffix(BOILERPLATE_SUFFIXES);
 const PARTICLES = ['에게는', '에서', '으로', '에게', '을', '를', '이', '가', '은', '는', '의', '에', '와', '과', '도', '만', '로'];
 const stem = makeStem(PARTICLES);
