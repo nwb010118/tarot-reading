@@ -5,7 +5,8 @@
 }
 html body .ny { max-width: 620px; margin: 0 auto; color: var(--ink-soft); font-size: 17px; line-height: 1.8; }
 .ny p { margin: 0 0 1em; }
-.ny h1, .ny h2, .ny h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.02em; line-height: 1.4; }
+.ny-keep { white-space: nowrap; }
+.ny h1, .ny h2, .ny h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.02em; line-height: 1.4; text-wrap: balance; }
 .ny h4 { margin: 0 0 8px; color: var(--ink); font-size: 19px; font-weight: 650; line-height: 1.5; }
 .ny .ny-hint { margin: 14px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .ny-han { font-family: var(--font-serif); font-weight: 500; color: var(--gold); }
