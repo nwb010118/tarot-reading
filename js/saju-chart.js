@@ -1,12 +1,12 @@
 // 사주표: 여덟 글자 사이의 관계와 신살을 찾고, 색 칸과 해석이 있는 표를 그린다.
 // 간지·십성·12운성 같은 기본 계산은 js/saju-calc.js를 그대로 쓴다. 신살은 이름 풀이로만 쓰고 길흉을 판정하지 않는다.
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./saju-calc.js'), require('../data/saju-chart-text.js').SAJU_CHART_TEXT);
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./saju-calc.js'), require('../data/saju-chart-text.js').SAJU_CHART_TEXT, require('../data/saju-guide-text.js').SAJU_GUIDE_TEXT);
   else root.SajuChart = factory({
     CHEONGAN: CHEONGAN, JIJI: JIJI, JIJI_ELEMENT: JIJI_ELEMENT, getStemElement: getStemElement, getSipsin: getSipsin, getJijanggan: getJijanggan,
     getTwelveLifeStage: getTwelveLifeStage, getNapjeong: getNapjeong, getGanjiIndex: getGanjiIndex, getElementCounts: getElementCounts, findSolarTermMoment: findSolarTermMoment
-  }, SAJU_CHART_TEXT);
-})(typeof self !== 'undefined' ? self : this, function (calc, text) {
+  }, SAJU_CHART_TEXT, SAJU_GUIDE_TEXT);
+})(typeof self !== 'undefined' ? self : this, function (calc, text, guide) {
   const HANJA_STEM = '甲乙丙丁戊己庚辛壬癸';
   const HANJA_BRANCH = '子丑寅卯辰巳午未申酉戌亥';
   const ELEMENT_CLASS = { 목: 'el-wood', 화: 'el-fire', 토: 'el-earth', 금: 'el-metal', 수: 'el-water' };
@@ -201,22 +201,51 @@
   function stemTile(idx, cls, named) { return tile(HANJA_STEM[idx], named ? calc.CHEONGAN[idx] : '', calc.getStemElement(idx), cls); }
   function branchTile(idx, cls, named) { return tile(HANJA_BRANCH[idx], named ? calc.JIJI[idx] : '', calc.JIJI_ELEMENT[idx], cls); }
   function label(sipsin) { return text.plain[sipsin] + ' · ' + sipsin; }
+  function para(body, cls) { return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + body + '</p>'; }
+  function terms(rows) { return '<dl class="sc-terms">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; }
+  function hasFinal(word) { return (word.charCodeAt(word.length - 1) - 0xAC00) % 28 !== 0; }
+  function josa(word, withFinal, without) { return word + (hasFinal(word) ? withFinal : without); }
 
+  // 왜 그런 십성 이름이 붙었는지 나와 그 글자의 기운으로 설명한다
+  function whyTenGod(dayStem, element, sipsin) {
+    const me = calc.getStemElement(dayStem);
+    const group = SIPSIN_GROUP[sipsin];
+    if (group === '비겁') return '나도 ' + ELEMENT_PLAIN[me] + ', 이 글자도 ' + josa(ELEMENT_PLAIN[element], '이라서 ', '라서 ') + guide.bond[group] + '.';
+    const like = { 식상: guide.feeds[me], 인성: guide.feeds[element], 재성: guide.tames[me], 관성: guide.tames[element] }[group];
+    return '나는 ' + ELEMENT_PLAIN[me] + ', 이 글자는 ' + ELEMENT_PLAIN[element] + '입니다. ' + like + ' ' + guide.bond[group] + '.';
+  }
+
+  // 한 기둥을 자리의 뜻 → 위 글자 → 아래 글자 → 힘의 단계 순서로 푼다
   function seatReading(saju, seat) {
     const day = saju.day.stemIdx;
     const p = saju[seat];
     const below = branchSipsin(day, p.branchIdx);
+    const above = seat === 'day' ? null : calc.getSipsin(day, p.stemIdx);
     const stage = calc.getTwelveLifeStage(day, p.branchIdx);
-    const row = function (t, body) { return '<p><span class="sc-role">' + t + '</span>' + body + '</p>'; };
-    let body;
-    if (seat === 'day') body = row('위 글자 · 나', text.ilgan[day]) + row('아래 글자 · ' + label(below), text.dayBranch[below]);
-    else {
-      const above = calc.getSipsin(day, p.stemIdx);
-      body = above === below ? row('위아래 글자 · ' + label(above), text.seatSipsin[seat][above] + ' 두 글자가 같은 뜻이라 더 또렷합니다.')
-        : row('위 글자 · ' + label(above), text.seatSipsin[seat][above]) + row('아래 글자 · ' + label(below), text.seatSipsin[seat][below]);
-    }
-    return '<b class="sc-title">' + text.seat[seat].title + '</b>' + body +
-      '<p class="sc-meta">' + calc.CHEONGAN[p.stemIdx] + calc.JIJI[p.branchIdx] + '의 12운성은 ' + stage + ', ' + text.stage[stage] + '입니다.</p>';
+    const part = function (role, name, bodies) { return '<div class="sc-part"><span class="sc-role">' + role + '</span><b>' + name + '</b>' + bodies.map(function (b) { return para(b); }).join('') + '</div>'; };
+    const stemName = HANJA_STEM[p.stemIdx] + ' ' + calc.CHEONGAN[p.stemIdx];
+    const branchName = HANJA_BRANCH[p.branchIdx] + ' ' + calc.JIJI[p.branchIdx];
+    const same = above === below;
+    const reading = seat === 'day' ? text.dayBranch[below] : text.seatSipsin[seat][below];
+    return '<b class="sc-title">' + text.seat[seat].title + '</b>' + para(guide.seatAbout[seat]) +
+      (seat === 'day' ? part('위 글자', stemName + ' · 나', [text.ilgan[day]])
+        : part('위 글자', stemName + '(' + text.image[p.stemIdx] + ') · ' + label(above), [whyTenGod(day, calc.getStemElement(p.stemIdx), above) + ' ' + guide.tenGod[above], text.seatSipsin[seat][above]])) +
+      part('아래 글자', branchName + ' · ' + label(below), [guide.branch[p.branchIdx]].concat(
+        same ? ['위 글자와 같은 ' + josa(below, '이라', '라') + ' 위에서 읽은 뜻이 더 또렷합니다.'] : [whyTenGod(day, calc.JIJI_ELEMENT[p.branchIdx], below) + ' ' + guide.tenGod[below], reading])) +
+      part('힘의 단계(12운성)', stage, [guide.stage[stage]]) + para(guide.stageAbout, 'sc-meta');
+  }
+
+  // 사주를 처음 보는 사람이 표를 읽기 전에 알아 둘 것
+  function renderIntro() {
+    return '<details class="sc-fold sc-intro" open><summary>사주가 처음이라면 먼저 읽어 보세요</summary>' + terms(guide.steps) + para(guide.stepsNote, 'sc-sub') + '</details>';
+  }
+
+  // 본문에 나온 어려운 말만 골라 뜻을 붙인다
+  function renderTerms(html) {
+    const rows = guide.terms.filter(function (t) { return html.indexOf(t[0]) !== -1; });
+    if (!rows.length) return '';
+    return '<details class="sc-fold"><summary>위 글에 나온 어려운 말 풀이 <span>' + rows.length + '개</span></summary>' +
+      terms(rows.map(function (t) { return [t[0] === '의 결' ? '결' : t[0], t[1]]; })) + '</details>';
   }
 
   function mostGroups(saju) {
@@ -252,24 +281,31 @@
       mostGroups(saju).map(function (g) { return '<p>' + text.most[g] + '</p>'; }).join('') +
       '<div class="sc-bar" role="img" aria-label="오행 ' + ELEMENTS.map(function (el) { return ELEMENT_PLAIN[el] + ' ' + counts[el] + '개'; }).join(', ') + '">' +
       present.map(function (el) { return '<span class="' + ELEMENT_CLASS[el] + '" style="flex:' + counts[el] + '">' + ELEMENT_PLAIN[el] + ' ' + counts[el] + '</span>'; }).join('') + '</div>' +
-      '<p class="sc-sub">' + (missing.length ? missing.map(function (el) { return text.missing[el]; }).join(' ') : text.noMissing) + '</p></section>';
+      para(guide.elementAbout + (missing.length ? '' : ' ' + text.noMissing), 'sc-sub') + '<ul class="sc-elements">' +
+      ELEMENTS.map(function (el) {
+        const n = counts[el];
+        return '<li><span class="sc-el ' + ELEMENT_CLASS[el] + '">' + ELEMENT_PLAIN[el] + ' ' + n + '</span><p>' + guide.element[el].about + ' ' +
+          (n === 0 ? text.missing[el] : n >= 3 ? guide.element[el].many : guide.element[el].some) + '</p></li>';
+      }).join('') + '</ul></section>';
   }
 
   function renderRelations(saju) {
     const rows = findRelations(saju);
     const told = {};
-    if (!rows.length) return '<section class="saju-chart"><h4>글자끼리의 사이</h4><p>' + text.noRelation + '</p></section>';
-    return '<section class="saju-chart"><h4>글자끼리의 사이</h4><p class="sc-sub">부딪히는 글자는 나쁜 징조가 아니라, 두 마음이 함께 있는 자리입니다.</p><ul class="sc-rel">' +
+    const explained = {};
+    if (!rows.length) return '<section class="saju-chart"><h4>글자끼리의 사이</h4><p class="sc-sub">' + guide.relationAbout + '</p><p>' + text.noRelation + '</p></section>';
+    return '<section class="saju-chart"><h4>글자끼리의 사이</h4><p class="sc-sub">' + guide.relationAbout + ' 부딪히는 글자는 나쁜 징조가 아니라, 두 마음이 함께 있는 자리입니다.</p><ul class="sc-rel">' +
       rows.map(function (r) {
         // 나(날)와 이어진 쌍을 먼저 읽는다
         const main = r.seats.find(function (p) { return p.indexOf('day') !== -1; }) || r.seats[0];
         const type = r.types[0];
         // 같은 관계가 또 나오면 조언은 되풀이하지 않는다
         const body = told[type] ? text.relation[type][1].split('. ')[0] + '.' : text.relation[type][1];
+        const what = r.types.filter(function (t) { return !explained[t]; }).map(function (t) { explained[t] = true; return para('<b>' + t + '</b> ' + guide.relationWhat[t], 'sc-what'); }).join('');
         told[type] = true;
         const where = r.seats.map(function (p) { return p.map(function (s) { return SEAT_SHORT[s]; }).join('·'); }).join(', ');
         return '<li><span class="sc-pair">' + r.letters.split('').map(function (c, i) { return tile(c, '', r.elements[i], 'sc-mini'); }).join('') + '</span>' +
-          '<div><b>' + text.relation[type][0] + '<small>' + r.types.join(', ') + ' · ' + where + '</small></b><p>' +
+          '<div><b>' + text.relation[type][0] + '<small>' + r.types.join(', ') + ' · ' + where + '</small></b>' + what + '<p>' +
           body.replace('{pair}', text.pair[pairName(main[0], main[1])]) + '</p></div></li>';
       }).join('') + '</ul></section>';
   }
@@ -296,18 +332,18 @@
 
   function renderSinsal(saju) {
     const all = collectSinsal(saju);
-    const group = function (title, order, open) {
+    const group = function (title, about, order, open) {
       const rows = all.filter(function (r) { return order.indexOf(r.name) !== -1; });
       if (!rows.length) return '';
-      return '<details class="sc-fold"' + (open ? ' open' : '') + '><summary>' + title + ' <span>' + rows.length + '개</span></summary><dl class="sc-sinsal">' + rows.map(function (r) {
+      return '<details class="sc-fold"' + (open ? ' open' : '') + '><summary>' + title + ' <span>' + rows.length + '개</span></summary>' + para(about, 'sc-sub') + '<dl class="sc-sinsal">' + rows.map(function (r) {
         const where = Object.keys(r.basis).length
           ? ['year', 'day'].filter(function (b) { return r.basis[b]; }).map(function (b) { return SEAT_SHORT[b] + ' 기준 ' + seatNames(r.basis[b]); }).join(', ')
           : seatNames(r.seats);
-        return '<div><dt>' + (r.name === '년살' ? '년살(도화살)' : r.name) + '<small>' + where + '</small></dt><dd>' + text.sinsal[r.name] + '</dd></div>';
+        return '<div><dt>' + (r.name === '년살' ? '년살(도화살)' : r.name) + '<small>' + where + '</small></dt><dd><span class="sc-name">이름 뜻: ' + guide.sinsal[r.name][0] + '</span>' + guide.sinsal[r.name][1] + ' ' + text.sinsal[r.name] + '</dd></div>';
       }).join('') + '</dl></details>';
     };
-    return '<section class="saju-chart"><h4>내 신살</h4><p class="sc-sub">옛사람이 글자의 짝에 붙인 별명입니다. 이름이 무서워도 사고나 불운을 뜻하지 않고, 많다고 더 좋거나 나쁘지도 않습니다.</p>' +
-      group('도움과 재주의 이름', NOBLE_ORDER, true) + group('성격과 습관의 이름', TRAIT_ORDER) + group('움직임을 보는 12신살', TWELVE_SINSAL) + '</section>';
+    return '<section class="saju-chart"><h4>내 신살</h4><p class="sc-sub">옛사람이 글자의 짝에 붙인 별명입니다. 이름이 무서워도 사고나 불운을 뜻하지 않고, 많다고 더 좋거나 나쁘지도 않습니다. ' + guide.sinsalSeat + '</p>' +
+      group('도움과 재주의 이름', guide.sinsalGroup.noble, NOBLE_ORDER, true) + group('성격과 습관의 이름', guide.sinsalGroup.trait, TRAIT_ORDER) + group('움직임을 보는 12신살', guide.sinsalGroup.twelve, TWELVE_SINSAL) + '</section>';
   }
 
   // items: [{ stemIdx, branchIdx, label, title, current }]
@@ -315,7 +351,7 @@
     const day = saju.day.stemIdx;
     const found = items.findIndex(function (x) { return x.current; });
     const selected = found === -1 ? 0 : found;
-    return '<section class="saju-chart"><h4>' + heading + '</h4><p class="sc-sub">' + sub + '</p><div class="sc-group" data-group><div class="sc-flow" data-flow="' + kind + '">' +
+    return '<section class="saju-chart"><h4>' + heading + '</h4><p>' + guide.flowAbout[kind] + '</p><p class="sc-sub">' + sub + '</p><div class="sc-group" data-group><div class="sc-flow" data-flow="' + kind + '">' +
       items.map(function (x, i) {
         return '<button type="button" class="sc-step' + (x.current ? ' current' : '') + '" data-pick="' + i + '" aria-pressed="' + (i === selected) + '"><span>' + x.label + '</span>' +
           '<span class="sc-duo">' + stemTile(x.stemIdx, 'sc-half') + branchTile(x.branchIdx, 'sc-half') + '</span><span>' + (x.current ? '<em>지금</em>' : calc.getSipsin(day, x.stemIdx)) + '</span></button>';
@@ -325,20 +361,32 @@
         const below = branchSipsin(day, x.branchIdx);
         const clash = mod(x.branchIdx - saju.day.branchIdx, 12) === 6;
         const names = [twelveSinsal(saju.year.branchIdx, x.branchIdx)].concat(specialSinsal(saju, x));
-        return '<div data-panel="' + i + '"' + (i === selected ? '' : ' hidden') + '><b class="sc-title">' + x.title + ' · ' + text.plain[above] + '</b><p>' + text.flow[kind][above] + ' ' +
-          (above === below ? '위아래 글자가 같은 뜻이라 이 주제가 더 또렷합니다.' : '바탕에는 ‘' + text.plain[below] + '’도 함께 놓입니다.') +
-          (clash ? ' 내 날의 아래 글자와 마주 보는 때라, 생활을 바꿀 일은 서두르지 않는 편이 좋습니다.' : '') + '</p><p class="sc-meta">' +
-          calc.CHEONGAN[x.stemIdx] + calc.JIJI[x.branchIdx] + ' · ' + above + (above === below ? '' : josaGwa(above) + ' ' + below) + ' · 12운성 ' + calc.getTwelveLifeStage(day, x.branchIdx) + ' · 신살 ' + names.join(', ') + '</p></div>';
+        const group = SIPSIN_GROUP[above];
+        const child = kind === 'daeun' ? x.startAge < 15 : x.age < 15;
+        const elder = kind === 'daeun' && x.startAge >= 65;
+        const stage = calc.getTwelveLifeStage(day, x.branchIdx);
+        const main = child ? guide.child[group] : text.flow[kind][above] + ' ' +
+          (above === below ? '위아래 글자가 같은 뜻이라 이 주제가 더 또렷합니다.' : kind === 'daeun' ? guide.below[below] : '바탕에는 ‘' + text.plain[below] + '’도 함께 놓입니다.');
+        const areas = child || !guide.area[kind] ? '' : elder ? para(guide.elder[group])
+          : terms(guide.area[kind][above].map(function (t, n) { return [guide.areaLabel[n], t]; })) + para(guide.areaNote, 'sc-meta');
+        const words = [
+          [calc.CHEONGAN[x.stemIdx] + calc.JIJI[x.branchIdx], '이때 들어오는 두 글자의 이름입니다. ' + (calc.getStemElement(x.stemIdx) === calc.JIJI_ELEMENT[x.branchIdx] ? '위아래 글자가 모두 ' : '위 글자는 ' + ELEMENT_PLAIN[calc.getStemElement(x.stemIdx)] + ', 아래 글자는 ') + ELEMENT_PLAIN[calc.JIJI_ELEMENT[x.branchIdx]] + '입니다.'],
+          [above, whyTenGod(day, calc.getStemElement(x.stemIdx), above) + ' ' + guide.tenGod[above]]
+        ].concat(above === below ? [] : [[below, whyTenGod(day, calc.JIJI_ELEMENT[x.branchIdx], below) + ' ' + guide.tenGod[below]]],
+          [['12운성 ' + stage, guide.stage[stage]]], names.map(function (n) { return [n, '이름 뜻은 ‘' + guide.sinsal[n][0] + '’입니다. ' + text.sinsal[n]]; }));
+        return '<div data-panel="' + i + '"' + (i === selected ? '' : ' hidden') + '><b class="sc-title">' + x.title + ' · ' + text.plain[above] + '</b>' + para(main) +
+          (clash ? para('내 날의 아래 글자와 마주 보는 때라, 생활을 바꿀 일은 서두르지 않는 편이 좋습니다.') : '') + areas +
+          '<details class="sc-fold sc-why"><summary>왜 이렇게 풀이했나요?</summary>' + terms(words) + '</details></div>';
       }).join('') + '</div></div></section>';
   }
-  function josaGwa(word) { return (word.charCodeAt(word.length - 1) - 0xAC00) % 28 ? '과' : '와'; }
+  function renderNoTime() { return '<section class="saju-chart"><h4>앞으로의 흐름</h4>' + para(guide.noTime) + '</section>'; }
 
   function renderDetails(saju) {
     const day = saju.day.stemIdx;
     const seats = seatsOf(saju);
     const row = function (name, fn) { return '<tr><th scope="row">' + name + '</th>' + seats.map(function (s) { return '<td>' + fn(saju[s], s) + '</td>'; }).join('') + '</tr>'; };
     const names = function (list) { return list.map(function (b) { return calc.JIJI[b]; }).join('·'); };
-    return '<details class="fortune-tables sc-details"><summary>만세력 자세한 표 보기</summary><table class="sc-table"><thead><tr><th></th>' +
+    return '<details class="fortune-tables sc-details"><summary>만세력 자세한 표 보기</summary><p class="sc-sub">위에서 풀어 드린 내용을 전문가가 쓰는 표로 모았습니다. 줄 이름의 뜻은 표 아래에 있습니다.</p><table class="sc-table"><thead><tr><th></th>' +
       seats.map(function (s) { return '<th scope="col">' + SEAT_SHORT[s] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       row('간지', function (p) { return calc.CHEONGAN[p.stemIdx] + calc.JIJI[p.branchIdx]; }) +
       row('천간 십성', function (p, s) { return s === 'day' ? '나' : calc.getSipsin(day, p.stemIdx); }) +
@@ -351,7 +399,12 @@
       row('12신살<br>날 기준', function (p) { return twelveSinsal(saju.day.branchIdx, p.branchIdx); }) +
       row('귀인과 살', function (p, s) { return specialSinsal(saju, p, s).join('<br>') || '없음'; }) +
       '</tbody></table><p class="sc-sub">공망은 해 기준 ' + names(gongmang(saju.year)) + ', 날 기준 ' + names(gongmang(saju.day)) + '입니다.' +
-      (saju.hour ? ' 월령은 ' + calc.CHEONGAN[monthRuler(saju)] + '입니다.' : '') + ' 신살은 책과 만세력마다 규칙이 조금씩 달라 다른 곳과 다를 수 있습니다.</p></details>';
+      (saju.hour ? ' 월령은 ' + calc.CHEONGAN[monthRuler(saju)] + '입니다.' : '') + ' 신살은 책과 만세력마다 규칙이 조금씩 달라 다른 곳과 다를 수 있습니다.</p>' +
+      '<h5 class="sc-title">표에 나온 말 풀이</h5>' + terms(guide.tableAbout) +
+      '<h5 class="sc-title">내 납음의 뜻</h5>' + terms(seats.map(function (s) {
+        const p = saju[s];
+        return [SEAT_SHORT[s] + ' · ' + calc.getNapjeong(p.stemIdx, p.branchIdx), guide.napeum[Math.floor(calc.getGanjiIndex(p.stemIdx, p.branchIdx) / 2)] + '에 빗댄 이름입니다.'];
+      })) + '</details>';
   }
 
   // 누른 칸의 설명만 보여 준다. 화면에 붙인 뒤 한 번 부른다.
@@ -371,6 +424,6 @@
     });
   }
 
-  return { twelveSinsal: twelveSinsal, gongmang: gongmang, specialSinsal: specialSinsal, findRelations: findRelations, monthRuler: monthRuler, collectSinsal: collectSinsal,
+  return { renderIntro: renderIntro, renderTerms: renderTerms, renderNoTime: renderNoTime, twelveSinsal: twelveSinsal, gongmang: gongmang, specialSinsal: specialSinsal, findRelations: findRelations, monthRuler: monthRuler, collectSinsal: collectSinsal,
     renderChart: renderChart, renderRelations: renderRelations, renderSinsal: renderSinsal, renderFlow: renderFlow, renderDetails: renderDetails, bind: bind, JIJANGGAN: JIJANGGAN };
 });

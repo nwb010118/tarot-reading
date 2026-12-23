@@ -1356,14 +1356,14 @@
       const daeunList = getDaeunList(saju.month.stemIdx, saju.month.branchIdx, direction, startAge).map(function (d) {
         return Object.assign({ label: d.startAge + '세', title: d.startAge + '~' + d.endAge + '세', current: currentAge >= d.startAge && currentAge <= d.endAge }, d);
       });
-      flowHtml = SajuChart.renderFlow('daeun', '10년마다의 흐름 (대운)', '세는나이로 ' + startAge + '세부터 10년씩 바뀝니다. 칸을 누르면 풀이가 나옵니다.', daeunList, saju);
+      flowHtml = SajuChart.renderFlow('daeun', '10년마다의 흐름 (대운)', '세는나이로 ' + startAge + '세부터 10년씩 바뀝니다. 세는나이는 태어난 해를 1세로 세는 나이입니다. 칸을 누르면 풀이가 나옵니다.', daeunList, saju);
 
       const activeDaeun = daeunList.find(function (d) { return d.current; });
       if (activeDaeun) {
         const seunList = getSeunList(input.year + activeDaeun.startAge - 1, 10).map(function (s) {
-          return Object.assign({ label: String(s.year), title: s.year + '년(' + (s.year - input.year + 1) + '세)', current: s.year === today.getFullYear() }, s);
+          return Object.assign({ label: String(s.year), title: s.year + '년(' + (s.year - input.year + 1) + '세)', age: s.year - input.year + 1, current: s.year === today.getFullYear() }, s);
         });
-        flowHtml += SajuChart.renderFlow('seun', '해마다의 흐름 (세운)', '지금 지나는 10년을 한 해씩 나눠 봅니다. 해는 입춘에 바뀝니다.', seunList, saju);
+        flowHtml += SajuChart.renderFlow('seun', '해마다의 흐름 (세운)', '지금 지나는 10년을 한 해씩 나눠 봅니다. 사주에서는 1월 1일이 아니라 2월 4일 무렵인 입춘에 해가 바뀝니다.', seunList, saju);
 
         // 월운은 호스트 시간대와 무관하게 KST의 입춘 기준 연도를 사용한다.
         const kstCalendarYear = new Date(today.getTime() + 9 * 60 * 60 * 1000).getUTCFullYear();
@@ -1373,7 +1373,7 @@
           const month = (w.monthOffset + 1) % 12 + 1;
           return Object.assign({ label: month + '월', title: (month === 1 ? wolunYear + 1 : wolunYear) + '년 ' + month + '월', current: w.monthOffset === currentMonthOffset }, w);
         });
-        flowHtml += SajuChart.renderFlow('wolun', wolunYear + '년 달마다의 흐름 (월운)', '달은 1일이 아니라 매달 4일에서 9일 사이의 절기에 바뀝니다.', wolunList, saju);
+        flowHtml += SajuChart.renderFlow('wolun', wolunYear + '년 달마다의 흐름 (월운)', '달은 1일이 아니라 매달 4일에서 9일 사이의 절기에 바뀝니다. 절기는 해의 위치로 한 해를 나눈 날입니다.', wolunList, saju);
       }
     }
 
@@ -1389,15 +1389,16 @@
 
     const voiceKey = [JSON.stringify(input), selectedGender, selectedCategory, selectedSubChoice, selectedPeriod].join('|');
     summaryEl.innerHTML = '<h3>' + heading + '</h3>' + ilganPlainLine(ilgan) + renderOwnerIntro('saju', voiceKey) +
-      SajuChart.renderChart(saju) + sectionsHtml +
-      SajuChart.renderRelations(saju) + SajuChart.renderSinsal(saju) + flowHtml + SajuChart.renderDetails(saju) +
+      SajuChart.renderIntro() + SajuChart.renderChart(saju) + sectionsHtml + SajuChart.renderTerms(sectionsHtml) +
+      SajuChart.renderRelations(saju) + SajuChart.renderSinsal(saju) + (flowHtml || SajuChart.renderNoTime()) + SajuChart.renderDetails(saju) +
       renderPracticePlan() + renderOwnerOutro(voiceKey) + renderEvidence([
-        '일간: ' + ilgan.name_kr + ' (오행 ' + ilgan.element + ')',
-        '오행 분포: ' + ['목', '화', '토', '금', '수'].map(function (el) { return el + counts[el]; }).join(' '),
-        '태어난 달의 오행: ' + interp.monthElement + ' (일간과의 관계: ' + SAJU_GROUP_LABEL[interp.seasonRelation] + ' 묶음)',
-        '십성 묶음 분포: ' + SAJU_GROUP_ORDER.map(function (g) { return SAJU_GROUP_LABEL[g] + ' ' + interp.groupCounts[g]; }).join(' · ') + ' (천간과 지지의 본기 기준)',
+        '일간(나를 뜻하는 글자): ' + ilgan.name_kr + ', 오행은 ' + elementWithMeaning(ilgan.element),
+        '오행 분포(글자를 다섯 기운으로 센 수): ' + elementCountsText(counts),
+        '태어난 달의 오행: ' + elementWithMeaning(interp.monthElement) + ' (일간과의 관계: ' + SAJU_GROUP_LABEL[interp.seasonRelation] + ' 묶음)',
+        '십성 묶음 분포: ' + SAJU_GROUP_ORDER.map(function (g) { return SAJU_GROUP_LABEL[g] + ' ' + interp.groupCounts[g]; }).join(' · ') + ' (위 글자, 그리고 아래 글자의 가장 센 기운으로 셌습니다)',
         '올해 세운과 일간의 관계: ' + (interp.yearGroup ? SAJU_GROUP_LABEL[interp.yearGroup] + ' 묶음' : '계산하지 않음'),
-        '입춘 기준 연주와 절기 기준 월주로 명식을 계산했고, 같은 생년월일시면 같은 달 안에서는 언제 봐도 같은 문장이 나옵니다. 올해 세운 문장은 해가 바뀌면, 지금 계절에 맞춘 돌봄 문장은 달이 바뀌면 달라질 수 있어요.'
+        '비겁은 나와 같은 힘, 식상은 표현, 재성은 돈과 결과, 관성은 책임, 인성은 배움과 돌봄을 뜻합니다.',
+        '해 기둥은 2월 4일 무렵의 입춘에, 달 기둥은 다달의 절기에 바뀌는 규칙으로 사주표를 계산했고, 같은 생년월일시면 같은 달 안에서는 언제 봐도 같은 문장이 나옵니다. 올해 세운 문장은 해가 바뀌면, 지금 계절에 맞춘 돌봄 문장은 달이 바뀌면 달라질 수 있어요.'
       ]) + renderResultLinks('saju');
     const accToggle = summaryEl.querySelector('.saju-acc-toggle');
     if (accToggle) {

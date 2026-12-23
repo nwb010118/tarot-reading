@@ -440,6 +440,20 @@ html body .share-sheet .share-sheet-main { border-color: #e3c998; background: #e
 .sc-read { margin: 12px 0 0; padding: 16px 18px; border-radius: 12px; background: #132136; }
 .sc-title { display: block; margin-bottom: 6px; color: var(--ink, #ece6da); font-size: 17px; }
 .sc-read p:last-child { margin-bottom: 0; }
+.sc-part { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); }
+.sc-part > b { color: var(--ink, #ece6da); font-size: 16px; }
+.sc-part p { margin: 6px 0 0; }
+.sc-terms { margin: 4px 0 10px; }
+.sc-terms div { padding: 9px 0; }
+.sc-terms dt { color: var(--ink, #ece6da); font-size: 15px; font-weight: 650; }
+.sc-terms dd { margin: 2px 0 0; font-size: 15px; line-height: 1.75; }
+.sc-why { margin-top: 12px; }
+.sc-intro { margin: 16px 0; border-bottom: 1px solid var(--line); }
+.sc-elements { margin: 0; padding: 0; list-style: none; }
+.sc-elements li { display: grid; grid-template-columns: 62px 1fr; gap: 14px; align-items: start; padding: 10px 0; }
+.sc-elements p { margin: 0; font-size: 15px; line-height: 1.75; }
+.sc-el { padding: 4px 0; border-radius: 5px; font-size: 14px; text-align: center; }
+.sc-name { display: block; color: var(--gold); font-size: 14px; }
 .sc-role { display: block; color: var(--gold); font-size: 14px; }
 .saju-chart .sc-meta { color: var(--muted); font-size: 14px; line-height: 1.7; }
 .saju-chart .sc-lead { margin: 26px 0 8px; color: var(--ink, #ece6da); font: 500 20px/1.55 "Noto Serif KR", Batang, serif; }
@@ -450,6 +464,7 @@ html body .share-sheet .share-sheet-main { border-color: #e3c998; background: #e
 .sc-rel p, .sc-sinsal dd { margin: 0; font-size: 15px; line-height: 1.75; }
 .sc-rel b, .sc-sinsal dt { color: var(--ink, #ece6da); font-weight: 650; }
 .sc-rel small, .sc-sinsal small { margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.sc-rel p + p { margin-top: 7px; }
 .sc-pair { display: flex; gap: 4px; }
 .sc-mini { display: grid; place-items: center; width: 34px; height: 38px; border-radius: 6px; font: 500 20px/1 "Noto Serif KR", Batang, serif; }
 .sc-sinsal div { padding: 12px 0; border-top: 1px solid var(--line); }

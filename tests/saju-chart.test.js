@@ -2,6 +2,7 @@ const assert = require('assert');
 const calc = require('../js/saju-calc.js');
 const Chart = require('../js/saju-chart.js');
 const { SAJU_CHART_TEXT } = require('../data/saju-chart-text.js');
+const { SAJU_GUIDE_TEXT } = require('../data/saju-guide-text.js');
 const { wordJaccard, trigramJaccard } = require('./helpers/dedup.js');
 
 const chart = function (y, m, d, h, mi) { return calc.calculateSaju({ year: y, month: m, day: d, hour: h || 0, minute: mi || 0, timeUnknown: h === undefined }); };
@@ -84,6 +85,23 @@ const lines = [];
   if (typeof node === 'string') { if (/\s/.test(node) && node.length > 24) lines.push(node); return; }
   Object.keys(node).forEach(function (k) { if (k !== 'pair') walk(node[k], k); });
 })(SAJU_CHART_TEXT);
+(function walk(node) {
+  if (typeof node === 'string') { if (node.length > 24) lines.push(node); return; }
+  Object.keys(node).forEach(function (k) { walk(node[k]); });
+})(SAJU_GUIDE_TEXT);
+// 화면에 나올 수 있는 이름은 모두 풀이가 있어야 한다
+const G = SAJU_GUIDE_TEXT;
+assert.deepStrictEqual(Object.keys(G.sinsal).sort(), Object.keys(SAJU_CHART_TEXT.sinsal).sort());
+assert.deepStrictEqual(Object.keys(G.relationWhat).sort(), Object.keys(SAJU_CHART_TEXT.relation).sort());
+assert.deepStrictEqual(Object.keys(G.stage).sort(), Object.keys(SAJU_CHART_TEXT.stage).sort());
+['tenGod', 'below'].forEach(function (k) { assert.deepStrictEqual(Object.keys(G[k]).sort(), Object.keys(SAJU_CHART_TEXT.plain).sort(), k); });
+['daeun', 'seun'].forEach(function (k) {
+  assert.deepStrictEqual(Object.keys(G.area[k]).sort(), Object.keys(SAJU_CHART_TEXT.plain).sort(), k);
+  Object.keys(G.area[k]).forEach(function (n) { assert.strictEqual(G.area[k][n].length, G.areaLabel.length); });
+});
+assert.strictEqual(G.napeum.length, 30);
+assert.strictEqual(G.branch.length, 12);
+
 assert.ok(lines.length > 120, 'lines ' + lines.length);
 lines.forEach(function (l) {
   assert.ok(/(다|요)\.$/.test(l), l);
