@@ -1,11 +1,11 @@
 // index/about/legal/404/contact/faq는 손으로 직접 관리하는 파일이라(생성 페이지와 달리
 // render-*.js 템플릿을 거치지 않음), nav/footer가 다른 페이지와 어긋나도 잡아줄 테스트가
-// 따로 없었다. 이 파일이 6개 손작성 페이지 전체의 공통 nav/footer 구조를 지킨다.
+// 따로 없었다. 이 파일이 7개 손작성 페이지 전체의 공통 nav/footer 구조를 지킨다.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const HAND_WRITTEN_PAGES = ['index.html', 'about.html', 'legal.html', '404.html', 'contact.html', 'faq.html'];
+const HAND_WRITTEN_PAGES = ['index.html', 'about.html', 'legal.html', '404.html', 'contact.html', 'faq.html', 'newyear-2027.html'];
 
 const EXPECTED_NAV_LINKS = [
   { href: 'tarot/index.html', label: '타로 카드 백과사전' },

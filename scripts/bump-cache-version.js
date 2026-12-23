@@ -33,8 +33,10 @@ function bumpCacheVersion(options) {
 }
 
 if (require.main === module) {
-  bumpCacheVersion();
-  console.log('Updated cache-busting versions in index.html');
+  ['index.html', 'newyear-2027.html'].forEach(function (file) {
+    bumpCacheVersion({ htmlPath: path.join(ROOT, file) });
+    console.log('Updated cache-busting versions in ' + file);
+  });
 }
 
 module.exports = { bumpCacheVersion };

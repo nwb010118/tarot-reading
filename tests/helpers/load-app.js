@@ -17,7 +17,7 @@ async function loadApp(options) {
   const jsdom = tryLoadJsdom();
   if (!jsdom) return null;
   const opts = options || {};
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, opts.page || 'index.html'), 'utf8');
 
   // 같은 출처(localhost)의 요청은 로컬 파일로 응답한다. css와 이미지는 빈 응답으로 대신한다.
   const interceptor = jsdom.requestInterceptor(function (request) {
@@ -34,7 +34,7 @@ async function loadApp(options) {
 
   const errors = [];
   const dom = new jsdom.JSDOM(html, {
-    url: ORIGIN + '/' + (opts.hash || ''),
+    url: ORIGIN + '/' + (opts.page || '') + (opts.hash || ''),
     runScripts: 'dangerously',
     resources: { interceptors: [interceptor] },
     pretendToBeVisual: true,

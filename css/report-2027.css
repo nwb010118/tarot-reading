@@ -1,0 +1,130 @@
+/* 2027 신년운세 소개·입력·리포트 화면(newyear-2027.html) 전용. style·salon·refresh 뒤에 불러온다. */
+.ny-page {
+  --ny-water: #7fa8c9; --ny-wood: #8fb58a; --ny-fire: #d98a72; --ny-earth: #d3b272; --ny-metal: #b9bcc6;
+  --ny-panel: #132136; --ny-line: #b8c5d524;
+}
+html body .ny { max-width: 620px; margin: 0 auto; color: var(--ink-soft); font-size: 17px; line-height: 1.8; }
+.ny p { margin: 0 0 1em; }
+.ny h1, .ny h2, .ny h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.02em; line-height: 1.4; }
+.ny h4 { margin: 0 0 8px; color: var(--ink); font-size: 19px; font-weight: 650; line-height: 1.5; }
+.ny .ny-hint { margin: 14px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.ny-han { font-family: var(--font-serif); font-weight: 500; color: var(--gold); }
+
+/* 소개와 입력 */
+.ny-hero { display: flex; align-items: center; gap: 28px; padding: 48px 0 32px; }
+.ny .ny-hero .ny-han { flex: none; width: 1em; margin: 0; font-size: 76px; line-height: 1.08; word-break: break-all; }
+.ny-hero h1 { margin: 0 0 12px; color: var(--ink); font-size: clamp(27px, 5vw, 36px); }
+.ny .ny-copy { margin: 0; }
+.ny-form { padding: 26px 26px 24px; background: var(--ny-panel); border-radius: 14px; scroll-margin-top: 16px; }
+.ny-form h2 { margin: 0 0 20px; color: var(--gold-strong); font-size: 22px; }
+.ny-form fieldset { margin: 0 0 20px; padding: 0; border: 0; }
+.ny-form legend { margin-bottom: 8px; padding: 0; color: #c9d2de; font-size: 15px; }
+.ny-form label { margin-bottom: 8px; }
+.ny-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ny-seg label { position: relative; margin: 0; cursor: pointer; }
+#app .ny-seg input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ny-seg span { display: grid; place-items: center; min-height: 48px; border: 1px solid #38485b; border-radius: 7px; }
+.ny-seg input:checked + span { border-color: var(--gold); color: var(--gold-strong); background: #d8c08f14; }
+.ny-seg input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+.ny-field { margin-bottom: 18px; }
+#app .ny-field input:not([type="checkbox"]) { display: block; width: 100%; font-size: 17px; }
+#app .ny-field input[aria-invalid="true"] { border-color: #e59a8c; }
+#app .ny-field input:disabled { opacity: 0.45; }
+.ny-form .ny-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 0; cursor: pointer; }
+.ny .ny-error { color: #f0a99b; font-size: 15px; }
+.ny .ny-primary {
+  display: block; width: 100%; min-height: 54px; padding: 13px 20px; border: 0; border-radius: 8px;
+  background: #e3c997; color: #172131; font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer;
+}
+.ny .ny-primary:hover { background: #f1dcb5; }
+
+/* 소개 글 */
+.ny-article { padding-top: 24px; }
+.ny-article h2 { margin: 48px 0 14px; color: var(--gold-strong); font-size: 23px; }
+.ny-article h3 { margin: 24px 0 6px; color: var(--ink); font-family: var(--font-sans); font-size: 18px; }
+.ny-article ul { margin: 0; padding-left: 20px; }
+.ny-article li { margin-bottom: 8px; }
+.ny-article a:not(.ny-primary) { color: var(--gold-strong); text-underline-offset: 4px; }
+.ny .ny-more { margin-top: 36px; }
+.ny-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.ny-table caption { padding-bottom: 8px; color: var(--muted); font-size: 14px; text-align: left; }
+.ny-table th, .ny-table td { padding: 10px 8px 10px 0; border-top: 1px solid var(--ny-line); text-align: left; font-weight: 400; }
+.ny-table th { color: var(--muted); font-size: 14px; }
+.ny-ilgan { margin: 0; }
+.ny-ilgan div { padding: 14px 0; border-top: 1px solid var(--ny-line); }
+.ny-ilgan dt { color: var(--ink); font-weight: 650; }
+.ny-ilgan dt span { margin-left: 6px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.ny-ilgan dd { margin: 2px 0 0; }
+
+/* 리포트 */
+.ny-report [tabindex="-1"]:focus { outline: none; }
+.ny-cover { display: flex; flex-direction: column; justify-content: space-between; min-height: min(78vh, 640px); min-height: min(78svh, 640px); padding: 28px 0 36px; }
+.ny .ny-brand { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0; color: var(--muted); font-size: 14px; }
+.ny-brand b { display: none; flex: none; color: var(--gold); font-family: var(--font-serif); font-size: 17px; font-weight: 600; }
+.ny .ny-cover .ny-han { margin: 24px 0 20px; font-size: clamp(104px, 30vw, 172px); line-height: 1.08; }
+.ny-cover h2 { margin: 0; color: var(--ink); font-size: 30px; }
+.ny .ny-one { margin: 20px 0 0; color: var(--gold-strong); font: 500 21px/1.65 var(--font-serif); }
+.ny-actions { padding: 24px 0 0; border-top: 1px solid var(--ny-line); }
+.ny-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ny-buttons button { min-height: 48px; padding: 8px; border: 1px solid #d8c08f66; border-radius: 8px; background: transparent; color: var(--gold-strong); font-size: 15px; cursor: pointer; }
+.ny-buttons button:hover { background: #d8c08f14; }
+.ny-report section { padding: 60px 0 0; }
+.ny-report section + .ny-actions { margin-top: 48px; }
+.ny-report h3 { margin: 0 0 20px; color: var(--gold-strong); font-size: 25px; }
+.ny-report section > h4 { margin-top: 28px; }
+.ny .ny-lead { color: var(--ink); font: 500 20px/1.6 var(--font-serif); }
+.ny .ny-birth { color: var(--muted); font-size: 15px; }
+.ny-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 24px; text-align: center; }
+.ny-pillars div { padding: 12px 2px; border-radius: 8px; background: var(--ny-panel); color: var(--muted); font-size: 13px; }
+.ny-pillars b { display: block; margin: 4px 0; color: var(--ink); font: 500 31px/1.3 var(--font-serif); }
+.ny-pillars .me { outline: 1px solid var(--gold); }
+.ny-pillars .me b { color: var(--gold-strong); }
+.ny-elements { margin: 0 0 24px; padding: 0; list-style: none; }
+.ny-elements li { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; font-size: 15px; line-height: 2; }
+.ny-elements i { display: block; height: 8px; border-radius: 4px; background: var(--ny-panel); overflow: hidden; }
+.ny-elements i::before { content: ""; display: block; width: var(--w); height: 100%; background: var(--c); }
+.ny-elements span:last-child { color: var(--muted); text-align: right; }
+.ny .ny-note { padding-left: 14px; border-left: 2px solid var(--ny-line); color: var(--muted); font-size: 15px; }
+.ny-stages { margin: 28px 0 0; padding: 0; list-style: none; }
+.ny-stages button {
+  display: grid; grid-template-columns: 1fr auto; width: 100%; margin-bottom: 6px; padding: 10px 0 10px 16px;
+  border: 0; border-left: 4px solid var(--c); background: none; color: inherit; line-height: 1.5; text-align: left; cursor: pointer;
+}
+.ny-stages button:hover { background: #ffffff08; }
+.ny-stages .d { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.ny-stages .s { color: var(--ink); font-size: 17px; font-weight: 600; }
+.ny-stages .g { color: var(--c); font-size: 14px; }
+.ny-area { padding: 24px 0; border-top: 1px solid var(--ny-line); }
+.ny .ny-area .k { margin: 0; color: var(--gold); font-size: 15px; font-weight: 600; }
+.ny .ny-try { margin: 14px 0 0; padding: 14px 16px; border-radius: 8px; background: var(--ny-panel); color: var(--ink); font-size: 16px; line-height: 1.7; }
+.ny-try b { display: block; color: var(--gold); font-size: 14px; font-weight: 600; }
+.ny-month { padding: 30px 0; border-top: 1px solid var(--ny-line); }
+.ny .ny-month .date { margin: 0; color: var(--c); font: 600 20px/1.4 var(--font-serif); }
+.ny .ny-month .meta { margin: 2px 0 14px; color: var(--muted); font-size: 14px; }
+.ny-three { margin: 0; padding: 0; list-style: none; counter-reset: ny; }
+.ny-three li { position: relative; padding: 0 0 24px 44px; counter-increment: ny; }
+.ny-three li::before { content: counter(ny); position: absolute; left: 0; top: -4px; color: var(--gold); font: 500 30px/1.3 var(--font-serif); }
+.ny-calc { color: var(--muted); font-size: 15px; line-height: 1.75; }
+.ny-calc ul { margin: 0 0 1em; padding-left: 18px; }
+.ny-calc li { margin-bottom: 8px; }
+
+@media (min-width: 560px) { .ny-buttons { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 480px) {
+  .ny-hero { gap: 20px; padding: 32px 0 26px; }
+  .ny .ny-hero .ny-han { font-size: 62px; }
+  .ny-form { padding: 22px 18px 20px; }
+}
+
+/* 인쇄(PDF로 저장): 흰 바탕에 리포트만 남긴다. 입력한 생일은 뺀다. */
+@media print {
+  :root { --gold: #7a5d22; --gold-strong: #5f4717; --ink: #111; --ink-soft: #222; --muted: #555; color-scheme: light; }
+  .ny-page { --ny-panel: #f3f0e8; --ny-line: #ccc; --ny-water: #3c6a8f; --ny-wood: #4d7a47; --ny-fire: #a9492e; --ny-earth: #8a6a1f; --ny-metal: #666b78; }
+  html body { min-height: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html body .ny { max-width: none; font-size: 11.5pt; }
+  .ny-page .site-header, .ny-page #site-footer, .ny-page #site-disclaimer, .ny-actions, .ny-form, .ny .ny-birth, .ny-article .ny-primary { display: none; }
+  .ny-brand b { display: inline; }
+  .ny-cover { min-height: 230mm; padding: 0; break-after: page; }
+  .ny-report section:first-of-type { padding-top: 0; }
+  .ny-month, .ny-area, .ny-pillars, .ny-elements, .ny-stages li, .ny-three li, .ny-try { break-inside: avoid; }
+  .ny h2, .ny h3, .ny h4 { break-after: avoid; }
+}

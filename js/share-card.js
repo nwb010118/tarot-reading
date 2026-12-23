@@ -34,7 +34,7 @@ function splitTitle(measure, text, maxWidth, maxLines) {
   return best ? best.lines : wrapText(measure, text, maxWidth, maxLines);
 }
 
-// spec: { title, lead, dateText, images: [{ src, reversed }], siteText }
+// spec: { title, lead, dateText, images: [{ src, reversed }], siteText, keepWords: 풀이 줄을 낱말 단위로 나눌지 }
 function renderShareCard(spec) {
   const W = 1080;
   const H = 1350;
@@ -89,7 +89,8 @@ function renderShareCard(spec) {
     const leadSize = 42;
     const leadGap = 66;
     ctx.font = '500 ' + leadSize + 'px ' + SHARE_CARD_FONT;
-    const leadLines = spec.lead ? wrapText(measure, spec.lead, 860, images.length ? 4 : 7) : [];
+    const leadMax = images.length ? 4 : 7;
+    const leadLines = !spec.lead ? [] : (spec.keepWords ? splitTitle : wrapText)(measure, spec.lead, 860, leadMax);
 
     const cardH = images.length === 1 ? 560 : 470;
     const blocks = [];

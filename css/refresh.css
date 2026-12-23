@@ -891,3 +891,21 @@ html body #history-modal #clear-history-button:hover { background: #e0808014; }
 
 /* 사주: 제목 아래 '일간' 풀이 한 줄 */
 html body #summary .saju-plain { margin: -4px auto 14px; max-width: 520px; text-align: center; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+/* 첫 화면의 2027 신년 리포트 안내 (연말연시 한정) */
+.newyear-banner {
+  display: flex; align-items: center; gap: 22px; margin: 0 0 28px; padding: 20px 28px;
+  border-radius: 14px; background: #d8c08f; color: #172131; text-decoration: none;
+}
+.newyear-banner:hover { background: #ead6a8; }
+.newyear-banner .han { flex: none; font: 600 34px/1.1 var(--font-serif); }
+.newyear-banner .txt { flex: 1; min-width: 0; line-height: 1.55; }
+.newyear-banner strong { display: block; font: 600 21px/1.4 var(--font-serif); letter-spacing: -0.02em; }
+.newyear-banner .go { flex: none; font-weight: 700; font-size: 15px; }
+.in-consultation .newyear-banner { display: none; }
+@media (max-width: 560px) {
+  .newyear-banner { gap: 16px; padding: 18px; }
+  .newyear-banner .txt { font-size: 14px; }
+  .newyear-banner strong { font-size: 19px; }
+  .newyear-banner .go { display: none; }
+}

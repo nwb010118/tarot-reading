@@ -15,6 +15,7 @@ const sitemap = fs.readFileSync(sitemapPath, 'utf8');
 
 assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
 assert.ok(sitemap.includes('<loc>https://nwb010118.github.io/tarot-reading/</loc>'), 'home url must exist');
+assert.ok(sitemap.includes('tarot-reading/newyear-2027.html'), 'new year report url must exist');
 assert.ok(sitemap.includes('tarot-reading/about.html'));
 assert.ok(sitemap.includes('tarot-reading/contact.html'));
 assert.ok(sitemap.includes('tarot-reading/faq.html'));
@@ -25,8 +26,8 @@ assert.ok(sitemap.includes('tarot-reading/guides/index.html'), 'guides index url
 assert.ok(sitemap.includes('tarot-reading/guides/what-is-tarot.html'), 'sample guide url must exist');
 assert.ok(sitemap.includes('<lastmod>2026-09-22</lastmod>'));
 
-// 84(홈/about/contact/faq/legal/tarot허브/78카드) + 가이드 인덱스 1 + 가이드 전체 편수.
-const EXPECTED_URLS = 84 + 1 + GUIDES.length;
+// 85(홈/신년 리포트/about/contact/faq/legal/tarot허브/78카드) + 가이드 인덱스 1 + 가이드 전체 편수.
+const EXPECTED_URLS = 85 + 1 + GUIDES.length;
 assert.strictEqual((sitemap.match(/<url>/g) || []).length, EXPECTED_URLS, 'sitemap must contain exactly ' + EXPECTED_URLS + ' <url> entries');
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(function (match) { return match[1]; });
 assert.strictEqual(urls.length, EXPECTED_URLS, 'every sitemap entry must have a URL');

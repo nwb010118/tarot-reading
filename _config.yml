@@ -5,6 +5,7 @@ exclude:
   - docs
   - tests
   - scripts
+  - samples
   - node_modules
   - operator-drafts
   - scratchpad

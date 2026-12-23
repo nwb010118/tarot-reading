@@ -20,6 +20,7 @@ function generateSitemap(options) {
 
   const staticUrls = [
     { loc: SITE_BASE, changefreq: 'weekly', priority: '1.0' },
+    { loc: SITE_BASE + 'newyear-2027.html', changefreq: 'monthly', priority: '0.8' },
     { loc: SITE_BASE + 'about.html', changefreq: 'monthly', priority: '0.5' },
     { loc: SITE_BASE + 'contact.html', changefreq: 'yearly', priority: '0.3' },
     { loc: SITE_BASE + 'faq.html', changefreq: 'monthly', priority: '0.5' },
