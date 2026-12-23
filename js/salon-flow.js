@@ -124,4 +124,7 @@
   reading.prepend(actions);
   syncMode();
   setStep(false, false);
+  // 안내글에서 #saju, #tarot처럼 들어오면 그 운세의 입력 화면부터 연다
+  const start = /^#(tarot|zodiac|ddi|saju|compatibility)$/.exec(location.hash);
+  if (start) modes.find(button => button.dataset.mode === start[1]).click();
 })();

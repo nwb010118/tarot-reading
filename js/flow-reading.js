@@ -32,6 +32,11 @@ const FlowReading = (function () {
       return { label: h[1], text: F.rotate(ddiText.hours[h[0]][group], turn, seed.concat('hour', h[0], group)) };
     });
   }
+  // 내 글자(띠나 일지)와 같은 관계인 날이 몇 번째로 돌아왔는지 센다. 같은 관계의 글을 다 돌려 쓴 뒤에야 다시 나온다.
+  function relationTurn(mine, branchIdx, dateKey) {
+    const kind = F.branchRelation(mine, branchIdx), same = F.DDI_KEYS.map(function (_, i) { return i; }).filter(function (i) { return F.branchRelation(mine, i) === kind; });
+    return F.branchTurn(dateKey) * same.length + same.indexOf(branchIdx);
+  }
   function pickDates(list, kinds, limit) {
     return kinds.reduce(function (out, k) { return out.concat(list.filter(function (x) { return x.relation === k; })); }, []).slice(0, limit)
       .sort(function (a, b) { return keyOf(a.date) < keyOf(b.date) ? -1 : 1; });
@@ -69,12 +74,12 @@ const FlowReading = (function () {
     const next = F.ddiWeek(key, dateKey)[1];
 
     if (!period || period === 'today') {
-      const mates = friends(today.pillar.branchIdx, key);
+      const mates = friends(today.pillar.branchIdx, key), relTurn = relationTurn(F.DDI_KEYS.indexOf(key), today.pillar.branchIdx, dateKey);
       return Object.assign(base, {
         title: '오늘의 총운', chips: ['오늘의 일진 ' + today.name + '일', rel.name, grp.name],
-        lead: '오늘은 ' + rel.short.replace(/ 날$/, '') + ' 날입니다. ' + rel.plain + ' ' + F.rotate(rel.day, F.branchTurn(dateKey), seed.concat('rel', today.relation, today.pillar.branchIdx)),
+        lead: '오늘은 ' + rel.short.replace(/ 날$/, '') + ' 날입니다. ' + rel.plain + ' ' + F.rotate(rel.day, relTurn, seed.concat('rel', today.relation)),
         after: grp.plain, hours: hourLines(key, today, seed, Math.floor(F.dayTurn(dateKey) / 5)),
-        notes: doDontNotes(ddiText.doDont[today.relation], F.branchTurn(dateKey), seed.concat(today.relation, today.pillar.branchIdx)).concat([{ label: '오늘 손발이 맞는 띠', text: mates.join(', ') }, { label: '내일 미리 보기', text: next.label + ' ' + next.name + '일, ' + ddiText.relation[next.relation].short }]),
+        notes: doDontNotes(ddiText.doDont[today.relation], relTurn, seed.concat(today.relation)).concat([{ label: '오늘 손발이 맞는 띠', text: mates.join(', ') }, { label: '내일 미리 보기', text: next.label + ' ' + next.name + '일, ' + ddiText.relation[next.relation].short }]),
         evidence: '오늘의 일진(그날의 간지)은 ' + today.name + '일이에요. 이 글자와 내 띠의 전통적인 관계(' + rel.name + '), 내 띠의 오행에 하는 일(' + grp.name + ')로 풀이를 골라요.'
       });
     }
@@ -136,14 +141,19 @@ const FlowReading = (function () {
 
   // ---- 별자리 ----
   function elementOf(sign) { return zText.elements[sign % 4]; }
-  // 2026년 1월 1일부터 오늘까지 달이 같은 원소의 별자리에 있던 날이 며칠인지 센다. 글감을 겹치지 않게 돌리는 차례로 쓴다.
-  const turnCache = {};
-  function elementTurn(dateKey) {
-    if (turnCache[dateKey] !== undefined) return turnCache[dateKey];
-    const start = F.dayTurn('2026-01-01'), end = F.dayTurn(dateKey), first = F.parse('2026-01-01');
-    const now = F.zodiacDay('aries', dateKey).sign % 4;
-    let n = 0;
-    for (let i = 0; i < Math.abs(end - start); i += 1) if (F.zodiacDay('aries', keyOf(F.addDays(first, end > start ? i : -i))).sign % 4 === now) n += 1;
+  // 2026년 1월 1일부터 오늘까지 달이 같은 원소·같은 별자리·같은 모양이던 날이 며칠인지 센다. 글감을 겹치지 않게 돌리는 차례로 쓴다.
+  const turnCache = {}, skyCache = {};
+  function skyOf(dateKey) { return skyCache[dateKey] || (skyCache[dateKey] = F.zodiacDay('aries', dateKey)); }
+  function skyTurns(dateKey) {
+    if (turnCache[dateKey]) return turnCache[dateKey];
+    const start = F.dayTurn('2026-01-01'), end = F.dayTurn(dateKey), first = F.parse('2026-01-01'), now = skyOf(dateKey);
+    const n = { element: 0, sign: 0, phase: 0 };
+    for (let i = 0; i < Math.abs(end - start); i += 1) {
+      const past = skyOf(keyOf(F.addDays(first, end > start ? i : -i)));
+      if (past.sign % 4 === now.sign % 4) n.element += 1;
+      if (past.sign === now.sign) n.sign += 1;
+      if (past.phase === now.phase) n.phase += 1;
+    }
     turnCache[dateKey] = n;
     return n;
   }
@@ -151,17 +161,17 @@ const FlowReading = (function () {
 
   function zodiacReading(key, dateKey, period, seed) {
     const now = F.zodiacDay(key, dateKey), house = zText.house[now.house - 1], el = elementOf(now.sign), day = F.dayTurn(dateKey);
-    const turn = elementTurn(dateKey), sign = zText.signs[now.sign], phase = zText.phase[now.phase];
+    const turns = skyTurns(dateKey), turn = turns.element, sign = zText.signs[now.sign], phase = zText.phase[now.phase];
     const tip = F.rotate(zText.action[el], turn, seed.concat('action', el));
     const base = { period: period || 'today', tip: tip, notes: [], areas: [] };
     if (!period || period === 'today') {
       const next = F.zodiacWeek(key, dateKey), nextRun = next[1];
       return Object.assign(base, {
         title: '오늘의 마음', chips: ['달이 ' + sign + '를 지나요', house.name, phase.name],
-        lead: '오늘은 ' + house.short + '입니다. ' + house.plain + ' ' + F.rotate(house.day, day, seed.concat('house', now.house)),
-        after: F.rotate(zText.moonIn[now.sign], day, seed.concat('moon', now.sign)),
+        lead: '오늘은 ' + house.short + '입니다. ' + house.plain + ' ' + F.rotate(house.day, turns.sign, seed.concat('house', now.house)),
+        after: F.rotate(zText.moonIn[now.sign], turns.sign, seed.concat('moon', now.sign)),
         areas: ZODIAC_AREAS.map(function (a) { return { key: a[0], label: a[1], text: F.rotate(zText.area[a[0]][el], turn, seed.concat(a[0], el)) }; }),
-        notes: doDontNotes(zText.doDont[now.house - 1], day, seed.concat('house', now.house)).concat([{ label: '오늘 밤의 달', text: phase.name + '. ' + F.rotate(phase.lines, day, seed.concat('phase', now.phase)) },
+        notes: doDontNotes(zText.doDont[now.house - 1], turns.sign, seed.concat('house', now.house)).concat([{ label: '오늘 밤의 달', text: phase.name + '. ' + F.rotate(phase.lines, turns.phase, seed.concat('phase', now.phase)) },
           { label: '오늘의 질문', text: F.rotate(zText.question[el], turn, seed.concat('question', el)) },
           { label: '다음 흐름', text: F.dateLabel(nextRun.from) + '부터 달이 ' + zText.signs[nextRun.sign] + '로 옮겨 가 ' + zText.house[nextRun.house - 1].short + '이 됩니다.' }]),
         evidence: '오늘 낮 12시에 달이 실제로 지나는 자리(' + sign + ')를 계산했어요. 내 별자리에서 세면 ' + now.house + '번째인 ' + house.name + '라서 그에 맞는 풀이를 골라요.'
@@ -210,12 +220,12 @@ const FlowReading = (function () {
     const tone = function (r) { return GOOD.indexOf(r) !== -1 ? 'good' : CAREFUL.indexOf(r) !== -1 ? 'careful' : ''; };
     const d = F.parse(dateKey), turn = F.groupTurn(dateKey), s = seed.concat('saju');
     if (!period || period === 'today') {
-      const now = view(F.dayPillar(d)), rel = ddiText.relation[now.relation];
+      const now = view(F.dayPillar(d)), rel = ddiText.relation[now.relation], relTurn = relationTurn(day.branchIdx, now.pillar.branchIdx, dateKey);
       return {
         title: '오늘의 흐름', chips: ['오늘은 ' + now.name + '일', now.sipsin, rel.name.replace('내 띠의 날', '나와 같은 자리의 날')],
-        texts: [F.rotate(depth.today[now.sipsin], Math.floor(F.dayTurn(dateKey) / 10), s.concat(now.sipsin)), '태어난 날의 아래 글자와 견주면 ' + rel.short + '입니다. ' + F.rotate(rel.day, F.branchTurn(dateKey), s.concat(now.relation, now.pillar.branchIdx))],
+        texts: [F.rotate(depth.today[now.sipsin], Math.floor(F.dayTurn(dateKey) / 10), s.concat(now.sipsin)), '태어난 날의 아래 글자와 견주면 ' + rel.short + '입니다. ' + F.rotate(rel.day, relTurn, s.concat(now.relation))],
         areas: ddiAreas(now.group, turn, s).map(function (a) { return { label: a.label.replace('애정운', '사랑').replace('재물운', '돈').replace('직장·학업운', '일과 공부').replace('대인운', '사람'), text: a.text }; }),
-        list: [], notes: doDontNotes(ddiText.doDont[now.relation], F.branchTurn(dateKey), s.concat(now.relation))
+        list: [], notes: doDontNotes(ddiText.doDont[now.relation], relTurn, s.concat(now.relation))
       };
     }
     if (period === 'week') {

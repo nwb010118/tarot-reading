@@ -237,7 +237,7 @@
 
   // 사주를 처음 보는 사람이 표를 읽기 전에 알아 둘 것
   function renderIntro() {
-    return '<details class="sc-fold sc-intro" open><summary>사주가 처음이라면 먼저 읽어 보세요</summary>' + terms(guide.steps) + para(guide.stepsNote, 'sc-sub') + '</details>';
+    return '<details class="sc-fold sc-intro"><summary>사주가 처음이라면 먼저 읽어 보세요</summary>' + terms(guide.steps) + para(guide.stepsNote, 'sc-sub') + '</details>';
   }
 
   // 본문에 나온 어려운 말만 골라 뜻을 붙인다
@@ -273,7 +273,7 @@
     }).join('');
     const present = ELEMENTS.filter(function (el) { return counts[el]; });
     const missing = ELEMENTS.filter(function (el) { return !counts[el]; });
-    return '<section class="saju-chart"><h4>내 여덟 글자</h4><p class="sc-sub">' +
+    return '<section class="saju-chart sc-board"><h4>내 여덟 글자</h4><p class="sc-sub">' +
       (saju.hour ? '기둥을 누르면 설명이 바뀝니다. ‘날 · 나’에서 시작해 읽어 보세요.' : '태어난 시간을 몰라 여섯 글자로 읽습니다. 기둥을 누르면 설명이 바뀝니다.') + '</p>' +
       '<div class="sc-group" data-group><div class="sc-chart n' + seats.length + '">' + columns + '</div><div class="sc-read" aria-live="polite">' +
       seats.map(function (s) { return '<div data-panel="' + s + '"' + (s === 'day' ? '' : ' hidden') + '>' + seatReading(saju, s) + '</div>'; }).join('') + '</div></div>' +
@@ -294,7 +294,7 @@
     const told = {};
     const explained = {};
     if (!rows.length) return '<section class="saju-chart"><h4>글자끼리의 사이</h4><p class="sc-sub">' + guide.relationAbout + '</p><p>' + text.noRelation + '</p></section>';
-    return '<section class="saju-chart"><h4>글자끼리의 사이</h4><p class="sc-sub">' + guide.relationAbout + ' 부딪히는 글자는 나쁜 징조가 아니라, 두 마음이 함께 있는 자리입니다.</p><ul class="sc-rel">' +
+    return '<details class="saju-chart sc-big"><summary>글자끼리의 사이 <span>' + rows.length + '쌍</span></summary><p class="sc-sub">' + guide.relationAbout + ' 부딪히는 글자는 나쁜 징조가 아니라, 두 마음이 함께 있는 자리입니다.</p><ul class="sc-rel">' +
       rows.map(function (r) {
         // 나(날)와 이어진 쌍을 먼저 읽는다
         const main = r.seats.find(function (p) { return p.indexOf('day') !== -1; }) || r.seats[0];
@@ -307,7 +307,7 @@
         return '<li><span class="sc-pair">' + r.letters.split('').map(function (c, i) { return tile(c, '', r.elements[i], 'sc-mini'); }).join('') + '</span>' +
           '<div><b>' + text.relation[type][0] + '<small>' + r.types.join(', ') + ' · ' + where + '</small></b>' + what + '<p>' +
           body.replace('{pair}', text.pair[pairName(main[0], main[1])]) + '</p></div></li>';
-      }).join('') + '</ul></section>';
+      }).join('') + '</ul></details>';
   }
 
   // 이름마다 어느 자리에 있는지 모은다. 12신살은 태어난 해를 기준으로 한다.
@@ -342,7 +342,7 @@
         return '<div><dt>' + (r.name === '년살' ? '년살(도화살)' : r.name) + '<small>' + where + '</small></dt><dd><span class="sc-name">이름 뜻: ' + guide.sinsal[r.name][0] + '</span>' + guide.sinsal[r.name][1] + ' ' + text.sinsal[r.name] + '</dd></div>';
       }).join('') + '</dl></details>';
     };
-    return '<section class="saju-chart"><h4>내 신살</h4><p class="sc-sub">옛사람이 글자의 짝에 붙인 별명입니다. 이름이 무서워도 사고나 불운을 뜻하지 않고, 많다고 더 좋거나 나쁘지도 않습니다. ' + guide.sinsalSeat + '</p>' +
+    return '<section class="saju-chart sc-names"><h4>내 신살</h4><p class="sc-sub">옛사람이 글자의 짝에 붙인 별명입니다. 이름이 무서워도 사고나 불운을 뜻하지 않고, 많다고 더 좋거나 나쁘지도 않습니다. ' + guide.sinsalSeat + '</p>' +
       group('도움과 재주의 이름', guide.sinsalGroup.noble, NOBLE_ORDER, true) + group('성격과 습관의 이름', guide.sinsalGroup.trait, TRAIT_ORDER) + group('움직임을 보는 12신살', guide.sinsalGroup.twelve, TWELVE_SINSAL) + '</section>';
   }
 
@@ -351,7 +351,9 @@
     const day = saju.day.stemIdx;
     const found = items.findIndex(function (x) { return x.current; });
     const selected = found === -1 ? 0 : found;
-    return '<section class="saju-chart"><h4>' + heading + '</h4><p>' + guide.flowAbout[kind] + '</p><p class="sc-sub">' + sub + '</p><div class="sc-group" data-group><div class="sc-flow" data-flow="' + kind + '">' +
+    // 지금의 10년만 펼쳐 두고, 해마다·달마다는 눌러서 본다
+    const fold = kind !== 'daeun';
+    return (fold ? '<details class="saju-chart sc-big sc-' + kind + '"><summary>' + heading + ' <span>지금 ' + (found === -1 ? '' : items[found].label) + '</span></summary><p>' : '<section class="saju-chart sc-daeun"><h4>' + heading + '</h4><p>') + guide.flowAbout[kind] + '</p><p class="sc-sub">' + sub + '</p><div class="sc-group" data-group><div class="sc-flow" data-flow="' + kind + '">' +
       items.map(function (x, i) {
         return '<button type="button" class="sc-step' + (x.current ? ' current' : '') + '" data-pick="' + i + '" aria-pressed="' + (i === selected) + '"><span>' + x.label + '</span>' +
           '<span class="sc-duo">' + stemTile(x.stemIdx, 'sc-half') + branchTile(x.branchIdx, 'sc-half') + '</span><span>' + (x.current ? '<em>지금</em>' : calc.getSipsin(day, x.stemIdx)) + '</span></button>';
@@ -377,7 +379,7 @@
         return '<div data-panel="' + i + '"' + (i === selected ? '' : ' hidden') + '><b class="sc-title">' + x.title + ' · ' + text.plain[above] + '</b>' + para(main) +
           (clash ? para('내 날의 아래 글자와 마주 보는 때라, 생활을 바꿀 일은 서두르지 않는 편이 좋습니다.') : '') + areas +
           '<details class="sc-fold sc-why"><summary>왜 이렇게 풀이했나요?</summary>' + terms(words) + '</details></div>';
-      }).join('') + '</div></div></section>';
+      }).join('') + '</div></div>' + (fold ? '</details>' : '</section>');
   }
   function renderNoTime() { return '<section class="saju-chart"><h4>앞으로의 흐름</h4>' + para(guide.noTime) + '</section>'; }
 
@@ -420,7 +422,11 @@
       });
       const flow = group.querySelector('.sc-flow');
       const on = flow && flow.querySelector('[aria-pressed="true"]');
-      if (on) flow.scrollLeft = on.offsetLeft - flow.offsetLeft - (flow.clientWidth - on.offsetWidth) / 2;
+      const center = function () { if (on) flow.scrollLeft = on.offsetLeft - flow.offsetLeft - (flow.clientWidth - on.offsetWidth) / 2; };
+      center();
+      // 접혀 있을 때는 자리를 잴 수 없으므로 펼칠 때 다시 가운데로 맞춘다
+      const box = flow && flow.closest('details');
+      if (box) box.addEventListener('toggle', center);
     });
   }
 

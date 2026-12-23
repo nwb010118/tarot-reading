@@ -1,6 +1,7 @@
 // 5장·10장 타로, 이별 질문, 궁합 관계·시각, 기간 선택, 나중에 불러오는 타로 글을 실제 화면으로 확인한다
 const assert = require('assert');
 const { loadApp, wait, jsdomAvailable } = require('./helpers/load-app.js');
+const { TAROT_BREAKUP } = require('../data/tarot-spreads.js');
 
 async function tarot() {
   const app = await loadApp();
@@ -29,7 +30,10 @@ async function tarot() {
     const body = function (a) { return a.qa('#summary .reading-detail').map(function (e) { return e.textContent; }).join('|'); };
     if (n === 10) assert.strictEqual(body(viewer), body(app), '공유 링크가 같은 풀이를 보여 준다');
     else {
-      assert.ok(!/연락|이별|헤어/.test(app.window.__copied + body(viewer)), '이별을 물었다는 사실이 받는 사람에게 드러나지 않는다');
+      // 카드 글에도 '연락' 같은 낱말이 우연히 나올 수 있어, 이별 질문에만 쓰는 글이 있는지 본다
+      const only = [TAROT_BREAKUP.note].concat(TAROT_BREAKUP.upright, TAROT_BREAKUP.reversed);
+      const seen = app.window.__copied + body(viewer);
+      assert.ok(!/이별|헤어진/.test(app.window.__copied) && !only.some(function (s) { return seen.includes(s); }), '이별을 물었다는 사실이 받는 사람에게 드러나지 않는다');
       assert.strictEqual(viewer.qa('.card').length, 5);
     }
     viewer.close();

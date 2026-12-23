@@ -520,3 +520,25 @@ html body .share-sheet .share-sheet-main { border-color: #e3c998; background: #e
 .card-detail-link, .hero-copy > a, .hero-sub, #site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
 html body .showcase-chip span { font-size: 13px; }
 @media (max-width: 480px) { #cards-container.many-cards { gap: 14px 10px; } .many-cards .card { width: 88px; height: 158px; } .many-cards .card-front { padding: 6px 4px; } }
+/* 사주 한눈에 보기 */
+.saju-brief { margin: 14px 0 18px; padding: 18px 18px 16px; border: 1px solid #d6bd8b66; border-radius: 12px; background: #14233799; text-align: left; }
+.saju-brief h4 { margin: 0 0 10px; }
+.saju-brief dl, .tarot-pairs { margin: 0; display: grid; gap: 10px; }
+.saju-brief dl > div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 10px; }
+.saju-brief dt { color: #e2cda5; font-size: 15px; line-height: 1.7; }
+.saju-brief dd { margin: 0; color: #e8edf4; font-size: 16px; line-height: 1.6; }
+#summary .saju-jumps-label { margin: 16px 0 8px; color: var(--muted); font-size: 14px; }
+#summary .saju-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.saju-jumps button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: #e8edf4; font: inherit; font-size: 15px; cursor: pointer; }
+.saju-jumps button:hover, .saju-jumps button:focus-visible { border-color: var(--gold); }
+#summary [data-jump], .saju-acc, .saju-chart { scroll-margin-top: 16px; }
+.sc-big > summary { min-height: 52px; display: list-item; align-content: center; color: var(--gold); font-size: 18px; cursor: pointer; }
+.sc-big > summary span { margin-left: 6px; color: var(--muted); font-size: 14px; }
+.tarot-pairs { margin: 14px 0; }
+.tarot-pairs dt { color: #e2cda5; font-size: 15px; }
+.tarot-pairs dd { margin: 2px 0 0; color: #d5dde7; font-size: 16px; line-height: 1.8; }
+.popular-guides ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 24px; }
+.popular-guides li { border-bottom: 1px solid var(--line); }
+.popular-guides li a { display: flex; align-items: center; min-height: 48px; color: #e8edf4; font-size: 16px; text-decoration: none; }
+.popular-guides li a:hover { color: var(--gold); }
+.legal-page a.cta-home, .legal-page a.cta-home:hover { color: #172131; }

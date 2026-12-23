@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css?v=b7f6e69e">
-<link rel="stylesheet" href="css/salon.css?v=8abe97f6">
+<link rel="stylesheet" href="css/salon.css?v=0b4ea7bc">
 <link rel="stylesheet" href="css/refresh.css?v=6fd3e17c">
 </head>
 <body>
@@ -77,7 +77,7 @@
     <div id="flow-choice">
     <div class="section-heading"><span class="step-number">01</span><div><h2>어떤 운세부터 만나볼까요?</h2><p>궁금한 운세를 하나 고르면 바로 시작할 수 있어요.</p></div><span class="section-star" aria-hidden="true">✧</span></div>
     <div id="mode-select">
-      <button type="button" class="category-btn mode-btn selected" data-mode="tarot"><span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="5" width="19" height="28" rx="2"/><path d="m9 10-4 1 4 27 18-3"/><path d="m21.5 12 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg></span><strong>타로</strong><span class="mode-description">오늘의 카드 · 1장 / 3장 리딩</span><span class="mode-free">무료</span><span class="mode-invite" aria-hidden="true">시작하기 →</span></button>
+      <button type="button" class="category-btn mode-btn selected" data-mode="tarot"><span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="5" width="19" height="28" rx="2"/><path d="m9 10-4 1 4 27 18-3"/><path d="m21.5 12 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg></span><strong>타로</strong><span class="mode-description">1장 · 3장 · 5장 · 10장</span><span class="mode-free">무료</span><span class="mode-invite" aria-hidden="true">시작하기 →</span></button>
       <button type="button" class="category-btn mode-btn" data-mode="zodiac"><span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="14" stroke-dasharray="1 5"/><path d="m20 8 3.5 8.5L32 20l-8.5 3.5L20 32l-3.5-8.5L8 20l8.5-3.5Z"/></svg></span><strong>별자리</strong><span class="mode-description">12별자리 · 주제별 운세</span><span class="mode-free">무료</span><span class="mode-invite" aria-hidden="true">시작하기 →</span></button>
       <button type="button" class="category-btn mode-btn" data-mode="ddi"><span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="9"/><path d="M20 3v5m0 24v5M3 20h5m24 0h5M8 8l4 4m16 16 4 4M8 32l4-4m16-16 4-4"/></svg></span><strong>띠운세</strong><span class="mode-description">12띠 · 주제별 리딩과 실천</span><span class="mode-free">무료</span><span class="mode-invite" aria-hidden="true">시작하기 →</span></button>
       <button type="button" class="category-btn mode-btn" data-mode="saju"><span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="14"/><path d="M20 6a7 7 0 0 1 0 14 7 7 0 0 0 0 14"/><circle cx="20" cy="13" r="1.5"/><circle cx="20" cy="27" r="1.5"/></svg></span><strong>사주</strong><span class="mode-description">명식 · 대운 · 세운 · 월운</span><span class="mode-free">무료</span><span class="mode-invite" aria-hidden="true">시작하기 →</span></button>
@@ -334,13 +334,28 @@
       </li>
       <li class="fortune-guide-item">
         <h3>사주</h3>
-        <p>생년월일과 태어난 시각으로 타고난 기질을 살펴보는 전통적인 해석 방식입니다.</p>
+        <p>생년월일과 태어난 시각으로 사주표(만세력)를 만들고, 오행과 십성, 신살, 대운을 쉬운 말로 풀어 드립니다. 맨 위의 여섯 줄 요약부터 읽고 궁금한 곳만 골라 보셔도 됩니다. 태어난 시각을 몰라도 볼 수 있습니다.</p>
       </li>
       <li class="fortune-guide-item">
         <h3>궁합</h3>
         <p>두 사람의 별자리, 띠, 사주를 나란히 놓고 서로의 다른 점과 맞는 점을 알아봅니다. 연인, 친구, 가족, 동료 가운데 사이를 고르면 그에 맞는 풀이가 나옵니다.</p>
       </li>
     </ul>
+  </section>
+
+  <section class="info-section popular-guides">
+    <h2>읽어 두면 좋은 글</h2>
+    <ul>
+      <li><a href="guides/what-is-saju.html">사주란 무엇인가</a></li>
+      <li><a href="guides/saju-sipseong-guide.html">십성 열 가지, 쉽게 이해하기</a></li>
+      <li><a href="guides/saju-daeun-seun-wolun.html">대운·세운·월운 보는 법</a></li>
+      <li><a href="guides/samjae-2027.html">2027년 삼재 띠는?</a></li>
+      <li><a href="guides/son-eomneun-nal-2027.html">2027년 손없는날 달력</a></li>
+      <li><a href="guides/ahopsu-2027.html">2027년 아홉수는 몇 년생?</a></li>
+      <li><a href="guides/ddi-samhap-yukhap-chung.html">띠 궁합의 삼합·육합·충</a></li>
+      <li><a href="guides/celtic-cross-and-five-card-spreads.html">켈틱 크로스와 5장 스프레드</a></li>
+    </ul>
+    <p class="hero-copy"><a href="guides/index.html">운세 가이드 전체 보기 →</a></p>
   </section>
 
   <section class="info-section">
@@ -436,18 +451,18 @@
 <script src="data/tarot-onecard-swords.js?v=d5078a39"></script>
 <script src="data/tarot-onecard-pentacles.js?v=2749f6a8"></script>
 <script src="data/tarot-onecard.js?v=10a3373a"></script>
-<script src="data/tarot-spreads.js?v=dead3630"></script>
+<script src="data/tarot-spreads.js?v=5317b0ce"></script>
 <script src="data/tarot-threecard.js?v=70b25f31"></script>
 <script src="data/zodiac-data.js?v=bcb28e1e"></script>
 <script src="data/zodiac-daily.js?v=549b5775"></script>
-<script src="data/zodiac-flow.js?v=519c69b5"></script>
+<script src="data/zodiac-flow.js?v=c456c1d5"></script>
 <script src="data/ddi-data.js?v=483850c3"></script>
 <script src="data/ddi-daily.js?v=1327f1f8"></script>
-<script src="data/ddi-flow.js?v=f5dc7230"></script>
+<script src="data/ddi-flow.js?v=61f1a815"></script>
 <script src="data/lunar-table.js?v=60db5997"></script>
 <script src="data/saju-data.js?v=4999bcd7"></script>
 <script src="data/saju-sections.js?v=feeac933"></script>
-<script src="data/saju-depth.js?v=e4ef607e"></script>
+<script src="data/saju-depth.js?v=6f7d65cb"></script>
 <script src="data/saju-chart-text.js?v=898da02c"></script>
 <script src="data/saju-guide-text.js?v=6080421b"></script>
 <script src="data/compatibility-data.js?v=2478c9ae"></script>
@@ -469,14 +484,14 @@
 <script src="js/lunar-convert.js?v=5aeaa53c"></script>
 <script src="js/saju-calc.js?v=5a62ed95"></script>
 <script src="js/day-flow.js?v=e131a3a9"></script>
-<script src="js/flow-reading.js?v=bb8840ff"></script>
+<script src="js/flow-reading.js?v=cdf6272d"></script>
 <script src="js/saju-interpret.js?v=0cfd7aa7"></script>
-<script src="js/saju-chart.js?v=07e9dea8"></script>
+<script src="js/saju-chart.js?v=aa406bb4"></script>
 <script src="js/compatibility-calc.js?v=f9416760"></script>
 <script src="data/reading-guidance.js?v=a5b30373"></script>
 <script src="js/text-ending.js?v=55a82347"></script>
 <script src="js/time-select.js?v=5c2e5617"></script>
-<script src="js/app.js?v=7fcf6b6f"></script>
-<script src="js/salon-flow.js?v=04ab9684"></script>
+<script src="js/app.js?v=6f4e3c34"></script>
+<script src="js/salon-flow.js?v=5b9eef34"></script>
 </body>
 </html>

@@ -57,12 +57,30 @@ var NEWYEAR_REPORT_LINK = '<a class="newyear-banner" href="../newyear-2027.html"
   '<span class="go">내 리포트 보기 <span aria-hidden="true">→</span></span>' +
   '</a>\n';
 
+// 글을 다 읽은 사람이 바로 해당 운세로 갈 수 있게 잇는다(첫 화면의 #saju 같은 주소를 js/salon-flow.js가 읽는다)
+var GUIDE_TOOLS = {
+  saju: ['#saju', '내 사주 무료로 보기'], tarot: ['#tarot', '타로 카드 무료로 뽑기'], zodiac: ['#zodiac', '오늘의 별자리 운세 보기'],
+  ddi: ['#ddi', '오늘의 띠운세 보기'], compatibility: ['#compatibility', '무료 궁합 보기'], standards: ['', '가만점방에서 운세 보기']
+};
+
+// 검색 결과에 글의 위치가 '운세 가이드 > 글 제목'으로 나오도록 알려 준다
+function guideJsonLd(guide, canonicalUrl) {
+  const data = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '가만점방', item: SITE_BASE },
+      { '@type': 'ListItem', position: 2, name: '운세 가이드', item: SITE_BASE + 'guides/index.html' },
+      { '@type': 'ListItem', position: 3, name: guide.title, item: canonicalUrl }] },
+    { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.description, inLanguage: 'ko-KR', image: OG_IMAGE_URL, mainEntityOfPage: canonicalUrl,
+      author: { '@type': 'Organization', name: '가만점방', url: SITE_BASE + 'about.html' }, publisher: { '@type': 'Organization', name: '가만점방', url: SITE_BASE } }
+  ];
+  return '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g, '\\u003c') + '</script>\n';
+}
+
 function renderGuidePage(guide, categoryGuides) {
-  const pageTitle = guide.title + ' | 운세 가이드 | 가만점방';
+  const pageTitle = guide.title + ' | 가만점방';
   const canonicalUrl = SITE_BASE + 'guides/' + guide.slug + '.html';
   const categoryLabel = GUIDE_CATEGORY_LABELS[guide.category];
-  const toolHref = guide.category === 'tarot' ? GUIDES_DIR_LINKS.tarotHubHref : GUIDES_DIR_LINKS.homeHref;
-  const toolLabel = guide.category === 'tarot' ? '타로 카드 백과사전' : '가만점방 홈';
+  const tool = GUIDE_TOOLS[guide.category] || GUIDE_TOOLS.standards;
 
   const siblingLinksHtml = categoryGuides
     .filter(function (g) { return g.slug !== guide.slug; })
@@ -81,7 +99,8 @@ function renderGuidePage(guide, categoryGuides) {
     '<link rel="icon" type="image/svg+xml" href="../images/moon-mark.svg">\n' +
     '<meta name="description" content="' + escapeHtml(guide.description) + '">\n' +
     '<link rel="canonical" href="' + canonicalUrl + '">\n' +
-    '<meta property="og:type" content="website">\n' +
+    guideJsonLd(guide, canonicalUrl) +
+    '<meta property="og:type" content="article">\n' +
     '<meta property="og:title" content="' + escapeHtml(pageTitle) + '">\n' +
     '<meta property="og:description" content="' + escapeHtml(guide.description) + '">\n' +
     '<meta property="og:url" content="' + canonicalUrl + '">\n' +
@@ -108,7 +127,7 @@ function renderGuidePage(guide, categoryGuides) {
     '</section>\n' +
     (NEWYEAR_REPORT_CATEGORIES.includes(guide.category) ? NEWYEAR_REPORT_LINK : '') +
     (siblingLinksHtml ? '<p>같은 카테고리의 다른 가이드: ' + siblingLinksHtml + '</p>\n' : '') +
-    '<p><a href="' + toolHref + '">' + escapeHtml(toolLabel) + '에서 직접 해보기 ↗</a></p>\n' +
+    '<p class="guide-start"><a class="cta-home" href="' + GUIDES_DIR_LINKS.homeHref + tool[0] + '">' + escapeHtml(tool[1]) + ' ↗</a></p>\n' +
     renderFooter(GUIDES_DIR_LINKS) +
     '</div>\n' +
     '</body>\n' +
@@ -116,8 +135,8 @@ function renderGuidePage(guide, categoryGuides) {
 }
 
 function renderGuidesIndexPage(allGuides) {
-  const pageTitle = '운세 가이드 | 가만점방';
-  const pageDescription = '운세를 더 깊이 이해하고 싶을 때 참고할 수 있는 운세 가이드 모음입니다.';
+  const pageTitle = '운세 가이드: 사주·타로·띠·별자리 뜻풀이와 2027년 달력 | 가만점방';
+  const pageDescription = '사주와 타로를 처음 보는 분을 위한 뜻풀이, 2027년 삼재·손없는날·아홉수 표, 띠와 별자리 읽는 법을 모았습니다.';
   const canonicalUrl = SITE_BASE + 'guides/index.html';
 
   const sectionsHtml = GUIDE_CATEGORY_ORDER

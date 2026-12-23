@@ -654,12 +654,15 @@
       M.major[suits.major === 0 ? 'none' : suits.major * 3 >= draw.length ? 'many' : 'some'].replace('{n}', suits.major),
       M.suit[suits[minor[0]] > suits[minor[1]] ? minor[0] : 'even']
     ].join(' ');
+    const pairs = sensitive ? '' : TAROT_PAIRS[draw.length].map(function (p) {
+      return '<div><dt>' + p.label + '</dt><dd>' + escapeHtml(p[p.at.map(function (i) { return draw[i].orientation === 'upright' ? 'u' : 'r'; }).join('')]) + '</dd></div>';
+    }).join('');
     const actor = draw[spread.action];
     const tail = sensitive ? pickRandom(getSensitiveReflections(category, selectedSubChoice)) : breakup ? pickRandom(TAROT_BREAKUP[actor.orientation]) : '';
     const notice = breakup ? breakupNoteHtml() : sensitive
       ? '<div class="reading-detail sensitive-note"><h4>먼저 알아 두세요</h4><p class="reading-body">' + escapeHtml(sensitive) + '</p></div>' : '';
     return (notice ? [notice] : []).concat(blocks, '<div class="reading-detail"><h4>' + spread.title + '</h4>' +
-      '<p class="reading-lead">' + escapeHtml(lead) + '</p><p class="reading-body" data-share="main">' + escapeHtml(mix) + '</p>' +
+      '<p class="reading-lead">' + escapeHtml(lead) + '</p><p class="reading-body" data-share="main">' + escapeHtml(mix) + '</p>' + (pairs ? '<dl class="tarot-pairs">' + pairs + '</dl>' : '') +
       (tail ? '<p class="' + (breakup ? 'breakup-note' : 'reading-body') + '">' + escapeHtml(tail) + '</p>' : '') +
       (sensitive ? '' : '<p class="reading-lead-label">오늘 해볼 한 걸음</p><p class="card-action" data-share="tip">' + escapeHtml(TAROT_ONECARD[actor.card.cardId][actor.orientation].action) + '</p>') + '</div>');
   }
@@ -1469,6 +1472,23 @@
     return '<div class="saju-acc"><button type="button" class="saju-acc-toggle">모두 펼치기</button>' + sections.join('') + '</div>';
   }
 
+  // 긴 풀이를 읽기 전에 여섯 줄로 먼저 보고, 궁금한 곳으로 바로 갈 수 있게 한다
+  function sajuBriefHtml(ilgan, counts, interp, year, hasTime) {
+    const B = SAJU_DEPTH_TEXT.brief, els = ['목', '화', '토', '금', '수'];
+    const max = Math.max.apply(null, els.map(function (e) { return counts[e]; }));
+    const plain = function (list) { return list.map(function (e) { return ELEMENT_MEANING[e]; }).join('·'); };
+    const many = els.filter(function (e) { return counts[e] === max; }), none = els.filter(function (e) { return counts[e] === 0; });
+    const rows = [
+      ['타고난 성격', pickKeywords(ilgan.keywords, 3).join(' · ')],
+      ['힘의 모양', B.power[interp.power]],
+      ['다섯 기운', '많은 것은 ' + plain(many) + ', ' + (none.length ? '없는 것은 ' + plain(none) + '입니다.' : '빠진 것은 없습니다.')],
+      ['힘이 나는 때', B.most[interp.dominantGroup]]
+    ].concat(interp.yearGroup ? [[year + '년', B.year[interp.yearGroup]]] : [], [['먼저 해 볼 것', B.start[interp.weakGroup]]]);
+    const jumps = [['.saju-acc', '기간별 풀이'], ['.sc-board', '여덟 글자'], ['.sc-names', '신살']].concat(hasTime ? [['.sc-daeun', '10년 흐름'], ['.sc-seun', '해마다 흐름']] : []);
+    return '<section class="saju-brief" aria-label="한눈에 보기"><h4>한눈에 보기</h4><dl>' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + escapeHtml(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<p class="saju-jumps-label">궁금한 곳부터 보세요</p><p class="saju-jumps">' + jumps.map(function (j) { return '<button type="button" data-jump="' + j[0] + '">' + j[1] + '</button>'; }).join('') + '</p></section>';
+  }
+
   function showSajuSummary(input, saju) {
     activeRng = createRng(['saju', JSON.stringify(input), selectedGender, 'sections']);
     const category = selectedCategory;
@@ -1512,7 +1532,8 @@
     const balanceText = getElementBalanceText(balance);
     // 올해 세운(입춘 기준 연도)의 천간으로 올해의 십성 묶음을 계산한다
     const kstNow = new Date(new Date().getTime() + 9 * 60 * 60 * 1000);
-    const yearStemIdx = getYearPillar(getSajuYear(new Date(), kstNow.getUTCFullYear())).stemIdx;
+    const sajuYear = getSajuYear(new Date(), kstNow.getUTCFullYear());
+    const yearStemIdx = getYearPillar(sajuYear).stemIdx;
     // 오늘이 속한 달의 지지(절기 기준)로 지금 계절을 계산한다
     const currentBranchIdx = (getMonthOffset(solarLongitude(new Date())) + 2) % 12;
     const interp = interpretSaju(saju, counts, { getSipsin: getSipsin, getJijanggan: getJijanggan, classifyElementBalance: classifyElementBalance }, yearStemIdx, currentBranchIdx);
@@ -1520,7 +1541,7 @@
 
     const voiceKey = [JSON.stringify(input), selectedGender, selectedCategory, selectedSubChoice, selectedPeriod].join('|');
     summaryEl.innerHTML = TextEnding.vary('<h3>' + heading + '</h3>' + ilganPlainLine(ilgan) + renderOwnerIntro('saju', voiceKey) +
-      SajuChart.renderIntro() + SajuChart.renderChart(saju) + sectionsHtml + SajuChart.renderTerms(sectionsHtml) +
+      sajuBriefHtml(ilgan, counts, interp, sajuYear, !!saju.hour) + SajuChart.renderIntro() + SajuChart.renderChart(saju) + sectionsHtml + SajuChart.renderTerms(sectionsHtml) +
       SajuChart.renderRelations(saju) + SajuChart.renderSinsal(saju) + (flowHtml || SajuChart.renderNoTime()) + SajuChart.renderDetails(saju) +
       renderPracticePlan() + renderOwnerOutro(voiceKey) + renderEvidence([
         '일간(나를 뜻하는 글자): ' + ilgan.name_kr + ', 오행은 ' + elementWithMeaning(ilgan.element),
@@ -1531,6 +1552,14 @@
         '비겁은 나와 같은 힘, 식상은 표현, 재성은 돈과 결과, 관성은 책임, 인성은 배움과 돌봄을 뜻합니다.',
         '해 기둥은 2월 4일 무렵의 입춘에, 달 기둥은 다달의 절기에 바뀌는 규칙으로 사주표를 계산했고, 같은 생년월일시면 타고난 풀이는 같은 달 안에서 언제 봐도 같은 문장이 나옵니다. 맨 위의 기간 흐름은 오늘 날짜의 간지로 날마다 다시 계산해요. 올해 세운 문장은 해가 바뀌면, 지금 계절에 맞춘 돌봄 문장은 달이 바뀌면 달라질 수 있어요.'
       ]) + renderResultLinks('saju'));
+    summaryEl.querySelectorAll('[data-jump]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const target = summaryEl.querySelector(b.getAttribute('data-jump'));
+        if (!target) return;
+        if (target.tagName === 'DETAILS') target.open = true;
+        target.scrollIntoView({ block: 'start' });
+      });
+    });
     const accToggle = summaryEl.querySelector('.saju-acc-toggle');
     if (accToggle) {
       accToggle.addEventListener('click', function () {
