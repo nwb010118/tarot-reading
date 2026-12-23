@@ -4,6 +4,7 @@
   const PAGE_URL = 'https://nwb010118.github.io/tarot-reading/newyear-2027.html';
   const THEME_COLOR = { siksang: '--ny-water', jaeseong: '--ny-wood', gwanseong: '--ny-fire', inseong: '--ny-earth', bigeop: '--ny-metal' };
   const ELEMENTS = { 목: ['나무', '--ny-wood'], 화: ['불', '--ny-fire'], 토: ['흙', '--ny-earth'], 금: ['쇠', '--ny-metal'], 수: ['물', '--ny-water'] };
+  const GLYPH_CLASS = { 목: 'el-wood', 화: 'el-fire', 토: 'el-earth', 금: 'el-metal', 수: 'el-water' };
   const $ = function (id) { return document.getElementById(id); };
   const startEl = $('ny-start');
   const reportEl = $('ny-report');
@@ -59,10 +60,11 @@
 
   function p(text) { return text ? '<p>' + text + '</p>' : ''; }
   function section(title, body) { return '<section><h3>' + title + '</h3>' + body + '</section>'; }
+  function glyph(char, element) { return '<i class="' + GLYPH_CLASS[element] + '">' + char + '</i>'; }
   function pillar(report, seat, label) {
     const x = report.pillars[seat];
     return '<div' + (seat === 'day' ? ' class="me"' : '') + '><span>' + label + '</span><b>'
-      + (x ? x.hanja[0] + '<br>' + x.hanja[1] : '·<br>·') + '</b><span>' + (x ? x.name : '모름') + '</span></div>';
+      + (x ? glyph(x.hanja[0], x.elements[0]) + glyph(x.hanja[1], x.elements[1]) : '<i>·</i><i>·</i>') + '</b><span>' + (x ? x.name : '모름') + '</span></div>';
   }
   function actions(again) {
     return '<div class="ny-actions"><div class="ny-buttons">'

@@ -94,11 +94,21 @@ console.log('All saju-calc day pillar tests passed');
 // Hour pillar tests
 
 // 자시(23~00시)는 branchIdx 0
-assert.strictEqual(getHourBranchIndex(23), 0);
-assert.strictEqual(getHourBranchIndex(0), 0);
-assert.strictEqual(getHourBranchIndex(1), 1); // 축시
-assert.strictEqual(getHourBranchIndex(13), 7); // 미시(13~15시)
+// 자시는 23:30~01:29 (표준시와 실제 해의 위치 차이 30분 보정)
+assert.strictEqual(getHourBranchIndex(23, 29), 11);
+assert.strictEqual(getHourBranchIndex(23, 30), 0);
+assert.strictEqual(getHourBranchIndex(0, 0), 0);
+assert.strictEqual(getHourBranchIndex(1, 0), 0); // 오전 1시는 자시
+assert.strictEqual(getHourBranchIndex(1, 29), 0);
+assert.strictEqual(getHourBranchIndex(1, 30), 1); // 축시
+assert.strictEqual(getHourBranchIndex(13, 30), 7); // 미시
 assert.strictEqual(getHourBranchIndex(22), 11); // 해시
+for (let m = 0; m < 1440; m += 1) {
+  assert.strictEqual(getHourBranchIndex(Math.floor(m / 60), m % 60), Math.floor(((m + 30) % 1440) / 120), 'minute ' + m);
+}
+// 표준시가 동경 127.5도였던 때는 보정하지 않는다
+const hourBranchOf = function (y, mo, d) { return calculateSaju({ year: y, month: mo, day: d, hour: 1, minute: 0, timeUnknown: false }).hour.branchIdx; };
+assert.deepStrictEqual([[1911, 12, 31], [1912, 1, 1], [1954, 3, 20], [1954, 3, 21], [1961, 8, 9], [1961, 8, 10], [1994, 1, 1]].map(function (d) { return hourBranchOf.apply(null, d); }), [1, 0, 0, 1, 1, 0, 0]);
 
 // 일간이 병(idx2, 병신일→무자시 시작)일 때 미시(idx7)의 시간은 을미
 // HOUR_STEM_START[2]=4(무), (4+7)%10=1(을)

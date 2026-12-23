@@ -1268,7 +1268,7 @@
     }
     const chungHtml = chungPairs.length ? '<p class="chung-note">' + chungPairs.join(', ') + '</p>' : '';
     const elementNames = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
-    const elementColorNames = { 목: '초록색', 화: '빨간색', 토: '갈색', 금: '흰색', 수: '남색' };
+    const elementColorNames = { 목: '초록색', 화: '빨간색', 토: '황토색', 금: '흰색', 수: '파란색' };
     const legendHtml = '<ul class="element-legend" aria-label="오행 색상 안내">' +
       ['목', '화', '토', '금', '수'].map(function (el) {
         return '<li><span class="element-swatch ' + ELEMENT_CLASS[el] + '" aria-hidden="true"></span>' + elementColorNames[el] + ' = ' + el + '(' + elementNames[el] + ')</li>';
@@ -1343,54 +1343,35 @@
     const ilgan = getIlganByIndex(saju.day.stemIdx);
     const heading = ilgan.name_kr + ' 일간 · ' + (category ? CATEGORY_LABELS[category] : '운세') + ' 리딩';
 
-    const myeongsikHtml = renderMyeongsikDetailTable(saju);
-
     const counts = getElementCounts(saju);
-    const elementHtml = '<p class="element-summary">' +
-      ['목', '화', '토', '금', '수'].map(function (el) { return elementWithMeaning(el) + ' ' + counts[el]; }).join(' · ') +
-      '</p>';
-
-    let daeunHtml = '';
-    let seunHtml = '';
-    let wolunHtml = '';
+    let flowHtml = '';
     if (saju.hour) {
       const direction = getDaeunDirection(saju.year.stemIdx, selectedGender);
       const startAge = getDaeunStartAge(saju.instant, saju.monthOffset, direction);
-      const daeunList = getDaeunList(saju.month.stemIdx, saju.month.branchIdx, direction, startAge);
       const today = new Date();
       // 대운 구간은 한국식 세는나이 기준으로 판단
       const currentAge = today.getFullYear() - input.year + 1;
-      daeunHtml = '<p class="table-label">대운</p><div class="daeun-table">' +
-        daeunList.map(function (d) {
-          const isCurrent = currentAge >= d.startAge && currentAge <= d.endAge;
-          return '<div class="daeun-col' + (isCurrent ? ' current' : '') + '"><span class="daeun-ganji">' + pillarText(d) + '</span><span class="daeun-age">천간 십성: ' + getSipsin(saju.day.stemIdx, d.stemIdx) + '</span><span class="daeun-age">' + d.startAge + '~' + d.endAge + '세</span></div>';
-        }).join('') +
-        '</div>';
+      const daeunList = getDaeunList(saju.month.stemIdx, saju.month.branchIdx, direction, startAge).map(function (d) {
+        return Object.assign({ label: d.startAge + '세', title: d.startAge + '~' + d.endAge + '세', current: currentAge >= d.startAge && currentAge <= d.endAge }, d);
+      });
+      flowHtml = SajuChart.renderFlow('daeun', '10년마다의 흐름 (대운)', '세는나이로 ' + startAge + '세부터 10년씩 바뀝니다. 칸을 누르면 풀이가 나옵니다.', daeunList, saju);
 
-      const activeDaeun = daeunList.find(function (d) { return currentAge >= d.startAge && currentAge <= d.endAge; });
+      const activeDaeun = daeunList.find(function (d) { return d.current; });
       if (activeDaeun) {
-        const seunStartYear = input.year + activeDaeun.startAge - 1;
-        const seunList = getSeunList(seunStartYear, 10);
-        const thisYear = today.getFullYear();
-        seunHtml = '<p class="table-label">세운</p><div class="seun-table">' +
-          seunList.map(function (s) {
-            const isCurrent = s.year === thisYear;
-            return '<div class="seun-col' + (isCurrent ? ' current' : '') + '"><span class="seun-ganji">' + pillarText(s) + '</span><span class="seun-age">' + s.year + '년 · ' + (s.year - input.year + 1) + '세</span></div>';
-          }).join('') +
-          '</div>';
+        const seunList = getSeunList(input.year + activeDaeun.startAge - 1, 10).map(function (s) {
+          return Object.assign({ label: String(s.year), title: s.year + '년(' + (s.year - input.year + 1) + '세)', current: s.year === today.getFullYear() }, s);
+        });
+        flowHtml += SajuChart.renderFlow('seun', '해마다의 흐름 (세운)', '지금 지나는 10년을 한 해씩 나눠 봅니다. 해는 입춘에 바뀝니다.', seunList, saju);
 
         // 월운은 호스트 시간대와 무관하게 KST의 입춘 기준 연도를 사용한다.
         const kstCalendarYear = new Date(today.getTime() + 9 * 60 * 60 * 1000).getUTCFullYear();
         const wolunYear = getSajuYear(today, kstCalendarYear);
-        const thisYearStemIdx = getYearPillar(wolunYear).stemIdx;
-        const wolunList = getWolunList(thisYearStemIdx);
         const currentMonthOffset = getMonthOffset(solarLongitude(today));
-        wolunHtml = '<p class="table-label">월운 · ' + wolunYear + '년 (입춘 기준)</p><div class="wolun-table">' +
-          wolunList.map(function (w) {
-            const isCurrent = w.monthOffset === currentMonthOffset;
-            return '<div class="wolun-col' + (isCurrent ? ' current' : '') + '"><span class="wolun-ganji">' + pillarText(w) + '</span><span class="wolun-month">' + JIJI[w.branchIdx] + '월</span></div>';
-          }).join('') +
-          '</div>';
+        const wolunList = getWolunList(getYearPillar(wolunYear).stemIdx).map(function (w) {
+          const month = (w.monthOffset + 1) % 12 + 1;
+          return Object.assign({ label: month + '월', title: (month === 1 ? wolunYear + 1 : wolunYear) + '년 ' + month + '월', current: w.monthOffset === currentMonthOffset }, w);
+        });
+        flowHtml += SajuChart.renderFlow('wolun', wolunYear + '년 달마다의 흐름 (월운)', '달은 1일이 아니라 매달 4일에서 9일 사이의 절기에 바뀝니다.', wolunList, saju);
       }
     }
 
@@ -1406,9 +1387,8 @@
 
     const voiceKey = [JSON.stringify(input), selectedGender, selectedCategory, selectedSubChoice, selectedPeriod].join('|');
     summaryEl.innerHTML = '<h3>' + heading + '</h3>' + ilganPlainLine(ilgan) + renderOwnerIntro('saju', voiceKey) +
-      sectionsHtml +
-      myeongsikHtml + elementHtml +
-      (daeunHtml ? '<details class="fortune-tables"><summary>대운 · 세운 · 월운 자세히 보기</summary>' + daeunHtml + seunHtml + wolunHtml + '</details>' : '') +
+      SajuChart.renderChart(saju) + sectionsHtml +
+      SajuChart.renderRelations(saju) + SajuChart.renderSinsal(saju) + flowHtml + SajuChart.renderDetails(saju) +
       renderPracticePlan() + renderOwnerOutro(voiceKey) + renderEvidence([
         '일간: ' + ilgan.name_kr + ' (오행 ' + ilgan.element + ')',
         '오행 분포: ' + ['목', '화', '토', '금', '수'].map(function (el) { return el + counts[el]; }).join(' '),
@@ -1427,6 +1407,7 @@
       });
     }
     summaryEl.classList.remove('hidden');
+    SajuChart.bind(summaryEl);
     newReadingButton.classList.remove('hidden');
     setShareState(heading, [], null);
     shareButton.classList.remove('hidden');

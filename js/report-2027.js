@@ -55,7 +55,8 @@ const Report2027 = (function () {
     return {
       stemIdx: p.stemIdx, branchIdx: p.branchIdx,
       name: calc.CHEONGAN[p.stemIdx] + calc.JIJI[p.branchIdx],
-      hanja: HANJA_STEM[p.stemIdx] + HANJA_BRANCH[p.branchIdx]
+      hanja: HANJA_STEM[p.stemIdx] + HANJA_BRANCH[p.branchIdx],
+      elements: [STEM_ELEMENTS[p.stemIdx], BRANCH_ELEMENTS[p.branchIdx]]
     };
   }
   function branchName(idx) { return calc.JIJI[idx] + '(' + HANJA_BRANCH[idx] + ')'; }
@@ -195,7 +196,7 @@ const Report2027 = (function () {
     const notices = [];
     if (timeUnknown) notices.push(text.notice.timeUnknown);
     if (!timeUnknown) {
-      if (input.hour === 23) notices.push(text.notice.lateNight);
+      if (input.hour === 23 && saju.hour.branchIdx === 0) notices.push(text.notice.lateNight);
       if (SUMMER_TIME_YEARS.indexOf(solar.year) !== -1 && solar.month >= 4 && solar.month <= 10) notices.push(text.notice.summerTime);
       const ym = solar.year * 100 + solar.month;
       if (ym >= 195403 && ym <= 196108) notices.push(text.notice.oldStandard);

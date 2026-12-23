@@ -85,9 +85,16 @@ function getDayPillarIndex(year, month, day) {
   return normalizeMod(toJDN(year, month, day) + 49, 60);
 }
 
-// 자시=23:00~00:59, 이후 2시간 단위로 축인묘진사오미신유술해 순환
-function getHourBranchIndex(hour) {
-  return Math.floor(normalizeMod(hour + 1, 24) / 2);
+// 한국 표준시는 동경 135도 기준이라 실제 해의 위치보다 약 30분 빠르다. 그래서 자시를 23:30~01:29로 두고
+// 이후 2시간 단위로 축인묘진사오미신유술해를 돈다. 표준시가 동경 127.5도였던 때(1911년까지, 1954-03-21~1961-08-09)는 보정하지 않는다.
+function getHourShiftMinutes(year, month, day) {
+  const ymd = year * 10000 + month * 100 + day;
+  return ymd < 19120101 || (ymd >= 19540321 && ymd <= 19610809) ? 0 : 30;
+}
+
+function getHourBranchIndex(hour, minute, shiftMinutes) {
+  const shift = shiftMinutes === undefined ? 30 : shiftMinutes;
+  return Math.floor(normalizeMod(hour * 60 + (minute || 0) + 60 - shift, 1440) / 120);
 }
 
 // 오둔법: 일간의 짝(갑기/을경/병신/정임/무계)에 따라 자시의 시간이 정해짐
@@ -127,7 +134,7 @@ function calculateSaju(input) {
 
   let hourPillar = null;
   if (!input.timeUnknown) {
-    const hourBranchIdx = getHourBranchIndex(input.hour);
+    const hourBranchIdx = getHourBranchIndex(input.hour, input.minute, getHourShiftMinutes(input.year, input.month, input.day));
     const hourStemIdx = getHourStemIndex(dayPillar.stemIdx, hourBranchIdx);
     hourPillar = { stemIdx: hourStemIdx, branchIdx: hourBranchIdx };
   }
@@ -253,7 +260,8 @@ function getDaeunBoundary(instant, monthOffset, direction) {
 function getDaeunStartAge(instant, monthOffset, direction) {
   const boundary = getDaeunBoundary(instant, monthOffset, direction);
   const diffDays = Math.abs(boundary.getTime() - instant.getTime()) / 86400000;
-  return Math.round(diffDays / 3);
+  // 절기 바로 곁에서 태어나 0이 나오면 관례대로 1로 본다(세는나이는 1세부터라 0세 대운은 없다)
+  return Math.max(1, Math.round(diffDays / 3));
 }
 
 function getDaeunList(monthStemIdx, monthBranchIdx, direction, startAge) {
@@ -292,5 +300,5 @@ function getWolunList(yearStemIdx) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { normalizeMod, normalizeDegrees, solarLongitude, findSolarTermMoment, toJulianDay, CHEONGAN, JIJI, getYearPillar, getMonthOffset, getMonthPillar, findIpchun, toJDN, getDayPillarIndex, getHourBranchIndex, getHourStemIndex, kstDateToInstant, getSajuYear, calculateSaju, getElementCounts, classifyElementBalance, getDaeunDirection, getDaeunStartAge, getDaeunList, getSeunList, getWolunList, getStemElement, getElementOrderIndex, getSipsin, getJijanggan, getTwelveLifeStage, getGanjiIndex, getNapjeong, isChungBranchPair };
+  module.exports = { normalizeMod, normalizeDegrees, solarLongitude, findSolarTermMoment, toJulianDay, CHEONGAN, JIJI, getYearPillar, getMonthOffset, getMonthPillar, findIpchun, toJDN, getDayPillarIndex, getHourShiftMinutes, getHourBranchIndex, getHourStemIndex, kstDateToInstant, getSajuYear, calculateSaju, getElementCounts, classifyElementBalance, getDaeunDirection, getDaeunStartAge, getDaeunList, getSeunList, getWolunList, getStemElement, JIJI_ELEMENT, getElementOrderIndex, getSipsin, getJijanggan, getTwelveLifeStage, getGanjiIndex, getNapjeong, isChungBranchPair };
 }
