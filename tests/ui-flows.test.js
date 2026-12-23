@@ -25,6 +25,17 @@ function sharedLink(app) {
   return copied.split('\n')[1] || '';
 }
 
+// 공유 글은 핵심 요약만: 제목·링크를 뺀 본문이 짧고, 조언은 한 문장, 결과 화면에 있는 문장만 쓴다
+function assertShareSummary(app, name) {
+  const body = (app.window.__copied || '').split('\n').slice(2).filter(Boolean);
+  assert.ok(body.length >= 2 && body.length <= 6, name + ': share summary has 2~6 lines, got ' + body.length);
+  assert.ok(body.join('').length <= 260, name + ': share summary is short, got ' + body.join('').length);
+  assert.ok(body.some(function (line) { return line.startsWith('조언: '); }), name + ': share summary carries advice');
+  body.forEach(function (line) {
+    assert.ok(app.text('#summary').includes(line.replace(/^조언: /, '')), name + ': shared line is on screen: ' + line);
+  });
+}
+
 // 모든 결과 맨 아래에는 관련 가이드와 자주 묻는 질문 링크가 있다
 function assertResultLinks(app, guideSlug, name) {
   assert.ok(app.q('#summary .result-links a[href="guides/' + guideSlug + '.html"]'), name + ': guide link ' + guideSlug);
@@ -60,6 +71,7 @@ async function main() {
   app.click('#share-button');
   await wait(20);
   const zLink = sharedLink(app);
+  assertShareSummary(app, 'zodiac');
   assert.ok(/[?&#]v=/.test(zLink), 'zodiac link carries the variant');
   const zOriginal = app.text('#summary').replace(/이 실천을 약속할게요/g, '');
   const zViewer = await loadApp({ hash: zLink.slice(zLink.indexOf('#')) });
@@ -282,7 +294,8 @@ async function main() {
   await wait(20);
   const link = sharedLink(app);
   assert.ok(link && link.includes('#share=tarot'), 'share link copied');
-  assert.ok(app.window.__copied.includes(app.text('#summary .reading-lead')), 'shared text carries the reading');
+  assertShareSummary(app, 'tarot');
+  assert.ok(app.window.__copied.includes(app.text('#summary .reading-detail h4')), 'shared text names the card');
   assert.ok(!app.window.__copied.includes('나도 운세 보'), 'no promo line in shared text');
   assert.ok(!decodeURIComponent(link).includes('이직'), 'question must not be in link');
   const originalSummary = app.text('#summary').replace('이 실천을 약속할게요', '').replace(/약속했어요[^.]*\./, '');
