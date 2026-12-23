@@ -58,7 +58,7 @@ async function main() {
   app.type('#ny-date', '18990101');
   rejects(/1900년부터/, 'too old');
   app.type('#ny-date', '19950520');
-  rejects(/시각을 입력/, 'missing time');
+  rejects(/시각을 고르/, 'missing time');
   app.type('#ny-time', '10:30');
   app.type('#ny-date', '19950230');
   rejects(/없는 날짜/, 'impossible date');
@@ -75,7 +75,7 @@ async function main() {
   assert.strictEqual(app.qa('.ny-month').length, 12);
   assert.strictEqual(app.qa('.ny-area').length, 4);
   assert.strictEqual(app.qa('.ny-three li').length, 3);
-  assert.ok(app.text('.ny-birth').includes('양력 1995년 5월 20일 오전 10시 30분'));
+  assert.ok(app.text('.ny-birth').includes('양력 1995년 5월 20일 10시 30분'));
   assert.ok(app.text('.ny-one').includes(sample.cover));
   assert.ok(!/undefined|null|NaN|\[object/.test(app.text('#ny-report')), 'no broken values');
 

@@ -83,6 +83,7 @@
   const sajuDateInput = document.getElementById('saju-date-input');
   const sajuLunarDateInput = document.getElementById('saju-lunar-date-input');
   const sajuTimeInput = document.getElementById('saju-time-input');
+  const sajuTimeSelect = TimeSelect.attach(sajuTimeInput);
   const timeUnknownCheckbox = document.getElementById('time-unknown-checkbox');
   const genderButtons = document.querySelectorAll('#gender-select .gender-btn');
   const sajuErrorEl = document.getElementById('saju-error');
@@ -249,6 +250,7 @@
   timeUnknownCheckbox.addEventListener('change', function () {
     selectedTimeUnknown = timeUnknownCheckbox.checked;
     sajuTimeInput.disabled = selectedTimeUnknown;
+    sajuTimeSelect.sync();
   });
 
   genderButtons.forEach(function (btn) {
@@ -1043,7 +1045,7 @@
       return null;
     }
     if (!selectedTimeUnknown && !sajuTimeInput.value) {
-      sajuErrorEl.textContent = '태어난 시각을 입력하거나 "시간을 몰라요"를 선택해주세요.';
+      sajuErrorEl.textContent = '태어난 시각을 고르거나 "시간을 몰라요"를 선택해주세요.';
       sajuErrorEl.classList.remove('hidden');
       return null;
     }
@@ -1725,6 +1727,7 @@
     sajuLunarDateInput.value = '';
     sajuTimeInput.value = '';
     sajuTimeInput.disabled = false;
+    sajuTimeSelect.sync();
     timeUnknownCheckbox.checked = false;
     selectedTimeUnknown = false;
     genderButtons.forEach(function (b) { b.classList.remove('selected'); });

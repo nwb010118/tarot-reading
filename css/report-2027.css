@@ -34,7 +34,7 @@ html body .ny { max-width: 620px; margin: 0 auto; color: var(--ink-soft); font-s
 .ny-seg input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
 .ny-field { margin-bottom: 18px; }
 #app .ny-field input:not([type="checkbox"]) { display: block; width: 100%; font-size: 17px; }
-#app .ny-field input[aria-invalid="true"] { border-color: #e59a8c; }
+#app .ny-field [aria-invalid="true"] { border-color: #e59a8c; }
 #app .ny-field input:disabled { opacity: 0.45; }
 .ny-form .ny-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 0; cursor: pointer; }
 .ny .ny-error { color: #f0a99b; font-size: 15px; }

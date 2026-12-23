@@ -50,7 +50,7 @@ label, .group-label { color: #c9d2de; font-size: 14px; margin-bottom: 12px; }
 #draw-button:hover, #new-reading-button:hover { background: #efdbb5; transform: translateY(-1px); }
 #history-open-button { border: 0; color: var(--muted); margin: 0; font-size: 12px; padding: 12px; }
 #history-open-button:hover { background: #ffffff05; color: var(--gold); }
-#app input:not([type='checkbox']) { background: #0b1625; border: 1px solid #38485b; color: var(--ink); min-height: 48px; padding: 12px 14px; border-radius: 7px; }
+#app input:not([type='checkbox']), #app .time-select select { background: #0b1625; border: 1px solid #38485b; color: var(--ink); min-height: 48px; padding: 12px 14px; border-radius: 7px; }
 /* 아이폰은 기본 모양의 날짜·시각 칸에 안쪽 여백을 폭 밖으로 더해 상자를 넘긴다. 기본 모양을 끄면 폭이 다른 칸과 같아진다. */
 @supports (-webkit-touch-callout: none) {
   #app input[type='date'], #app input[type='time'] { -webkit-appearance: none; appearance: none; min-width: 10em; max-width: 100%; }

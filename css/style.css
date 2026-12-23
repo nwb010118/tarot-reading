@@ -204,7 +204,7 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
   .card { width: 44vw; height: 77vw; max-width: 160px; max-height: 280px; }
 }
 
-#saju-date-input, #saju-lunar-date-input, #saju-time-input {
+#saju-date-input, #saju-lunar-date-input, .time-select select {
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
@@ -215,7 +215,9 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
   font-size: 15px;
 }
 
-#saju-time-input:disabled { opacity: 0.4; }
+.time-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.time-select select { min-height: 48px; color-scheme: dark; }
+.time-select select:disabled { opacity: 0.4; }
 
 #intercalation-select label, #saju-select label:has(input[type="checkbox"]) {
   display: flex;

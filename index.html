@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap"></noscript>
-<link rel="stylesheet" href="css/style.css?v=106eae63">
-<link rel="stylesheet" href="css/salon.css?v=47b14cd2">
+<link rel="stylesheet" href="css/style.css?v=996a4c43">
+<link rel="stylesheet" href="css/salon.css?v=09c6e2be">
 <link rel="stylesheet" href="css/refresh.css?v=6fd3e17c">
 </head>
 <body>
@@ -132,8 +132,8 @@
         <input type="text" id="saju-lunar-date-input" inputmode="numeric" placeholder="예: 19900230">
       </div>
 
-      <label for="saju-time-input">태어난 시각을 입력하세요</label>
-      <input type="time" id="saju-time-input">
+      <label for="saju-time-input-hour">태어난 시각을 선택하세요 (24시간제)</label>
+      <input type="hidden" id="saju-time-input" autocomplete="off">
       <label><input type="checkbox" id="time-unknown-checkbox"> 태어난 시간을 몰라요</label>
 
       <p class="group-label">성별을 선택하세요</p>
@@ -447,7 +447,8 @@
 <script src="js/saju-chart.js?v=34565b19"></script>
 <script src="js/compatibility-calc.js?v=9f4e4e9b"></script>
 <script src="data/reading-guidance.js?v=a5b30373"></script>
-<script src="js/app.js?v=0fdc9c7d"></script>
+<script src="js/time-select.js?v=5c2e5617"></script>
+<script src="js/app.js?v=79294d13"></script>
 <script src="js/salon-flow.js?v=dba60e55"></script>
 </body>
 </html>

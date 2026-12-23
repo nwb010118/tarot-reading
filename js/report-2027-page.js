@@ -11,6 +11,7 @@
   const formEl = $('ny-form');
   const dateInput = $('ny-date');
   const timeInput = $('ny-time');
+  const timeSelect = TimeSelect.attach(timeInput);
   const timeUnknown = $('ny-time-unknown');
   const leapInput = $('ny-leap');
   const lunarInput = $('ny-lunar');
@@ -22,7 +23,7 @@
   function fail(message, input) {
     errorEl.textContent = message;
     errorEl.classList.remove('hidden');
-    [dateInput, timeInput].forEach(function (el) { el.setAttribute('aria-invalid', String(el === input)); });
+    [dateInput, timeSelect.hour].forEach(function (el) { el.setAttribute('aria-invalid', String(el === input)); });
     input.focus();
     return null;
   }
@@ -41,7 +42,7 @@
       return fail(date.year + '년 ' + date.month + '월은 윤달이 아니에요. ‘윤달이에요’ 체크를 풀어주세요.', dateInput);
     }
     if (!timeUnknown.checked && !timeInput.value) {
-      return fail('태어난 시각을 입력하거나 ‘태어난 시간을 몰라요’를 골라주세요.', timeInput);
+      return fail('태어난 시각을 고르거나 ‘태어난 시간을 몰라요’를 골라주세요.', timeSelect.hour);
     }
     const time = timeUnknown.checked ? [0, 0] : timeInput.value.split(':').map(Number);
     return {
@@ -53,7 +54,7 @@
   function dateText(d) { return d.year + '년 ' + d.month + '월 ' + d.day + '일'; }
   function birthText(input, report) {
     const time = input.timeUnknown ? '시간 모름'
-      : (input.hour < 12 ? '오전 ' : '오후 ') + (input.hour % 12 || 12) + '시' + (input.minute ? ' ' + input.minute + '분' : '');
+      : input.hour + '시' + (input.minute ? ' ' + input.minute + '분' : '');
     if (input.calendar === 'solar') return '양력 ' + dateText(input) + ' ' + time;
     return '음력 ' + (input.leap ? '윤달 ' : '') + dateText(input) + ' ' + time + ' (양력 ' + dateText(report.solarDate) + ')';
   }
@@ -146,6 +147,7 @@
   function syncForm() {
     $('ny-leap-row').classList.toggle('hidden', !lunarInput.checked);
     timeInput.disabled = timeUnknown.checked;
+    timeSelect.sync();
   }
 
   sharedEl.addEventListener('click', function (event) {
@@ -172,7 +174,7 @@
       fail('오늘 이후의 날짜예요. 생년월일을 다시 확인해주세요.', dateInput);
       return;
     }
-    [dateInput, timeInput].forEach(function (el) { el.removeAttribute('aria-invalid'); });
+    [dateInput, timeSelect.hour].forEach(function (el) { el.removeAttribute('aria-invalid'); });
     current = {
       report: report,
       file: prepareShareFile({
