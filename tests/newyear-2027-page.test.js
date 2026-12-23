@@ -146,6 +146,32 @@ async function main() {
   assert.deepStrictEqual(guest.errors, []);
   guest.close();
 
+  // 카카오톡 안에서는 내려받기와 인쇄가 막히므로, 저장했다고 하지 않고 되는 방법을 보여 준다
+  const kakao = await loadApp({ page: PAGE });
+  const k = kakao.window;
+  let kakaoPrinted = 0;
+  let downloads = 0;
+  k.scrollTo = function () {};
+  k.print = function () { kakaoPrinted += 1; };
+  k.HTMLAnchorElement.prototype.click = function () { downloads += 1; };
+  k.renderShareCard = function () { return Promise.resolve(new k.Blob(['x'], { type: 'image/png' })); };
+  Object.defineProperty(k.navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 KAKAOTALK 25.9.0', configurable: true });
+  kakao.type('#ny-date', '19950520');
+  kakao.click('#ny-time-unknown');
+  kakao.q('#ny-form').dispatchEvent(new k.Event('submit', { bubbles: true, cancelable: true }));
+  await wait(20);
+  kakao.click('#ny-report [data-act="image"]');
+  await wait(100);
+  assert.ok(/^data:image\/png/.test(kakao.q('.share-sheet img').src), 'image is shown for long press');
+  assert.ok(!kakao.text('#ny-report').includes('저장했어요') && downloads === 0, 'no false success');
+  k.document.dispatchEvent(new k.KeyboardEvent('keydown', { key: 'Escape' }));
+  assert.ok(!kakao.q('.share-sheet'), 'escape closes the sheet');
+  kakao.click('#ny-report [data-act="print"]');
+  assert.ok(kakao.text('.share-sheet').includes('PDF를 만들 수 없어요') && kakaoPrinted === 0);
+  assert.strictEqual(kakao.qa('.share-sheet button').length, 2);
+  assert.deepStrictEqual(kakao.errors, []);
+  kakao.close();
+
   // 모르는 값이나 태그가 섞인 주소는 무시한다
   for (const hash of ['#r=zzz', '#r=constructor', '#r=<img src=x>', '#r=']) {
     const odd = await loadApp({ page: PAGE, hash: hash });

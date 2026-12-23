@@ -70,7 +70,7 @@
       + '<button type="button" data-act="share">' + SHARE_BUTTON_LABEL + '</button>'
       + '<button type="button" data-act="print">PDF로 저장</button>'
       + '<button type="button" data-act="again">다른 생일로 보기</button></div>'
-      + (again ? '<p class="ny-hint">공유 글과 이미지에는 생년월일시가 들어가지 않습니다. PDF는 인쇄 창에서 ‘PDF로 저장’을 고르면 됩니다. 카카오톡 같은 앱 안에서 인쇄 창이나 저장이 되지 않으면 크롬이나 사파리로 열어 주세요.</p>' : '')
+      + (again ? '<p class="ny-hint">공유 글과 이미지에는 생년월일시가 들어가지 않습니다. PDF는 인쇄 창에서 ‘PDF로 저장’을 고르면 됩니다. 카카오톡 같은 앱 안에서는 PDF를 만들 수 없으니 사파리나 크롬으로 열어 주세요.</p>' : '')
       + '</div>';
   }
 
@@ -194,10 +194,7 @@
     }
     if (button.dataset.act === 'image') saveShareImage(current.file, button);
     if (button.dataset.act === 'share') shareText(shareSummary(current.report), button);
-    if (button.dataset.act === 'print') {
-      if (typeof window.print === 'function') window.print();
-      else flashButton(button, '크롬에서 열어 주세요', 'PDF로 저장');
-    }
+    if (button.dataset.act === 'print') printOrGuide(PAGE_URL, button);
     if (button.dataset.act === 'again') history.back();
   });
 

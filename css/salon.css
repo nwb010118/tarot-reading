@@ -410,3 +410,13 @@ label, .group-label, .category-btn, .spread-btn { font-size: 15px; }
 .saju-sec[open] > summary { border-bottom: 1px solid var(--line); }
 .saju-sec-body { padding: 8px 16px 14px; }
 .saju-sec-body .reading-body { margin-top: 12px; }
+
+/* 앱 안의 브라우저에서 이미지 저장·PDF 방법을 알려 주는 창 */
+.share-sheet { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: #050b15e0; }
+.share-sheet-panel { width: 100%; max-width: 420px; padding: 22px 20px; border: 1px solid #38485b; border-radius: 14px; background: #132136; color: #e8e2d4; text-align: center; }
+.share-sheet h2 { margin: 0 0 8px; font-size: 20px; }
+.share-sheet p { margin: 0 0 14px; font-size: 16px; line-height: 1.7; word-break: keep-all; }
+.share-sheet img { display: block; max-width: 100%; max-height: 56vh; margin: 0 auto 14px; border-radius: 8px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+html body .share-sheet button { display: block; width: 100%; min-height: 48px; margin: 8px 0 0; padding: 10px 16px; border: 1px solid #55657a; border-radius: 8px; background: transparent; color: #e8e2d4; font-size: 16px; cursor: pointer; }
+html body .share-sheet .share-sheet-main { border-color: #e3c998; background: #e3c998; color: #172131; font-weight: 600; }
+@media print { .share-sheet { display: none; } }
