@@ -275,6 +275,8 @@ if (typeof module !== 'undefined' && module.exports) {
   GUIDES.push(...NEW_GUIDES);
   const { STANDARDS_GUIDES } = require('./guides-standards.js');
   GUIDES.push(...STANDARDS_GUIDES);
+  const { NEWYEAR_GUIDES } = require('./guides-newyear.js');
+  GUIDES.push(...NEWYEAR_GUIDES);
   GUIDES.forEach(function (guide) {
     const extra = GUIDE_EXTRA_SECTIONS[guide.slug];
     if (extra) guide.bodyHtml.splice(guide.bodyHtml.length - 1, 0, ...extra);

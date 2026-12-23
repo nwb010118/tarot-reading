@@ -1,0 +1,60 @@
+// 2027년 신년운세 글 3편의 날짜·띠 표가 사이트의 실제 계산과 맞는지 확인한다.
+const assert = require('assert');
+const { NEWYEAR_GUIDES } = require('../data/guides-newyear.js');
+const { getDdiByYear } = require('../data/ddi-data.js');
+const { getEffectiveDdiYear } = require('../js/ddi-boundary.js');
+global.LUNAR_TABLE_DATA = require('../data/lunar-table.js').LUNAR_TABLE_DATA;
+const { lunarToSolar } = require('../js/lunar-convert.js');
+const { findIpchun, getSajuYear, kstDateToInstant } = require('../js/saju-calc.js');
+const { BANNED_PHRASES } = require('./helpers/banned-phrases.js');
+
+const body = function (slug) { return NEWYEAR_GUIDES.find(function (g) { return g.slug === slug; }).bodyHtml.join('\n'); };
+const ddiOf = function (y, m, d) { return getDdiByYear(getEffectiveDdiYear(y, m, d, lunarToSolar).year).name_kr; };
+const kst = function (date) { return new Date(date.getTime() + 9 * 3600000); };
+
+// 삼재: 출생연도 표의 띠
+const samjae = body('samjae-2027');
+const rows = [...samjae.matchAll(/<tr><th scope="row">([^<]+띠)<\/th><td>([^<]+)<\/td><td>날삼재<\/td><\/tr>/g)];
+assert.deepStrictEqual(rows.map(function (r) { return r[1]; }), ['돼지띠', '토끼띠', '양띠']);
+rows.forEach(function (r) {
+  r[2].split(' · ').forEach(function (y) { assert.strictEqual(getDdiByYear(Number(y)).name_kr, r[1], y); });
+});
+// 삼재: 모둠 표의 해 이름과 연도
+const groups = [...samjae.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>([^<]+)의 해<\/td><td>(\d{4})~(\d{4})년<\/td><\/tr>/g)];
+assert.strictEqual(groups.length, 4);
+groups.forEach(function (g) {
+  const names = g[2].split(' · ');
+  names.forEach(function (n, i) { assert.strictEqual(getDdiByYear(Number(g[3]) + i).name_kr, n + '띠'); });
+  assert.strictEqual(Number(g[4]), Number(g[3]) + 2);
+  assert.strictEqual(g[1].split(' · ')[2], names[2], 'last animal of the group matches the last samjae year');
+});
+assert.strictEqual(new Set(groups.flatMap(function (g) { return g[1].split(' · '); })).size, 12);
+assert.strictEqual(ddiOf(1995, 1, 5), '개띠');
+
+// 아기 띠: 설날 경계, 입춘 경계, 음력 예시
+assert.strictEqual(ddiOf(2027, 1, 1), '말띠');
+assert.strictEqual(ddiOf(2027, 2, 6), '말띠');
+assert.strictEqual(ddiOf(2027, 2, 7), '양띠');
+assert.strictEqual(getDdiByYear(getEffectiveDdiYear(2027, null, null, lunarToSolar).year).name_kr, '양띠');
+assert.strictEqual(getSajuYear(kstDateToInstant(2027, 2, 4, 9, 0), 2027), 2026);
+assert.strictEqual(getSajuYear(kstDateToInstant(2027, 2, 4, 12, 0), 2027), 2027);
+const official = Date.UTC(2027, 1, 4, 1, 46);
+assert.ok(Math.abs(findIpchun(2027).getTime() - official) < 5 * 60000, 'site ipchun within 5 minutes of the official 10:46 KST');
+[[2025, '1월 29일', '2월 3일'], [2026, '2월 17일', '2월 4일'], [2027, '2월 7일', '2월 4일']].forEach(function (r) {
+  const s = lunarToSolar(r[0], 1, 1, false);
+  const i = kst(findIpchun(r[0]));
+  assert.strictEqual(s.month + '월 ' + s.day + '일', r[1]);
+  assert.strictEqual((i.getUTCMonth() + 1) + '월 ' + i.getUTCDate() + '일', r[2]);
+  assert.ok(body('baby-ddi-2027').includes('<th scope="row">' + r[0] + '년</th><td>' + r[1] + '</td><td>' + r[2] + '</td>'));
+});
+const lunar = lunarToSolar(2026, 12, 1, false);
+assert.deepStrictEqual([lunar.year, lunar.month, lunar.day], [2027, 1, 8]);
+
+// 새 글에는 단정·상투 표현을 쓰지 않는다
+NEWYEAR_GUIDES.forEach(function (g) {
+  const text = [g.title, g.description].concat(g.bodyHtml).join(' ');
+  BANNED_PHRASES.forEach(function (p) { assert.ok(!text.includes(p), g.slug + ' banned phrase: ' + p); });
+  assert.ok(!/[぀-ヿ]/.test(text), g.slug + ' has Japanese characters');
+});
+
+console.log('guides-newyear ok');
