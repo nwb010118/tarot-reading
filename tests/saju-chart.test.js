@@ -13,12 +13,21 @@ const g = chart(1994, 1, 1, 1);
 assert.deepStrictEqual(SEATS.map(function (s) { return name(g[s]); }), ['경자', '정해', '갑자', '계유']);
 assert.deepStrictEqual(SEATS.map(function (s) { return Chart.twelveSinsal(g.year.branchIdx, g[s].branchIdx); }), ['육해살', '역마살', '육해살', '장성살']);
 assert.deepStrictEqual(SEATS.map(function (s) { return Chart.twelveSinsal(g.day.branchIdx, g[s].branchIdx); }), ['년살', '지살', '년살', '재살']);
-assert.deepStrictEqual(SEATS.map(function (s) { return Chart.specialSinsal(g, g[s], s); }),
+// 앱이 표시하는 이름만 골라 비교한다 (우리 표에는 앱에 없는 이름도 있다)
+const APP_NAMES = ['천을귀인', '문창귀인', '학당귀인', '태극귀인', '복성귀인', '천복귀인', '천덕귀인', '월덕귀인', '천주귀인', '관귀학관', '낙정관살', '비인살', '양인살', '홍염살', '현침살', '백호대살', '괴강살', '공망'];
+const appOnly = function (saju, s) { return Chart.specialSinsal(saju, saju[s], s).filter(function (n) { return APP_NAMES.indexOf(n) !== -1; }); };
+assert.deepStrictEqual(SEATS.map(function (s) { return appOnly(g, s); }),
   [[], ['천을귀인', '천복귀인', '공망'], ['현침살'], ['천을귀인', '문창귀인', '학당귀인', '태극귀인', '복성귀인']]);
 assert.deepStrictEqual([Chart.gongmang(g.year), Chart.gongmang(g.day)], [[10, 11], [6, 7]]); // 술해, 오미
 assert.strictEqual(calc.CHEONGAN[Chart.monthRuler(g)], '계');
 assert.deepStrictEqual(Chart.findRelations(g).map(function (r) { return [r.letters, r.types.slice().sort().join(), r.seats.length]; }),
   [['丁癸', '천간충', 1], ['甲庚', '천간충', 1], ['子酉', '귀문,파', 2], ['子亥', '방합', 2]]);
+// 같은 앱의 다른 사람(1993-12-09 10:13): 앱에 나온 이름과 자리마다 똑같다
+const g2 = calc.calculateSaju({ year: 1993, month: 12, day: 9, hour: 10, minute: 13, timeUnknown: false });
+[['문창귀인', '천주귀인', '관귀학관', '낙정관살', '천덕귀인'], ['태극귀인', '현침살'], ['태극귀인', '현침살'], ['비인살', '천복귀인']].forEach(function (want, i) {
+  assert.deepStrictEqual(appOnly(g2, SEATS[i]).sort(), want.sort(), SEATS[i]);
+});
+
 // 같은 앱의 세운 2021~2030년(신축~경술) 12신살: 해 기준, 날 기준
 assert.deepStrictEqual(calc.getSeunList(2021, 10).map(function (y) { return Chart.twelveSinsal(9, y.branchIdx); }),
   ['화개살', '겁살', '재살', '천살', '지살', '년살', '월살', '망신살', '장성살', '반안살']);

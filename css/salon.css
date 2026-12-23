@@ -453,6 +453,10 @@ html body .share-sheet .share-sheet-main { border-color: #e3c998; background: #e
 .sc-pair { display: flex; gap: 4px; }
 .sc-mini { display: grid; place-items: center; width: 34px; height: 38px; border-radius: 6px; font: 500 20px/1 "Noto Serif KR", Batang, serif; }
 .sc-sinsal div { padding: 12px 0; border-top: 1px solid var(--line); }
+.sc-fold { border-top: 1px solid var(--line); }
+.sc-fold > summary { min-height: 48px; display: list-item; align-content: center; color: var(--gold); font-size: 16px; cursor: pointer; }
+.sc-fold > summary span { margin-left: 6px; color: var(--muted); font-size: 14px; }
+.sc-fold > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .sc-flow { display: flex; gap: 6px; padding: 4px 0 10px; overflow-x: auto; scrollbar-width: thin; }
 .saju-chart .sc-step { flex: 0 0 66px; padding: 8px 5px; border-radius: 10px; color: var(--muted); font-size: 14px; line-height: 1.4; text-align: center; }
 .saju-chart .sc-step[aria-pressed="true"] { color: var(--ink, #ece6da); }

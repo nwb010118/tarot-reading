@@ -28,21 +28,51 @@
   // 일간(갑~계)마다 해당하는 지지
   const BY_DAY_STEM = {
     천을귀인: ['丑未', '子申', '亥酉', '亥酉', '丑未', '子申', '丑未', '寅午', '卯巳', '卯巳'],
+    건록: ['寅', '卯', '巳', '午', '巳', '午', '申', '酉', '亥', '子'],
+    암록: ['亥', '戌', '申', '未', '申', '未', '巳', '辰', '寅', '丑'],
+    금여: ['辰', '巳', '未', '申', '未', '申', '戌', '亥', '丑', '寅'],
+    천주귀인: ['巳', '午', '巳', '午', '申', '酉', '亥', '子', '寅', '卯'],
+    문곡귀인: ['亥', '子', '寅', '卯', '寅', '卯', '巳', '午', '申', '酉'],
+    관귀학관: ['巳', '巳', '申', '申', '亥', '亥', '寅', '寅', '申', '申'],
     문창귀인: ['巳', '午', '申', '酉', '申', '酉', '亥', '子', '寅', '卯'],
     학당귀인: ['亥', '午', '寅', '酉', '寅', '酉', '巳', '子', '申', '卯'],
     태극귀인: ['子午', '子午', '卯酉', '卯酉', '辰戌丑未', '辰戌丑未', '寅亥', '寅亥', '巳申', '巳申'],
     복성귀인: ['寅', '丑', '子', '酉', '申', '未', '午', '巳', '辰', '卯'],
     천복귀인: ['酉', '申', '子', '亥', '卯', '寅', '午', '巳', '午', '巳'],
     양인살: ['卯', '', '午', '', '午', '', '酉', '', '子', ''],
+    비인살: ['酉', '', '子', '', '子', '', '卯', '', '午', ''],
+    낙정관살: ['巳', '子', '申', '戌', '卯', '巳', '子', '申', '戌', '卯'],
     홍염살: ['午', '申', '寅', '未', '辰', '辰', '戌', '酉', '子', '申']
   };
   // 월지(자~해)마다 해당하는 글자
   const CHEONDEOK = '巳庚丁申壬辛亥甲癸寅丙乙';
   const WOLDEOK = '壬庚丙甲壬庚丙甲壬庚丙甲';
+  const CHEONDEOK_HAP = '申乙壬巳丁丙寅己戊亥辛庚';
+  const WOLDEOK_HAP = '丁乙辛己丁乙辛己丁乙辛己';
+  const WOLGONG = '丙甲壬庚丙甲壬庚丙甲壬庚';
+  const HWANGEUN = '申未戌丑寅巳酉卯子午亥辰'; // 날과 시간에서만 본다
+  const CHEONUI = '亥子丑寅卯辰巳午未申酉戌'; // 태어난 달의 바로 앞 글자
+  const GEUPGAK = ['丑辰', '丑辰', '亥子', '亥子', '亥子', '卯未', '卯未', '卯未', '寅戌', '寅戌', '寅戌', '丑辰'];
+  // 연지(자~해)마다 해당하는 지지
+  const BY_YEAR_BRANCH = {
+    홍란성: '卯寅丑子亥戌酉申未午巳辰',
+    천희성: '酉申未午巳辰卯寅丑子亥戌',
+    고신살: '寅寅巳巳巳申申申亥亥亥寅',
+    과숙살: '戌戌丑丑丑辰辰辰未未未戌'
+  };
+  // 태어난 날의 두 글자로 정해지는 이름
+  const BY_DAY_PILLAR = {
+    고란살: ['甲寅', '乙巳', '丁巳', '戊申', '辛亥'],
+    음양차착살: ['丙子', '丁丑', '戊寅', '辛卯', '壬辰', '癸巳', '丙午', '丁未', '戊申', '辛酉', '壬戌', '癸亥'],
+    효신살: ['甲子', '乙亥', '丙寅', '丁卯', '戊午', '己巳', '庚辰', '庚戌', '辛丑', '辛未', '壬申', '癸酉']
+  };
+  const NET = '戌亥 辰巳'; // 천라지망
   const BAEKHO = ['甲辰', '乙未', '丙戌', '丁丑', '戊辰', '壬戌', '癸丑'];
   const GOEGANG = ['庚辰', '庚戌', '壬辰', '壬戌', '戊戌'];
   const NEEDLE = '甲辛卯午申';
-  const SPECIAL_ORDER = ['천을귀인', '문창귀인', '학당귀인', '태극귀인', '복성귀인', '천복귀인', '천덕귀인', '월덕귀인', '양인살', '홍염살', '현침살', '백호대살', '괴강살', '공망'];
+  const NOBLE_ORDER = ['천을귀인', '천덕귀인', '월덕귀인', '천덕합', '월덕합', '월공', '문창귀인', '문곡귀인', '학당귀인', '관귀학관', '태극귀인', '복성귀인', '천복귀인', '천주귀인', '건록', '암록', '금여', '황은대사', '천의성', '홍란성', '천희성'];
+  const TRAIT_ORDER = ['양인살', '비인살', '홍염살', '현침살', '백호대살', '괴강살', '귀문관살', '원진살', '고신살', '과숙살', '고란살', '음양차착살', '효신살', '낙정관살', '급각살', '천라지망', '공망'];
+  const SPECIAL_ORDER = NOBLE_ORDER.concat(TRAIT_ORDER);
 
   const SAMHAP = ['申子辰', '巳酉丑', '寅午戌', '亥卯未'];
   const BANGHAP = ['寅卯辰', '巳午未', '申酉戌', '亥子丑'];
@@ -70,7 +100,7 @@
     return [mod(base + 10, 12), mod(base + 11, 12)];
   }
 
-  // 대운·세운·월운 칸처럼 밖에서 온 간지에도 쓸 수 있는 귀인·살
+  // 귀인·살. 자리(seat)를 비우면 대운·세운·월운처럼 밖에서 온 간지로 보고, 태어난 날과 해로 정해지는 이름만 찾는다
   function specialSinsal(saju, pillar, seat) {
     const names = [];
     const branch = HANJA_BRANCH[pillar.branchIdx];
@@ -78,20 +108,38 @@
     Object.keys(BY_DAY_STEM).forEach(function (name) {
       if (BY_DAY_STEM[name][saju.day.stemIdx].indexOf(branch) !== -1) names.push(name);
     });
-    if (letters.indexOf(CHEONDEOK[saju.month.branchIdx]) !== -1) names.push('천덕귀인');
-    if (letters.indexOf(WOLDEOK[saju.month.branchIdx]) !== -1) names.push('월덕귀인');
+    Object.keys(BY_YEAR_BRANCH).forEach(function (name) {
+      if (seat !== 'year' && BY_YEAR_BRANCH[name][saju.year.branchIdx] === branch) names.push(name);
+    });
+    const month = saju.month.branchIdx;
+    if (letters.indexOf(CHEONDEOK[month]) !== -1) names.push('천덕귀인');
+    if (letters.indexOf(WOLDEOK[month]) !== -1) names.push('월덕귀인');
     if (NEEDLE.indexOf(letters[0]) !== -1 || NEEDLE.indexOf(letters[1]) !== -1) names.push('현침살');
     if (BAEKHO.indexOf(letters) !== -1) names.push('백호대살');
-    if (seat === 'day' && GOEGANG.indexOf(letters) !== -1) names.push('괴강살');
     if ((seat !== 'day' && gongmang(saju.day).indexOf(pillar.branchIdx) !== -1) ||
       (seat !== 'year' && gongmang(saju.year).indexOf(pillar.branchIdx) !== -1)) names.push('공망');
+    if (seat) {
+      if (letters.indexOf(CHEONDEOK_HAP[month]) !== -1) names.push('천덕합');
+      if (letters.indexOf(WOLDEOK_HAP[month]) !== -1) names.push('월덕합');
+      if (letters.indexOf(WOLGONG[month]) !== -1) names.push('월공');
+      if ((seat === 'day' || seat === 'hour') && HWANGEUN[month] === branch) names.push('황은대사');
+      if (seat !== 'month' && CHEONUI[month] === branch) names.push('천의성');
+      if (seat !== 'month' && GEUPGAK[month].indexOf(branch) !== -1) names.push('급각살');
+      const others = seatsOf(saju).filter(function (s) { return s !== seat; }).map(function (s) { return HANJA_BRANCH[saju[s].branchIdx]; });
+      [['귀문관살', PAIRS.귀문], ['원진살', PAIRS.원진], ['천라지망', NET]].forEach(function (rule) {
+        if (others.some(function (b) { return pairIn(rule[1], branch, b); })) names.push(rule[0]);
+      });
+    }
+    if (seat === 'day') {
+      if (GOEGANG.indexOf(letters) !== -1) names.push('괴강살');
+      Object.keys(BY_DAY_PILLAR).forEach(function (name) { if (BY_DAY_PILLAR[name].indexOf(letters) !== -1) names.push(name); });
+    }
     return names.sort(function (a, b) { return SPECIAL_ORDER.indexOf(a) - SPECIAL_ORDER.indexOf(b); });
   }
 
   function pairName(a, b) { return SEAT_AGE.indexOf(a) < SEAT_AGE.indexOf(b) ? a + '-' + b : b + '-' + a; }
-  function hasPair(type, x, y) {
-    return PAIRS[type].split(' ').some(function (p) { return p === x + y || p === y + x; });
-  }
+  function pairIn(list, x, y) { return list.split(' ').some(function (p) { return p === x + y || p === y + x; }); }
+  function hasPair(type, x, y) { return pairIn(PAIRS[type], x, y); }
 
   // [{ letters, seats: [[자리, 자리], ...], types }] 같은 글자 쌍은 한 줄로 묶는다
   function findRelations(saju) {
@@ -227,23 +275,39 @@
   }
 
   // 이름마다 어느 자리에 있는지 모은다. 12신살은 태어난 해를 기준으로 한다.
+  // [{ name, seats, basis }] basis는 12신살이 해 기준인지 날 기준인지 나눠 담는다
   function collectSinsal(saju) {
     const found = [];
-    const put = function (name, seat) {
-      const row = found.find(function (r) { return r.name === name; });
-      if (row) row.seats.push(seat); else found.push({ name: name, seats: [seat] });
+    const put = function (name, seat, base) {
+      let row = found.find(function (r) { return r.name === name; });
+      if (!row) { row = { name: name, seats: [], basis: {} }; found.push(row); }
+      if (row.seats.indexOf(seat) === -1) row.seats.push(seat);
+      if (base) (row.basis[base] = row.basis[base] || []).push(seat);
     };
     seatsOf(saju).forEach(function (s) { specialSinsal(saju, saju[s], s).forEach(function (n) { put(n, s); }); });
-    found.sort(function (a, b) { return SPECIAL_ORDER.indexOf(a.name) - SPECIAL_ORDER.indexOf(b.name); });
-    seatsOf(saju).forEach(function (s) { put(twelveSinsal(saju.year.branchIdx, saju[s].branchIdx), s); });
-    return found;
+    ['year', 'day'].forEach(function (base) {
+      seatsOf(saju).forEach(function (s) { put(twelveSinsal(saju[base].branchIdx, saju[s].branchIdx), s, base); });
+    });
+    const order = SPECIAL_ORDER.concat(TWELVE_SINSAL);
+    return found.sort(function (a, b) { return order.indexOf(a.name) - order.indexOf(b.name); });
   }
 
+  function seatNames(seats) { return seats.map(function (s) { return SEAT_SHORT[s]; }).join('·'); }
+
   function renderSinsal(saju) {
-    return '<section class="saju-chart"><h4>내 신살</h4><p class="sc-sub">옛사람이 글자의 짝에 붙인 별명입니다. 이름이 무서워도 사고나 불운을 뜻하지 않습니다.</p><dl class="sc-sinsal">' +
-      collectSinsal(saju).map(function (r) {
-        return '<div><dt>' + (r.name === '년살' ? '년살(도화살)' : r.name) + '<small>' + r.seats.map(function (s) { return SEAT_SHORT[s]; }).join('·') + '</small></dt><dd>' + text.sinsal[r.name] + '</dd></div>';
-      }).join('') + '</dl></section>';
+    const all = collectSinsal(saju);
+    const group = function (title, order, open) {
+      const rows = all.filter(function (r) { return order.indexOf(r.name) !== -1; });
+      if (!rows.length) return '';
+      return '<details class="sc-fold"' + (open ? ' open' : '') + '><summary>' + title + ' <span>' + rows.length + '개</span></summary><dl class="sc-sinsal">' + rows.map(function (r) {
+        const where = Object.keys(r.basis).length
+          ? ['year', 'day'].filter(function (b) { return r.basis[b]; }).map(function (b) { return SEAT_SHORT[b] + ' 기준 ' + seatNames(r.basis[b]); }).join(', ')
+          : seatNames(r.seats);
+        return '<div><dt>' + (r.name === '년살' ? '년살(도화살)' : r.name) + '<small>' + where + '</small></dt><dd>' + text.sinsal[r.name] + '</dd></div>';
+      }).join('') + '</dl></details>';
+    };
+    return '<section class="saju-chart"><h4>내 신살</h4><p class="sc-sub">옛사람이 글자의 짝에 붙인 별명입니다. 이름이 무서워도 사고나 불운을 뜻하지 않고, 많다고 더 좋거나 나쁘지도 않습니다.</p>' +
+      group('도움과 재주의 이름', NOBLE_ORDER, true) + group('성격과 습관의 이름', TRAIT_ORDER) + group('움직임을 보는 12신살', TWELVE_SINSAL) + '</section>';
   }
 
   // items: [{ stemIdx, branchIdx, label, title, current }]
