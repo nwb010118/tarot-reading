@@ -1542,7 +1542,7 @@
     const voiceKey = [JSON.stringify(input), selectedGender, selectedCategory, selectedSubChoice, selectedPeriod].join('|');
     summaryEl.innerHTML = TextEnding.vary('<h3>' + heading + '</h3>' + ilganPlainLine(ilgan) + renderOwnerIntro('saju', voiceKey) +
       sajuBriefHtml(ilgan, counts, interp, sajuYear, !!saju.hour) + SajuChart.renderIntro() + SajuChart.renderChart(saju) + sectionsHtml + SajuChart.renderTerms(sectionsHtml) +
-      SajuChart.renderRelations(saju) + SajuChart.renderSinsal(saju) + (flowHtml || SajuChart.renderNoTime()) + SajuChart.renderDetails(saju) +
+      SajuChart.renderRelations(saju) + SajuChart.renderSinsal(saju) + (flowHtml || SajuChart.renderNoTime()) + SajuChart.renderDetails(saju) + '<p class="saju-jumps"><button type="button" data-jump=".saju-brief">↑ 한눈에 보기로 돌아가기</button></p>' +
       renderPracticePlan() + renderOwnerOutro(voiceKey) + renderEvidence([
         '일간(나를 뜻하는 글자): ' + ilgan.name_kr + ', 오행은 ' + elementWithMeaning(ilgan.element),
         '오행 분포(글자를 다섯 기운으로 센 수): ' + elementCountsText(counts),

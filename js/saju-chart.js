@@ -332,18 +332,18 @@
 
   function renderSinsal(saju) {
     const all = collectSinsal(saju);
-    const group = function (title, about, order, open) {
+    const group = function (title, about, order) {
       const rows = all.filter(function (r) { return order.indexOf(r.name) !== -1; });
       if (!rows.length) return '';
-      return '<details class="sc-fold"' + (open ? ' open' : '') + '><summary>' + title + ' <span>' + rows.length + '개</span></summary>' + para(about, 'sc-sub') + '<dl class="sc-sinsal">' + rows.map(function (r) {
+      return '<details class="sc-fold"><summary>' + title + ' <span>' + rows.length + '개 · ' + rows.map(function (r) { return r.name; }).join(', ') + '</span></summary>' + para(about, 'sc-sub') + '<dl class="sc-sinsal">' + rows.map(function (r) {
         const where = Object.keys(r.basis).length
           ? ['year', 'day'].filter(function (b) { return r.basis[b]; }).map(function (b) { return SEAT_SHORT[b] + ' 기준 ' + seatNames(r.basis[b]); }).join(', ')
           : seatNames(r.seats);
         return '<div><dt>' + (r.name === '년살' ? '년살(도화살)' : r.name) + '<small>' + where + '</small></dt><dd><span class="sc-name">이름 뜻: ' + guide.sinsal[r.name][0] + '</span>' + guide.sinsal[r.name][1] + ' ' + text.sinsal[r.name] + '</dd></div>';
       }).join('') + '</dl></details>';
     };
-    return '<section class="saju-chart sc-names"><h4>내 신살</h4><p class="sc-sub">옛사람이 글자의 짝에 붙인 별명입니다. 이름이 무서워도 사고나 불운을 뜻하지 않고, 많다고 더 좋거나 나쁘지도 않습니다. ' + guide.sinsalSeat + '</p>' +
-      group('도움과 재주의 이름', guide.sinsalGroup.noble, NOBLE_ORDER, true) + group('성격과 습관의 이름', guide.sinsalGroup.trait, TRAIT_ORDER) + group('움직임을 보는 12신살', guide.sinsalGroup.twelve, TWELVE_SINSAL) + '</section>';
+    return '<section class="saju-chart sc-names"><h4>내 신살</h4><p class="sc-sub">옛사람이 글자의 짝에 붙인 별명입니다. 이름이 무서워도 사고나 불운을 뜻하지 않고, 많다고 더 좋거나 나쁘지도 않습니다. 제목을 누르면 뜻이 나옵니다. ' + guide.sinsalSeat + '</p>' +
+      group('도움과 재주의 이름', guide.sinsalGroup.noble, NOBLE_ORDER) + group('성격과 습관의 이름', guide.sinsalGroup.trait, TRAIT_ORDER) + group('움직임을 보는 12신살', guide.sinsalGroup.twelve, TWELVE_SINSAL) + '</section>';
   }
 
   // items: [{ stemIdx, branchIdx, label, title, current }]

@@ -1,15 +1,15 @@
-// 매일 오는 사람이 두 달 안에 같은 분야 글을 다시 읽지 않는지, 사주 요약과 타로 짝 풀이가 나오는지 확인한다
+// 매일 오는 사람이 석 달 가까이 같은 분야 글을 다시 읽지 않는지, 사주 요약과 타로 짝 풀이가 나오는지 확인한다
 const assert = require('assert');
 const { FlowReading } = require('../js/flow-reading.js');
 const { loadApp } = require('./helpers/load-app.js');
 
 const date = function (i) { return new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10); };
-[['ddi', 50, function (d) { return FlowReading.ddiReading('horse', d, 'today', ['u']); }],
-  ['zodiac', 40, function (d) { return FlowReading.zodiacReading('leo', d, 'today', ['u']); }],
-  ['saju', 50, function (d) { return FlowReading.sajuReading({ stemIdx: 0, branchIdx: 4 }, d, 'today', ['u']); }]
+[['ddi', 95, function (d) { return FlowReading.ddiReading('horse', d, 'today', ['u']); }],
+  ['zodiac', 75, function (d) { return FlowReading.zodiacReading('leo', d, 'today', ['u']); }],
+  ['saju', 95, function (d) { return FlowReading.sajuReading({ stemIdx: 0, branchIdx: 4 }, d, 'today', ['u']); }]
 ].forEach(function (m) {
   const last = {};
-  for (let i = 0; i < 150; i += 1) {
+  for (let i = 0; i < 210; i += 1) {
     m[2](date(i)).areas.forEach(function (a) {
       const k = a.label + a.text;
       assert.ok(last[k] === undefined || i - last[k] >= m[1], m[0] + ' 분야 글이 ' + (i - last[k]) + '일 만에 되풀이됨: ' + a.text);

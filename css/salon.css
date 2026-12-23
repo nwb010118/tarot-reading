@@ -542,3 +542,4 @@ html body .showcase-chip span { font-size: 13px; }
 .popular-guides li a { display: flex; align-items: center; min-height: 48px; color: #e8edf4; font-size: 16px; text-decoration: none; }
 .popular-guides li a:hover { color: var(--gold); }
 .legal-page a.cta-home, .legal-page a.cta-home:hover { color: #172131; }
+#summary p.saju-jumps:not(.saju-brief .saju-jumps) { justify-content: center; margin: 18px 0; }
