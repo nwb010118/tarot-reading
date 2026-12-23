@@ -903,6 +903,8 @@ html body #summary .saju-plain { margin: -4px auto 14px; max-width: 520px; text-
 .newyear-banner strong { display: block; font: 600 21px/1.4 var(--font-serif); letter-spacing: -0.02em; }
 .newyear-banner .go { flex: none; font-weight: 700; font-size: 15px; }
 .in-consultation .newyear-banner { display: none; }
+/* 안내 글에서는 본문 폭에 맞추고, 글 링크 색 대신 배너 색을 쓴다 */
+.legal-page a.newyear-banner { max-width: var(--reading-width); box-sizing: border-box; margin: 28px auto; color: #172131; text-decoration: none; }
 @media (max-width: 560px) {
   .newyear-banner { gap: 16px; padding: 18px; }
   .newyear-banner .txt { font-size: 14px; }

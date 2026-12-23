@@ -49,6 +49,14 @@ function renderFooter(links) {
     '<p id="site-disclaimer">운세는 가볍게, 선택은 당신답게.<br>오락 목적의 콘텐츠이며 전문적인 법률·의료·재정·심리 상담을 대체하지 않습니다.</p>';
 }
 
+// 연말연시 한정: 신년 리포트와 이어지는 사주·띠운세 글에만 붙는 안내. 첫 화면 배너와 같은 모양.
+var NEWYEAR_REPORT_CATEGORIES = ['saju', 'ddi'];
+var NEWYEAR_REPORT_LINK = '<a class="newyear-banner" href="../newyear-2027.html">' +
+  '<span class="han" aria-hidden="true">丁<br>未</span>' +
+  '<span class="txt"><strong>2027 신년 리포트</strong>생년월일로 보는 정미년 한 해, 무료</span>' +
+  '<span class="go">내 리포트 보기 <span aria-hidden="true">→</span></span>' +
+  '</a>\n';
+
 function renderGuidePage(guide, categoryGuides) {
   const pageTitle = guide.title + ' | 운세 가이드 | 가만점방';
   const canonicalUrl = SITE_BASE + 'guides/' + guide.slug + '.html';
@@ -98,6 +106,7 @@ function renderGuidePage(guide, categoryGuides) {
     '<p class="eyebrow">' + escapeHtml(categoryLabel) + '</p>\n' +
     guide.bodyHtml.join('\n') + '\n' +
     '</section>\n' +
+    (NEWYEAR_REPORT_CATEGORIES.includes(guide.category) ? NEWYEAR_REPORT_LINK : '') +
     (siblingLinksHtml ? '<p>같은 카테고리의 다른 가이드: ' + siblingLinksHtml + '</p>\n' : '') +
     '<p><a href="' + toolHref + '">' + escapeHtml(toolLabel) + '에서 직접 해보기 ↗</a></p>\n' +
     renderFooter(GUIDES_DIR_LINKS) +

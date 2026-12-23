@@ -72,4 +72,14 @@ assert.ok(!zodiacHtml.includes('같은 카테고리의 다른 가이드:'), 'sin
 assert.ok(!zodiacHtml.includes('href="what-is-zodiac.html"'), 'single guide must not link to itself');
 assert.ok(zodiacHtml.includes('<a href="../index.html">가만점방 홈에서 직접 해보기 ↗</a>'), 'zodiac tool link must lead home');
 
+// 2027 신년 리포트 안내: 사주·띠운세 글에만 한 번씩, 본문 바로 뒤에 나온다.
+GUIDES.forEach(function (g) {
+  const html = renderGuidePage(g, GUIDES.filter(function (other) { return other.category === g.category; }));
+  const count = html.split('class="newyear-banner" href="../newyear-2027.html"').length - 1;
+  const expected = g.category === 'saju' || g.category === 'ddi' ? 1 : 0;
+  assert.strictEqual(count, expected, g.slug + ' newyear report link count');
+  if (expected) assert.ok(html.includes('</section>\n<a class="newyear-banner"'), g.slug + ' link must follow the article body');
+});
+assert.ok(!renderGuidesIndexPage(GUIDES).includes('newyear-banner'), 'guide index has no report banner');
+
 console.log('render-guides-pages.test.js: all assertions passed');
