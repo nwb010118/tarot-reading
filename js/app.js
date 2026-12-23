@@ -31,7 +31,31 @@
   const MODE_BUTTON_LABELS = { tarot: '카드 뽑기', zodiac: '운세 보기', ddi: '운세 보기', saju: '운세 보기', compatibility: '궁합 보기' };
 
   const storage = getStorage();
-  const deck = getFullDeck();
+  const deck = TAROT_BASE_DECK;
+
+  // 주제별 긴 글은 첫 화면에 필요 없어서 타로를 고른 뒤에 불러온다. 실패하면 카드의 기본 뜻만으로 풀이한다.
+  let tarotFull = null;
+  let tarotFullDone = false;
+  function loadTarotFull() {
+    if (tarotFull) return tarotFull;
+    const sources = Array.prototype.map.call(document.querySelectorAll('script[data-src]'), function (el) { return el.getAttribute('data-src'); });
+    tarotFull = Promise.all(sources.map(function (src) {
+      return new Promise(function (resolve, reject) {
+        const el = document.createElement('script');
+        el.async = false;
+        el.src = src;
+        el.onload = resolve;
+        el.onerror = reject;
+        document.body.appendChild(el);
+      });
+    })).then(function () {
+      const full = {};
+      getFullDeck().forEach(function (c) { full[c.cardId] = c.categories; });
+      deck.forEach(function (c) { c.categories = full[c.cardId]; });
+    }).catch(function () { tarotFull = null; }).then(function () { tarotFullDone = true; });
+    return tarotFull;
+  }
+  window.loadTarotFull = loadTarotFull;
   let activeRng = Math.random;
   let currentEntryId = null;
   let shareState = null;
@@ -41,6 +65,7 @@
   let variantOverride = null;
   let currentQuestion = '';
   let questionIntent = null;
+  let questionTopic = null; // 'breakup'이면 연애 문장 대신 이별·재회 글로 읽는다
   let lastAppliedIntent = '';
   let selectedSpread = 1;
   let selectedCategory = null;
@@ -58,7 +83,8 @@
   let selectedCompatSubtype = 'zodiac';
   let selectedCompatZodiac1 = 'aries';
   let selectedCompatZodiac2 = 'aries';
-  let selectedCompatCalendarType = 'solar';
+  let selectedCompatRelation = 'lover';
+  const selectedCompatCalendar = { 1: 'solar', 2: 'solar' };
 
   const screenStart = document.getElementById('screen-start');
   const screenReading = document.getElementById('screen-reading');
@@ -98,7 +124,10 @@
   const compatDdiYear1Input = document.getElementById('compat-ddi-year1-input');
   const compatDdiYear2Input = document.getElementById('compat-ddi-year2-input');
   const compatSajuGroup = document.getElementById('compat-saju-group');
-  const compatCalendarTypeButtons = document.querySelectorAll('#compat-calendar-type-select .compat-calendar-type-btn');
+  const compatCalendarTypeButtons = document.querySelectorAll('.compat-calendar-type-btn');
+  const compatRelationButtons = document.querySelectorAll('.compat-relation-btn');
+  const compatTimeInputs = [1, 2].map(function (n) { return document.getElementById('compat-saju-time' + n + '-input'); });
+  const compatTimeSelects = compatTimeInputs.map(function (input) { return TimeSelect.attach(input); });
   const compatSajuDate1SolarGroup = document.getElementById('compat-saju-date1-solar-group');
   const compatSajuDate1LunarGroup = document.getElementById('compat-saju-date1-lunar-group');
   const compatSajuDate2SolarGroup = document.getElementById('compat-saju-date2-solar-group');
@@ -138,6 +167,8 @@
       modeButtons.forEach(function (b) { b.classList.remove('selected'); });
       btn.classList.add('selected');
       selectedMode = btn.dataset.mode;
+      if (selectedMode === 'tarot') loadTarotFull();
+      updatePeriodLock();
       zodiacSelect.classList.toggle('hidden', selectedMode !== 'zodiac');
       ddiSelect.classList.toggle('hidden', selectedMode !== 'ddi');
       sajuSelect.classList.toggle('hidden', selectedMode !== 'saju');
@@ -289,16 +320,23 @@
     });
   });
 
+  // 두 사람의 양력·음력을 따로 고른다
+  function setCompatCalendar(person, type) {
+    selectedCompatCalendar[person] = type;
+    compatCalendarTypeButtons.forEach(function (b) { if (b.parentNode.dataset.person === String(person)) b.classList.toggle('selected', b.dataset.calendarType === type); });
+    const groups = person === 1 ? [compatSajuDate1SolarGroup, compatSajuDate1LunarGroup] : [compatSajuDate2SolarGroup, compatSajuDate2LunarGroup];
+    groups[0].classList.toggle('hidden', type === 'lunar');
+    groups[1].classList.toggle('hidden', type !== 'lunar');
+  }
   compatCalendarTypeButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      compatCalendarTypeButtons.forEach(function (b) { b.classList.remove('selected'); });
-      btn.classList.add('selected');
-      selectedCompatCalendarType = btn.dataset.calendarType;
-      compatSajuDate1SolarGroup.classList.toggle('hidden', selectedCompatCalendarType === 'lunar');
-      compatSajuDate1LunarGroup.classList.toggle('hidden', selectedCompatCalendarType !== 'lunar');
-      compatSajuDate2SolarGroup.classList.toggle('hidden', selectedCompatCalendarType === 'lunar');
-      compatSajuDate2LunarGroup.classList.toggle('hidden', selectedCompatCalendarType !== 'lunar');
-    });
+    btn.addEventListener('click', function () { setCompatCalendar(Number(btn.parentNode.dataset.person), btn.dataset.calendarType); });
+  });
+  function setCompatRelation(value) {
+    selectedCompatRelation = value;
+    compatRelationButtons.forEach(function (b) { b.classList.toggle('selected', b.dataset.relation === value); });
+  }
+  compatRelationButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () { setCompatRelation(btn.dataset.relation); });
   });
 
   spreadButtons.forEach(function (btn) {
@@ -406,6 +444,7 @@
   // 결과 맨 아래의 "더 알아보기": 이 풀이와 관련된 가이드와 자주 묻는 질문, 타로는 뽑힌 카드의 의미 페이지
   const RESULT_GUIDE_LINKS = {
     tarot1: [['one-card-reading', '원 카드 리딩 활용법'], ['upright-and-reversed', '정방향과 역방향 읽는 법']],
+    tarotMany: [['celtic-cross-and-five-card-spreads', '켈틱 크로스와 5장 스프레드 읽는 법'], ['upright-and-reversed', '정방향과 역방향 읽는 법']],
     tarot3: [['three-card-spread', '3장 스프레드 읽는 법'], ['upright-and-reversed', '정방향과 역방향 읽는 법']],
     zodiac: [['what-is-zodiac', '12별자리 기본 가이드'], ['zodiac-vs-ddi', '별자리와 띠, 무엇이 어떻게 다른가']],
     ddi: [['zodiac-animals', '12띠 기본 가이드'], ['zodiac-vs-ddi', '별자리와 띠, 무엇이 어떻게 다른가']],
@@ -513,23 +552,6 @@
 
   const ONECARD_RANGE = { min: 150, max: 200 };
 
-  // 한 결과 안에서 '~시기입니다'가 거듭 나오면 단조로워서, 두 번째부터 '때입니다'·'흐름입니다'로 돌려 쓴다
-  const PERIOD_ENDING_ALTERNATIVES = ['때입니다', '흐름입니다'];
-  function varyPeriodEndings(texts) {
-    let seen = 0;
-    return texts.map(function (t) {
-      return t.replace(/시기입니다(?=[.!?])/g, function () {
-        seen += 1;
-        return seen === 1 ? '시기입니다' : PERIOD_ENDING_ALTERNATIVES[(seen - 2) % PERIOD_ENDING_ALTERNATIVES.length];
-      });
-    });
-  }
-
-  function varySectionEndings(sections) {
-    const texts = varyPeriodEndings(sections.map(function (s) { return s.text; }));
-    sections.forEach(function (s, i) { s.text = texts[i]; });
-  }
-
   function combineSentences(listA, listB) {
     const out = [];
     listA.forEach(function (a) { listB.forEach(function (b) { out.push(a + ' ' + b); }); });
@@ -558,7 +580,7 @@
     const candidates = [];
     // 건강·투자처럼 민감한 주제는 안전 문구를 화면 위에 한 번만 보여 주고(renderThreeCardDetails),
     // 자리별 본문은 주제 문장 대신 카드의 기본 의미로 쓴다. 세 자리에 같은 안전 문구가 반복되지 않게 하려는 것이다.
-    const categoryReading = !sensitiveText && category && item.card.categories && item.card.categories[category];
+    const categoryReading = !sensitiveText && !isBreakupReading(category) && category && item.card.categories && item.card.categories[category];
     if (categoryReading) {
       const value = resolveSubchoiceValue(category, categoryReading[item.orientation], selectedSubChoice);
       const texts = (typeof value === 'string') ? [value] : combineSentences(value.a, value.b).concat(value.a, value.b);
@@ -579,9 +601,72 @@
     return pickWithinRange(candidates, THREECARD_POSITION_RANGE);
   }
 
+  // 이별·재회 질문이면 커플·솔로 문장을 쓰지 않는다
+  function isBreakupReading(category) {
+    return questionTopic === 'breakup' && category === 'love';
+  }
+
+  function breakupNoteHtml() {
+    return '<div class="reading-detail sensitive-note"><h4>먼저 알아 두세요</h4><p class="breakup-note">' + escapeHtml(TAROT_BREAKUP.note) + '</p></div>';
+  }
+
+  function cardHeadHtml(item, label, shared, keywordCount) {
+    return '<h4' + (shared ? ' data-share="card"' : '') + '>' + (label ? label + ' · ' : '') + item.card.name + ' (' + (item.orientation === 'upright' ? '정방향' : '역방향') + ')</h4>' +
+      '<p class="card-keywords">키워드: ' + pickKeywords(item.card.keywords[item.orientation], keywordCount).join(' · ') + '</p>';
+  }
+
+  function cardLinkHtml(item) {
+    const slug = (typeof TAROT_SLUGS !== 'undefined') ? TAROT_SLUGS[item.card.cardId] : null;
+    return slug ? '<a class="card-detail-link" href="tarot/' + slug + '.html">이 카드 자세히 보기 →</a>' : '';
+  }
+
+  // 5장·켈틱 크로스: 자리마다 읽고 전체 구성(메이저·수트·방향)으로 묶는다
+  function renderSpreadDetails(draw, category) {
+    const spread = TAROT_SPREADS[draw.length];
+    const breakup = isBreakupReading(category);
+    const sensitive = getSensitiveReading(category, selectedSubChoice, []);
+    const texts = (draw.map(function (item, i) {
+      const pos = spread.positions[i];
+      const base = item.orientation === 'upright' ? item.card.upright : item.card.reversed;
+      const parts = [pickRandom(pos.frame), pickRandom(base.a), TAROT_ONECARD[item.card.cardId][item.orientation].deepen];
+      const reading = !sensitive && !breakup && category && spread.topic.indexOf(i) !== -1 && item.card.categories && item.card.categories[category];
+      if (reading) {
+        const value = resolveSubchoiceValue(category, reading[item.orientation], selectedSubChoice);
+        parts.push(typeof value === 'string' ? value : pickRandom(value.a));
+      }
+      return parts.concat(item.orientation === 'upright' ? pos.up : pos.down).join(' ');
+    }));
+    const blocks = draw.map(function (item, i) {
+      return '<div class="reading-detail">' + cardHeadHtml(item, (i + 1) + '. ' + spread.positions[i].label, spread.key.indexOf(i) !== -1, 3) +
+        '<p class="reading-body">' + escapeHtml(texts[i]) + '</p>' + cardLinkHtml(item) + '</div>';
+    });
+    const suits = { major: 0, wands: 0, cups: 0, swords: 0, pentacles: 0 };
+    let up = 0;
+    draw.forEach(function (item) { suits[item.card.cardId.split('_')[0]] += 1; if (item.orientation === 'upright') up += 1; });
+    const reversed = draw.length - up;
+    const minor = ['wands', 'cups', 'swords', 'pentacles'].sort(function (a, b) { return suits[b] - suits[a]; });
+    const M = TAROT_SPREAD_MIX;
+    const word = function (i) { return pickKeywords(draw[i].card.keywords[draw[i].orientation], 1)[0]; };
+    const first = spread.positions[spread.key[0]].label, last = spread.positions[spread.key[2]].label;
+    const lead = first + ' 카드의 ‘' + word(spread.key[0]) + '’에서 ' + last + ' 카드의 ‘' + word(spread.key[2]) + '’까지 이어지는 이야기입니다.';
+    const mix = [
+      M.direction[up > reversed ? 'up' : up < reversed ? 'down' : 'even'].replace('{u}', up).replace('{r}', reversed),
+      M.major[suits.major === 0 ? 'none' : suits.major * 3 >= draw.length ? 'many' : 'some'].replace('{n}', suits.major),
+      M.suit[suits[minor[0]] > suits[minor[1]] ? minor[0] : 'even']
+    ].join(' ');
+    const actor = draw[spread.action];
+    const tail = sensitive ? pickRandom(getSensitiveReflections(category, selectedSubChoice)) : breakup ? pickRandom(TAROT_BREAKUP[actor.orientation]) : '';
+    const notice = breakup ? breakupNoteHtml() : sensitive
+      ? '<div class="reading-detail sensitive-note"><h4>먼저 알아 두세요</h4><p class="reading-body">' + escapeHtml(sensitive) + '</p></div>' : '';
+    return (notice ? [notice] : []).concat(blocks, '<div class="reading-detail"><h4>' + spread.title + '</h4>' +
+      '<p class="reading-lead">' + escapeHtml(lead) + '</p><p class="reading-body" data-share="main">' + escapeHtml(mix) + '</p>' +
+      (tail ? '<p class="' + (breakup ? 'breakup-note' : 'reading-body') + '">' + escapeHtml(tail) + '</p>' : '') +
+      (sensitive ? '' : '<p class="reading-lead-label">오늘 해볼 한 걸음</p><p class="card-action" data-share="tip">' + escapeHtml(TAROT_ONECARD[actor.card.cardId][actor.orientation].action) + '</p>') + '</div>');
+  }
+
   // 3카드 결과: 위치별 카드 세 장과 하나의 이야기로 잇는 종합
   function renderThreeCardDetails(draw, category) {
-    const positionTexts = varyPeriodEndings(draw.map(function (item, index) {
+    const positionTexts = (draw.map(function (item, index) {
       const sensitive = getSensitiveReading(category, selectedSubChoice, item.card.keywords && item.card.keywords[item.orientation]);
       return threeCardPositionText(item, THREECARD_POSITIONS[index].key, category, sensitive);
     }));
@@ -639,6 +724,10 @@
       ? '<div class="reading-detail sensitive-note"><h4>먼저 알아 두세요</h4><p class="reading-body">' +
         escapeHtml(getSensitiveReading(category, selectedSubChoice, [])) + '</p></div>'
       : '';
+    if (isBreakupReading(category)) {
+      return [breakupNoteHtml()].concat(blocks, summaryHtml, '<div class="reading-detail"><h4>이별 뒤의 나에게</h4><p class="breakup-note">' +
+        escapeHtml(pickRandom(TAROT_BREAKUP[draw[1].orientation])) + '</p></div>');
+    }
     return (noticeHtml ? [noticeHtml] : []).concat(blocks, summaryHtml);
   }
 
@@ -656,6 +745,9 @@
     const categoryReading = category && item.card.categories && item.card.categories[category];
     if (sensitiveText) {
       advice = pickWithinRange(getSensitiveReflections(category, selectedSubChoice).map(function (r) { return sensitiveText + ' ' + r; }));
+    } else if (isBreakupReading(category)) {
+      advice = pickRandom(TAROT_BREAKUP[item.orientation]) + ' ' + extra.action;
+      action = extra.action;
     } else if (categoryReading) {
       const value = resolveSubchoiceValue(category, categoryReading[item.orientation], selectedSubChoice);
       const texts = (typeof value === 'string') ? [value] : combineSentences(value.a, value.b).concat(value.a, value.b);
@@ -671,12 +763,15 @@
 
     const orientationLabel = item.orientation === 'upright' ? '정방향' : '역방향';
     const slug = (typeof TAROT_SLUGS !== 'undefined') ? TAROT_SLUGS[item.card.cardId] : null;
-    return '<div class="reading-detail">' +
+    const family = item.card.cardId.split('_');
+    const familyText = [TAROT_RANK_NOTE[family[0] === 'major' ? '' : family[1]], TAROT_FAMILY[family[0]][item.orientation]].filter(Boolean).join(' ');
+    return (isBreakupReading(category) ? breakupNoteHtml() : '') + '<div class="reading-detail">' +
       '<h4 data-share="card">' + item.card.name + ' (' + orientationLabel + ')</h4>' +
       '<p class="card-keywords" data-share="keywords">키워드: ' + keywords.join(' · ') + '</p>' +
       renderReadingMeaning(interpretation) +
+      '<p class="reading-lead-label">카드의 무리와 숫자로 한 번 더</p><p class="card-family">' + escapeHtml(familyText) + '</p>' +
       '<p class="reading-lead-label">' + (category ? '질문에 대한 조언' : '오늘의 조언') + '</p>' +
-      '<p class="card-advice"' + (category ? ' data-share="main"' : '') + '>' + escapeHtml(advice) + '</p>' +
+      '<p class="card-advice"' + (category && !isBreakupReading(category) ? ' data-share="main"' : '') + '>' + escapeHtml(advice) + '</p>' +
       (action ? '<p class="reading-lead-label">오늘 해볼 한 걸음</p><p class="card-action" data-share="tip">' + escapeHtml(action) + '</p>' : '') +
       (slug ? '<a class="card-detail-link" href="tarot/' + slug + '.html">이 카드 자세히 보기 →</a>' : '') +
       '</div>';
@@ -691,7 +786,8 @@
   }
 
   function updatePeriodLock() {
-    const locked = !selectedCategory;
+    // 타로는 기간이 실천 안내에만 쓰여 주제를 고른 뒤에 열고, 나머지는 기간마다 풀이가 달라 언제나 고를 수 있다
+    const locked = !selectedCategory && selectedMode === 'tarot';
     periodButtons.forEach(function (b) { b.disabled = locked; });
     if (locked) {
       periodButtons.forEach(function (b) { b.classList.remove('selected'); });
@@ -806,6 +902,17 @@
       return;
     }
 
+    if (selectedCategory && !tarotFullDone) {
+      drawButton.disabled = true;
+      drawButton.textContent = '카드를 섞고 있어요…';
+      loadTarotFull().then(function () {
+        drawButton.disabled = false;
+        drawButton.textContent = MODE_BUTTON_LABELS[selectedMode];
+        if (selectedMode === 'tarot') drawButton.click();
+      });
+      return;
+    }
+
     currentQuestion = questionInput.value.trim();
     questionIntent = currentQuestion ? classifyQuestion(currentQuestion) : null;
     if (questionIntent && questionIntent.safety) {
@@ -814,6 +921,7 @@
       questionSafety.scrollIntoView({ block: 'center' });
       return;
     }
+    questionTopic = questionIntent ? questionIntent.topic : null;
     activeRng = Math.random;
     currentTarotSeed = Math.random().toString(36).slice(2, 10);
     const currentDraw = drawCards(deck, selectedSpread);
@@ -853,40 +961,76 @@
       '</p><p class="editorial-meta">선택한 기간은 실천과 회고를 위한 기간입니다. 사건이 일어날 시점을 예측하지 않습니다. 리딩 문장은 준비된 해석 중에서 고르며, 같은 조건이면 같은 문장이 나오도록 정해져 있습니다.</p></aside>';
   }
 
-  const ZODIAC_CORE_SECTIONS = [
-    { category: 'love', label: '사랑' },
-    { category: 'relationships', label: '관계' }
-  ];
+  // 날짜 풀이의 목록(날짜별·달별 안내)
+  function flowListHtml(title, list) {
+    if (!list || !list.length) return '';
+    return '<h4>' + escapeHtml(title) + '</h4><ol class="flow-list">' + list.map(function (x) {
+      return '<li' + (x.tone ? ' class="is-' + x.tone + '"' : '') + '><p class="flow-when">' + escapeHtml(x.label) + '<span>' + escapeHtml(x.tag) + '</span></p><p>' + escapeHtml(x.text) + '</p></li>';
+    }).join('') + '</ol>';
+  }
+  function flowNotesHtml(notes) {
+    const rows = (notes || []).filter(function (n) { return n.text; });
+    if (!rows.length) return '';
+    return '<dl class="flow-notes">' + rows.map(function (n) { return '<div><dt>' + escapeHtml(n.label) + '</dt><dd>' + escapeHtml(n.text) + '</dd></div>'; }).join('') + '</dl>';
+  }
+  function flowSeed() { return ['flow', readingVariant() || '']; }
 
-  // 별자리 하루 구성: 오늘의 마음 + 사랑·관계 + 선택의 순간 + (고른 주제가 다르면 그 주제) + 마음 돌봄 조언 + 마음 키워드
-  function renderZodiacDay(zodiac) {
+  // 띠운세·별자리 결과 본문. flow는 날짜로 정해진 풀이(js/flow-reading.js), sections는 { label, texts, main } 목록이다.
+  function renderFlowReading(cls, flow, sections, keywordLine, tipLabel) {
+    return '<div class="reading-detail ' + cls + '">' +
+      '<p class="flow-chips">' + flow.chips.map(function (c) { return '<span>' + escapeHtml(c) + '</span>'; }).join('') + '</p>' +
+      '<h4>' + escapeHtml(flow.title) + '</h4>' + renderReadingMeaning(flow.lead) +
+      (flow.after ? '<p class="reading-body">' + escapeHtml(flow.after) + '</p>' : '') +
+      (flow.period === 'today' ? '' : flowListHtml(flow.listTitle, flow.list)) +
+      sections.map(function (s) {
+        return '<h4>' + escapeHtml(s.label) + '</h4>' + s.texts.map(function (t, i) {
+          return '<p class="reading-body"' + (s.main && i === 0 ? ' data-share="main"' : '') + '>' + escapeHtml(t) + '</p>';
+        }).join('');
+      }).join('') +
+      (flow.hours ? '<h4>하루 시간표</h4>' + flowNotesHtml(flow.hours) : '') +
+      flowNotesHtml(flow.notes) +
+      '<h4>' + tipLabel + '</h4><p class="card-advice" data-share="tip">' + escapeHtml(flow.tip) + '</p>' +
+      '<p class="card-keywords" data-share="keywords">' + escapeHtml(keywordLine) + '</p></div>';
+  }
+
+  // 고른 주제를 맨 앞에 둔다. areaKey가 있으면 그 영역의 날짜 풀이 앞에 주제 글을 붙이고, 안전 문구가 필요한 주제는 안전 문구만 보여 준다.
+  function flowSections(entity, areas, areaKeyOf) {
+    const list = areas.map(function (a) { return { key: a.key, label: a.label, texts: [a.text] }; });
+    if (!selectedCategory) return list;
+    const areaKey = areaKeyOf[selectedCategory];
+    const sensitive = getSensitiveReading(selectedCategory, selectedSubChoice, []);
+    const main = sensitive || resolveCategoryMeaning(entity, selectedCategory, selectedPeriod, selectedSubChoice, true);
+    const same = list.filter(function (s) { return s.key === areaKey; })[0];
+    return [{ label: CATEGORY_LABELS[selectedCategory], main: true, texts: same && !sensitive ? [main].concat(same.texts) : [main] }]
+      .concat(list.filter(function (s) { return s !== same; }));
+  }
+
+  const ZODIAC_AREA_OF = { love: 'love', relationships: 'people', career: 'work', workplace: 'work', business: 'work', study: 'work', health: 'rest' };
+  const DDI_AREA_OF = { love: 'love', money: 'money', career: 'work', workplace: 'work', business: 'work', study: 'work', relationships: 'people', health: 'health' };
+
+  function rotatedFrom(pool, name) { return DayFlow.rotate(pool, DayFlow.dayTurn(readingDay()), flowSeed().concat(name)); }
+
+  // 별자리: 달이 지나는 자리로 고른 풀이 + 내 별자리의 마음
+  function renderZodiacDay(zodiac, flow) {
     const daily = ZODIAC_DAILY[zodiac.key];
-    const overallCandidates = [];
-    combineSentences(zodiac.trait.a, zodiac.trait.b).forEach(function (t) { daily.mood.forEach(function (m) { overallCandidates.push(t + ' ' + m); }); });
-    // 안전 문구 구간은 고정 문구가 길어 본문 합계가 600자를 넘기 쉬워, 총운과 조언의 범위를 좁힌다
-    const tight = !!selectedCategory && !ZODIAC_CORE_SECTIONS.some(function (s) { return s.category === selectedCategory; }) &&
-      !!getSensitiveReading(selectedCategory, selectedSubChoice, []);
-    const overall = pickWithinRange(overallCandidates, tight ? { min: 140, max: 146 } : DDI_OVERALL_RANGE);
-
-    const sections = ZODIAC_CORE_SECTIONS.map(function (s) { return { label: s.label, main: s.category === selectedCategory, text: daySectionText(zodiac, s.category, tight ? { min: 70, max: 76 } : null) }; });
-    sections.push({ label: '선택의 순간', text: pickRandom(daily.choice) });
-    const isCore = ZODIAC_CORE_SECTIONS.some(function (s) { return s.category === selectedCategory; });
-    if (selectedCategory && !isCore) {
-      sections.push({ label: CATEGORY_LABELS[selectedCategory], main: true, text: resolveCategoryMeaning(zodiac, selectedCategory, selectedPeriod, selectedSubChoice, true) });
+    const isToday = flow.period === 'today';
+    const sections = flowSections(zodiac, flow.areas, ZODIAC_AREA_OF);
+    if (isToday) {
+      sections.push({ label: '선택의 순간', texts: [rotatedFrom(daily.choice, 'choice')] });
+    } else {
+      if (selectedCategory !== 'love') sections.push({ label: '사랑', texts: [daySectionText(zodiac, 'love')] });
+      if (selectedCategory !== 'relationships') sections.push({ label: '관계', texts: [daySectionText(zodiac, 'relationships')] });
+      sections.push({ label: '선택의 순간', texts: [rotatedFrom(daily.choice, 'choice')] });
     }
+    sections.unshift({ label: zodiac.name_kr + '의 마음', texts: [isToday ? rotatedFrom(daily.mood, 'mood') : pickRandom(combineSentences(zodiac.trait.a, zodiac.trait.b))] });
+    return renderFlowReading('zodiac-day', flow, sections, (isToday ? '오늘의 ' : '') + '마음 키워드 ' + pickKeywords(zodiac.keywords, 3).join(' · '), '마음을 돌보는 한마디');
+  }
 
-    const adviceCandidates = [];
-    zodiac.advice.forEach(function (a) { daily.tip.forEach(function (t) { adviceCandidates.push(a + ' ' + t); }); });
-    const advice = pickWithinRange(adviceCandidates, tight ? { min: 45, max: 49 } : DDI_ADVICE_RANGE);
-    const keywords = pickKeywords(zodiac.keywords, 3);
-    varySectionEndings(sections);
-
-    return '<div class="reading-detail zodiac-day">' +
-      '<h4>오늘의 마음</h4>' + renderReadingMeaning(overall) +
-      sections.map(function (s) { return '<h4>' + s.label + '</h4><p class="reading-body"' + (s.main ? ' data-share="main"' : '') + '>' + escapeHtml(s.text) + '</p>'; }).join('') +
-      '<h4>마음을 돌보는 한마디</h4><p class="card-advice" data-share="tip">' + escapeHtml(advice) + '</p>' +
-      '<p class="card-keywords" data-share="keywords">오늘의 마음 키워드 ' + keywords.join(' · ') + '</p>' +
-      '</div>';
+  // 한 결과 안에서 같은 맺음말이 거듭 나오지 않게 한다
+  function varyFlowEndings(sections) {
+    const flat = varyPeriodEndings([].concat.apply([], sections.map(function (s) { return s.texts; })));
+    let i = 0;
+    sections.forEach(function (s) { s.texts = s.texts.map(function () { i += 1; return flat[i - 1]; }); });
   }
 
   function showZodiacSummary() {
@@ -896,17 +1040,19 @@
     const period = selectedPeriod;
     const heading = zodiac.name_kr + ' · ' + (category ? CATEGORY_LABELS[category] : '운세') + ' 리딩';
 
-    const dayHtml = renderZodiacDay(zodiac);
+    const flow = FlowReading.zodiacReading(zodiac.key, readingDay(), selectedPeriod, flowSeed());
+    const dayHtml = renderZodiacDay(zodiac, flow);
 
     const evidenceHtml = renderEvidence([
       '선택한 별자리: ' + zodiac.name_kr + ' (' + zodiac.dateRange + ')',
-      '문장은 별자리, 날짜, 이 기기를 기준으로 골라요. 같은 조건이면 오늘은 같은 문장이고, 같은 별자리여도 기기마다 다른 문장을 받을 수 있어요.',
-      '천체의 실제 위치를 계산한 예측이 아니라, 별자리의 전통적인 성향을 바탕으로 준비된 문장입니다.'
+      flow.evidence,
+      '문장은 준비된 글 가운데 별자리, 날짜, 이 기기를 기준으로 골라요. 같은 조건이면 오늘은 같은 문장이고, 같은 별자리여도 기기마다 다른 문장을 받을 수 있어요.',
+      '달과 별의 위치는 실제로 계산하지만 그 뜻은 전통 점성술의 비유예요. 일어날 일을 미리 알려 주는 것은 아니에요.'
     ]);
 
     const voiceKey = [selectedZodiac, readingDay(), selectedCategory, selectedSubChoice, selectedPeriod].join('|');
-    summaryEl.innerHTML = '<h3>' + heading + '</h3>' + renderOwnerIntro('zodiac', voiceKey) +
-      dayHtml + renderPracticePlan() + renderOwnerOutro(voiceKey) + evidenceHtml + renderResultLinks('zodiac');
+    summaryEl.innerHTML = TextEnding.vary('<h3>' + heading + '</h3>' + renderOwnerIntro('zodiac', voiceKey) +
+      dayHtml + renderPracticePlan() + renderOwnerOutro(voiceKey) + evidenceHtml + renderResultLinks('zodiac'));
     summaryEl.classList.remove('hidden');
     newReadingButton.classList.remove('hidden');
     setShareState(heading, [], { kind: 'zodiac', z: selectedZodiac, c: selectedCategory, b: linkSubChoice(), p: selectedPeriod, d: readingDay(), v: readingVariant() });
@@ -927,15 +1073,7 @@
     currentEntryId = saveReading(storage, entry)[0].id;
   }
 
-  const DDI_OVERALL_RANGE = { min: 140, max: 175 };
   const DDI_SECTION_RANGE = { min: 70, max: 100 };
-  const DDI_ADVICE_RANGE = { min: 45, max: 70 };
-  const DDI_CORE_SECTIONS = [
-    { category: 'love', label: '애정운' },
-    { category: 'money', label: '재물운' },
-    { category: 'workplace', label: '직장운' }
-  ];
-
   // 하루 구성의 한 섹션 문장: 고른 주제면 선택한 하위선택을, 아니면 첫 하위선택을 쓴다. 민감 주제는 안전 문구로 대신한다.
   function daySectionText(entity, category, range) {
     if (category === selectedCategory) {
@@ -947,23 +1085,12 @@
     return (typeof value === 'string') ? value : pickWithinRange(combineSentences(value.a, value.b), range || DDI_SECTION_RANGE);
   }
 
-  // 띠운세 하루 구성: 총운 + 애정·재물·직장 + (고른 주제가 다르면 그 주제) + 조언 + 행운의 숫자·색
-  function renderDdiDay(ddi) {
+  // 띠운세: 일진과 내 띠의 관계로 고른 풀이 + 내 띠의 하루 + 행운의 숫자·색
+  function renderDdiDay(ddi, flow) {
     const daily = DDI_DAILY[ddi.key];
-    const traitCombos = combineSentences(ddi.trait.a, ddi.trait.b);
-    const overallCandidates = [];
-    traitCombos.forEach(function (t) { daily.daily.forEach(function (d) { overallCandidates.push(t + ' ' + d); }); });
-    const overall = pickWithinRange(overallCandidates, DDI_OVERALL_RANGE);
-
-    const sections = DDI_CORE_SECTIONS.map(function (s) { return { label: s.label, main: s.category === selectedCategory, text: daySectionText(ddi, s.category) }; });
-    const isCore = DDI_CORE_SECTIONS.some(function (s) { return s.category === selectedCategory; });
-    if (selectedCategory && !isCore) {
-      sections.push({ label: CATEGORY_LABELS[selectedCategory], main: true, text: resolveCategoryMeaning(ddi, selectedCategory, selectedPeriod, selectedSubChoice, true) });
-    }
-
-    const adviceCandidates = [];
-    ddi.advice.forEach(function (a) { daily.tip.forEach(function (t) { adviceCandidates.push(a + ' ' + t); }); });
-    const advice = pickWithinRange(adviceCandidates, DDI_ADVICE_RANGE);
+    const isToday = flow.period === 'today';
+    const sections = flowSections(ddi, flow.areas, DDI_AREA_OF);
+    sections.unshift({ label: ddi.name_kr + (isToday ? '의 하루' : '의 바탕'), texts: [isToday ? rotatedFrom(daily.daily, 'daily') : pickRandom(combineSentences(ddi.trait.a, ddi.trait.b))] });
 
     const shuffled = daily.numbers.slice();
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -971,15 +1098,7 @@
       const t = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = t;
     }
     const numbers = shuffled.slice(0, 2).sort(function (x, y) { return x - y; });
-    const color = pickRandom(daily.colors);
-    varySectionEndings(sections);
-
-    return '<div class="reading-detail ddi-day">' +
-      '<h4>오늘의 총운</h4>' + renderReadingMeaning(overall) +
-      sections.map(function (s) { return '<h4>' + s.label + '</h4><p class="reading-body"' + (s.main ? ' data-share="main"' : '') + '>' + escapeHtml(s.text) + '</p>'; }).join('') +
-      '<h4>오늘의 조언</h4><p class="card-advice" data-share="tip">' + escapeHtml(advice) + '</p>' +
-      '<p class="card-keywords" data-share="keywords">행운의 숫자 ' + numbers.join(', ') + ' · 행운의 색 ' + escapeHtml(color) + '</p>' +
-      '</div>';
+    return renderFlowReading('ddi-day', flow, sections, '행운의 숫자 ' + numbers.join(', ') + ' · 행운의 색 ' + pickRandom(daily.colors), isToday ? '오늘의 조언' : '실천 조언');
   }
 
   function showDdiSummary() {
@@ -989,19 +1108,21 @@
     const period = selectedPeriod;
     const heading = ddi.name_kr + ' · ' + (category ? CATEGORY_LABELS[category] : '운세') + ' 리딩';
 
-    const dayHtml = renderDdiDay(ddi);
+    const flow = FlowReading.ddiReading(ddi.key, readingDay(), selectedPeriod, flowSeed());
+    const dayHtml = renderDdiDay(ddi, flow);
 
     const evidenceHtml = renderEvidence([
       sharedView ? '공유된 띠: ' + ddi.name_kr : '입력한 출생연도: ' + selectedBirthYear + '년 → ' + ddi.name_kr,
       sharedView ? '공유된 링크는 띠만 담고 있어요.' : (selectedDdiNote || '생일을 입력하지 않으면 출생연도만으로 띠를 정해요. 1~2월생은 생일을 함께 입력하면 설날 기준으로 계산합니다.'),
       '띠는 설날, 사주의 연주는 입춘이 기준이라 두 결과가 다를 수 있어요.',
-      '문장은 띠, 날짜, 이 기기를 기준으로 골라요. 같은 조건이면 오늘은 같은 문장이고, 같은 띠여도 기기마다 다른 문장을 받을 수 있어요.',
+      flow.evidence,
+      '문장은 준비된 글 가운데 띠, 날짜, 이 기기를 기준으로 골라요. 같은 조건이면 오늘은 같은 문장이고, 같은 띠여도 기기마다 다른 문장을 받을 수 있어요.',
       '행운의 색은 띠의 전통적인 오행 연상이고, 숫자는 날짜를 기준으로 후보 중에서 골라요. 결과를 보장하는 값은 아니에요.'
     ]);
 
     const voiceKey = [ddi.key, readingDay(), selectedCategory, selectedSubChoice, selectedPeriod].join('|');
-    summaryEl.innerHTML = '<h3>' + heading + '</h3>' + renderOwnerIntro('ddi', voiceKey) +
-      dayHtml + renderPracticePlan() + renderOwnerOutro(voiceKey) + evidenceHtml + renderResultLinks('ddi');
+    summaryEl.innerHTML = TextEnding.vary('<h3>' + heading + '</h3>' + renderOwnerIntro('ddi', voiceKey) +
+      dayHtml + renderPracticePlan() + renderOwnerOutro(voiceKey) + evidenceHtml + renderResultLinks('ddi'));
     summaryEl.classList.remove('hidden');
     newReadingButton.classList.remove('hidden');
     setShareState(heading, [], { kind: 'ddi', a: ddi.key, c: selectedCategory, b: linkSubChoice(), p: selectedPeriod, d: readingDay(), v: readingVariant() });
@@ -1138,8 +1259,9 @@
   }
 
   // 궁합 사주 날짜 한 사람분을 검증. 실패 시 null을 반환하고 compatErrorEl에 에러를 표시.
-  function resolveCompatSajuDate(dateInput, lunarDateInput, intercalation, personLabel) {
-    const activeInput = selectedCompatCalendarType === 'lunar' ? lunarDateInput : dateInput;
+  function resolveCompatSajuDate(dateInput, lunarDateInput, intercalation, personLabel, person) {
+    const isLunar = selectedCompatCalendar[person] === 'lunar';
+    const activeInput = isLunar ? lunarDateInput : dateInput;
 
     if (!activeInput.value) {
       compatErrorEl.textContent = personLabel + '의 생년월일을 입력해주세요.';
@@ -1163,7 +1285,7 @@
       return null;
     }
 
-    if (selectedCompatCalendarType === 'lunar') {
+    if (isLunar) {
       const leapError = intercalation ? leapMonthMismatch(year, month, personLabel + ': ') : '';
       if (leapError) {
         compatErrorEl.textContent = leapError;
@@ -1193,14 +1315,15 @@
       return null;
     }
 
-    return { year: year, month: month, day: day };
+    const time = /^(\d{1,2}):(\d{2})$/.exec(compatTimeInputs[person - 1].value);
+    return time ? { year: year, month: month, day: day, hour: Number(time[1]), minute: Number(time[2]) } : { year: year, month: month, day: day };
   }
 
   function resolveCompatSajuInput() {
     compatErrorEl.classList.add('hidden');
-    const date1 = resolveCompatSajuDate(compatSajuDate1Input, compatSajuLunarDate1Input, compatIntercalation1Checkbox.checked, '사람 1');
+    const date1 = resolveCompatSajuDate(compatSajuDate1Input, compatSajuLunarDate1Input, compatIntercalation1Checkbox.checked, '사람 1', 1);
     if (!date1) return null;
-    const date2 = resolveCompatSajuDate(compatSajuDate2Input, compatSajuLunarDate2Input, compatIntercalation2Checkbox.checked, '사람 2');
+    const date2 = resolveCompatSajuDate(compatSajuDate2Input, compatSajuLunarDate2Input, compatIntercalation2Checkbox.checked, '사람 2', 2);
     if (!date2) return null;
     return { date1: date1, date2: date2 };
   }
@@ -1305,7 +1428,8 @@
   }
 
   // 사주 풀이 5섹션(아코디언): 총운과 오행, 재물과 직업, 연애와 인간관계, 건강과 주의할 시기, 개운법. 계산 결과는 interp에 있다.
-  function renderSajuSections(ilgan, balanceText, interp, counts) {
+  function renderSajuSections(ilgan, balanceText, interp, counts, saju) {
+    const depth = SAJU_DEPTH_TEXT;
     const t = SAJU_ILGAN_TEXT[ilgan.key];
     const group = SAJU_GROUP_TEXT[interp.dominantGroup];
     const season = SAJU_SEASON_RELATION[interp.seasonRelation].replace('{season}', SAJU_SEASON_LABEL[interp.monthElement]);
@@ -1314,18 +1438,25 @@
       .replace('{counts}', elementCountsText(counts))
       .replace('{strong}', elementWithMeaning(interp.strongElement));
     const overallHtml = renderReadingMeaning(resolveMeaningText(ilgan.trait)) +
-      sajuParagraphs([pickRandom(t.overall), chartLine, balanceText, season, group.lead]);
+      sajuParagraphs([pickRandom(t.overall), chartLine, balanceText, depth.power[interp.power], depth.polarity[interp.polarity], season, group.lead]);
     const mainIf = function (category) { return category === selectedCategory ? 'main' : ''; };
-    const moneyHtml = sajuParagraphs([daySectionText(ilgan, 'money'), daySectionText(ilgan, 'career'), pickRandom(t.work), SAJU_WORK_ELEMENT[interp.dayElement], group.money], [mainIf('money'), mainIf('career')]);
-    const loveHtml = sajuParagraphs([daySectionText(ilgan, 'love'), daySectionText(ilgan, 'relationships'), pickRandom(t.bond), SAJU_LOVE_ELEMENT[interp.dayElement], group.love], [mainIf('love'), mainIf('relationships')]);
+    const moneyHtml = sajuParagraphs([daySectionText(ilgan, 'money'), daySectionText(ilgan, 'career'), pickRandom(t.work), depth.wealth[interp.levels.jaeseong], depth.duty[interp.levels.gwanseong], depth.talent[interp.levels.siksang], SAJU_WORK_ELEMENT[interp.dayElement], group.money], [mainIf('money'), mainIf('career')]);
+    const loveHtml = sajuParagraphs([daySectionText(ilgan, 'love'), daySectionText(ilgan, 'relationships'), depth.seat[interp.seat], pickRandom(t.bond), depth.peers[interp.levels.bigeop], SAJU_LOVE_ELEMENT[interp.dayElement], group.love], [mainIf('love'), mainIf('relationships')]);
     const healthHtml = sajuParagraphs([SAJU_HEALTH_DISCLAIMER, SAJU_HEALTH_ELEMENT[interp.healthElement], daySectionText(ilgan, 'health'),
+      depth.climate[interp.birthSeason], depth.nurture[interp.levels.inseong],
       interp.currentMonthElement ? SAJU_NOW_CARE[interp.currentMonthElement] : '',
       interp.yearGroup ? SAJU_GROUP_TEXT[interp.yearGroup].year : '']);
     const remedy = interp.remedyElement ? SAJU_REMEDY_ELEMENT[interp.remedyElement] : SAJU_REMEDY_BALANCED;
     const keywordLine = '일간의 키워드는 ‘' + pickKeywords(ilgan.keywords, 3).join('·') + '’입니다. 하루에 한 번 이 말을 떠올리며 오늘의 선택 하나를 정해 보세요.';
-    const remedyHtml = sajuParagraphs([pickAdvice(ilgan.advice), remedy, pickRandom(t.practice), SAJU_ROUTINE_ELEMENT[interp.dayElement], keywordLine], ['tip']);
+    const remedyHtml = sajuParagraphs([pickAdvice(ilgan.advice), remedy, depth.place[interp.remedyElement || interp.weakElement], depth.practice[interp.weakGroup], pickRandom(t.practice), SAJU_ROUTINE_ELEMENT[interp.dayElement], keywordLine], ['tip']);
 
+    // 기간 풀이는 생년월일이 같으면 어느 기기에서 봐도 같도록 기기 값을 쓰지 않는다
+    const flow = FlowReading.sajuReading(saju.day, readingDay(), selectedPeriod, [saju.year, saju.month, saju.day].map(function (p) { return p.stemIdx + '-' + p.branchIdx; }));
+    const flowHtml = '<p class="flow-chips">' + flow.chips.map(function (c) { return '<span>' + escapeHtml(c) + '</span>'; }).join('') + '</p>' +
+      sajuParagraphs(flow.texts) + flowListHtml(selectedPeriod === 'week' ? '날짜별 안내' : '달마다의 안내', flow.list) +
+      flowNotesHtml(flow.areas) + flowNotesHtml(flow.notes);
     const sections = [
+      sajuSection(flow.title, flowHtml, true),
       sajuSection('총운과 오행', overallHtml, true),
       sajuSection('재물과 직업', moneyHtml, false),
       sajuSection('연애와 인간관계', loveHtml, false),
@@ -1385,10 +1516,10 @@
     // 오늘이 속한 달의 지지(절기 기준)로 지금 계절을 계산한다
     const currentBranchIdx = (getMonthOffset(solarLongitude(new Date())) + 2) % 12;
     const interp = interpretSaju(saju, counts, { getSipsin: getSipsin, getJijanggan: getJijanggan, classifyElementBalance: classifyElementBalance }, yearStemIdx, currentBranchIdx);
-    const sectionsHtml = renderSajuSections(ilgan, balanceText, interp, counts);
+    const sectionsHtml = renderSajuSections(ilgan, balanceText, interp, counts, saju);
 
     const voiceKey = [JSON.stringify(input), selectedGender, selectedCategory, selectedSubChoice, selectedPeriod].join('|');
-    summaryEl.innerHTML = '<h3>' + heading + '</h3>' + ilganPlainLine(ilgan) + renderOwnerIntro('saju', voiceKey) +
+    summaryEl.innerHTML = TextEnding.vary('<h3>' + heading + '</h3>' + ilganPlainLine(ilgan) + renderOwnerIntro('saju', voiceKey) +
       SajuChart.renderIntro() + SajuChart.renderChart(saju) + sectionsHtml + SajuChart.renderTerms(sectionsHtml) +
       SajuChart.renderRelations(saju) + SajuChart.renderSinsal(saju) + (flowHtml || SajuChart.renderNoTime()) + SajuChart.renderDetails(saju) +
       renderPracticePlan() + renderOwnerOutro(voiceKey) + renderEvidence([
@@ -1398,8 +1529,8 @@
         '십성 묶음 분포: ' + SAJU_GROUP_ORDER.map(function (g) { return SAJU_GROUP_LABEL[g] + ' ' + interp.groupCounts[g]; }).join(' · ') + ' (위 글자, 그리고 아래 글자의 가장 센 기운으로 셌습니다)',
         '올해 세운과 일간의 관계: ' + (interp.yearGroup ? SAJU_GROUP_LABEL[interp.yearGroup] + ' 묶음' : '계산하지 않음'),
         '비겁은 나와 같은 힘, 식상은 표현, 재성은 돈과 결과, 관성은 책임, 인성은 배움과 돌봄을 뜻합니다.',
-        '해 기둥은 2월 4일 무렵의 입춘에, 달 기둥은 다달의 절기에 바뀌는 규칙으로 사주표를 계산했고, 같은 생년월일시면 같은 달 안에서는 언제 봐도 같은 문장이 나옵니다. 올해 세운 문장은 해가 바뀌면, 지금 계절에 맞춘 돌봄 문장은 달이 바뀌면 달라질 수 있어요.'
-      ]) + renderResultLinks('saju');
+        '해 기둥은 2월 4일 무렵의 입춘에, 달 기둥은 다달의 절기에 바뀌는 규칙으로 사주표를 계산했고, 같은 생년월일시면 타고난 풀이는 같은 달 안에서 언제 봐도 같은 문장이 나옵니다. 맨 위의 기간 흐름은 오늘 날짜의 간지로 날마다 다시 계산해요. 올해 세운 문장은 해가 바뀌면, 지금 계절에 맞춘 돌봄 문장은 달이 바뀌면 달라질 수 있어요.'
+      ]) + renderResultLinks('saju'));
     const accToggle = summaryEl.querySelector('.saju-acc-toggle');
     if (accToggle) {
       accToggle.addEventListener('click', function () {
@@ -1487,6 +1618,26 @@
     return { summary: summary, overview: overview, persons: personParagraphs, chemistry: chemistry, conflict: conflict, resolve: resolve, keep: keep };
   }
 
+  // 고른 관계에 맞춘 풀이. 본문의 다른 문장이 바뀌지 않게 따로 시드를 쓴다.
+  function compatRelationHtml(tier, label1, label2) {
+    const T = COMPAT_RELATION_TEXT, r = selectedCompatRelation;
+    const rng = createRng(['compat-relation', r, selectedCompatSubtype, label1, label2]);
+    const pick = function (list) { return list[Math.floor(rng() * list.length)]; };
+    return '<h4>' + T.labels[r] + ' 사이로 보면</h4><p class="reading-body">' + escapeHtml(pick(T.body[r][T.toneOf[tier]])) + '</p>' +
+      flowNotesHtml([{ label: '건네면 좋은 말', text: '“' + pick(T.say[r]) + '”' }, { label: '줄이면 좋은 것', text: pick(T.avoid[r]) }]);
+  }
+
+  // 사주 궁합: 한 사람의 사주표에 없는 오행을 상대가 가지고 있으면 채워 주는 모양으로 읽는다
+  function compatFillHtml(saju1, saju2) {
+    const counts = [getElementCounts(saju1), getElementCounts(saju2)];
+    const lines = [0, 1].map(function (i) {
+      const give = ['목', '화', '토', '금', '수'].filter(function (el) { return counts[i][el] > 0 && counts[1 - i][el] === 0; });
+      return give.map(function (el) { return { label: '사람 ' + (i + 1) + ' → 사람 ' + (2 - i), text: COMPAT_RELATION_TEXT.fill[el] }; });
+    });
+    const rows = lines[0].concat(lines[1]);
+    return '<h4>서로 채워 주는 기운</h4>' + (rows.length ? flowNotesHtml(rows) : '<p class="reading-body">' + escapeHtml(COMPAT_RELATION_TEXT.fillNone) + '</p>');
+  }
+
   function showCompatibilitySummary(label1, label2, tierInfo, saju1, saju2, detail) {
     activeRng = createRng(['compat', selectedCompatSubtype, label1, label2]);
     const heading = label1 + ' × ' + label2 + ' 궁합';
@@ -1495,22 +1646,24 @@
       '<h5 class="table-label">사람 1</h5>' + renderMyeongsikDetailTable(saju1) +
       '<h5 class="table-label">사람 2</h5>' + renderMyeongsikDetailTable(saju2) : '';
     const voiceKey = [selectedCompatSubtype, label1, label2].join('|');
-    summaryEl.innerHTML = '<h3>' + heading + '</h3>' + renderOwnerIntro('compat', voiceKey) +
+    summaryEl.innerHTML = TextEnding.vary('<h3>' + heading + '</h3>' + renderOwnerIntro('compat', voiceKey) +
       '<p class="compat-tier-label" data-share="card">' + tierInfo.tierLabel + '</p>' +
       '<div class="reading-detail compat-day">' +
       '<p class="reading-lead-label">두 사람의 관계를 한 줄로</p><p class="reading-lead">' + escapeHtml(parts.summary) + '</p>' +
       '<h4>개요</h4><p class="reading-body">' + escapeHtml(parts.overview) + '</p>' +
+      compatRelationHtml(detail.tier, label1, label2) + (saju1 && saju2 ? compatFillHtml(saju1, saju2) : '') +
       '<h4>성격 상성</h4>' + parts.persons.map(function (p) { return '<p class="reading-body"><strong>' + escapeHtml(p.label) + '</strong> ' + escapeHtml(p.text) + '</p>'; }).join('') +
       '<p class="reading-body">' + escapeHtml(parts.chemistry) + '</p>' +
       '<h4>갈등의 원인과 해결</h4><p class="reading-body">' + escapeHtml(parts.conflict) + '</p><p class="reading-body">' + escapeHtml(parts.resolve) + '</p>' +
       '<h4>관계를 오래 이어 가려면</h4><p class="card-advice" data-share="tip">' + escapeHtml(parts.keep) + '</p>' +
       '</div>' + chartsHtml + renderOwnerOutro(voiceKey) + renderEvidence(
         ['비교한 두 사람: ' + label1 + ' × ' + label2,
+          '고른 관계: ' + COMPAT_RELATION_TEXT.labels[selectedCompatRelation],
           '관계 유형: ' + tierInfo.tierLabel]
           .concat(detail.factors.map(function (f) { return '관계 요소: ' + f.label; }))
           .concat(detail.notes || [])
-          .concat(['점수나 순위를 매기지 않고, 위 유형과 요소에 맞는 문장을 골라 보여 줘요.', '같은 두 사람이면 언제 봐도 같은 결과가 나옵니다.'])
-      ) + renderResultLinks('compat');
+          .concat(['점수나 순위를 매기지 않고, 위 유형과 요소에 맞는 문장을 골라 보여 줘요.', '같은 두 사람과 같은 관계를 고르면 언제 봐도 같은 결과가 나옵니다.'])
+      ) + renderResultLinks('compat'));
     summaryEl.classList.remove('hidden');
     newReadingButton.classList.remove('hidden');
     setShareState(heading.replace(/\d{4}년생 /g, ''), [], null);
@@ -1533,13 +1686,16 @@
 
   function renderCards(draw) {
     cardsContainer.innerHTML = '';
+    cardsContainer.classList.toggle('many-cards', draw.length > 3);
+    const labels = draw.length === 3 ? THREECARD_POSITIONS.map(function (p) { return p.label; })
+      : TAROT_SPREADS[draw.length] ? TAROT_SPREADS[draw.length].positions.map(function (p, i) { return (i + 1) + '. ' + p.label; }) : [];
 
-    draw.forEach(function (item) {
+    draw.forEach(function (item, index) {
       const cardEl = document.createElement('div');
       cardEl.className = 'card';
       cardEl.setAttribute('tabindex', '0');
       cardEl.setAttribute('role', 'button');
-      cardEl.setAttribute('aria-label', '카드 뒤집기');
+      cardEl.setAttribute('aria-label', (labels[index] ? labels[index] + ' ' : '') + '카드 뒤집기');
 
       const orientationLabel = item.orientation === 'upright' ? '정방향' : '역방향';
       const imgClass = item.orientation === 'reversed' ? 'reversed' : '';
@@ -1553,7 +1709,7 @@
             '<div class="card-fallback">' + item.card.name + '</div>' +
             '<p class="card-name">' + item.card.name + ' (' + orientationLabel + ')</p>' +
           '</div>' +
-        '</div>';
+        '</div>' + (labels[index] ? '<span class="card-pos">' + labels[index] + '</span>' : '');
 
       function flipCard() {
         if (cardEl.classList.contains('flipped')) return;
@@ -1578,6 +1734,17 @@
 
       cardsContainer.appendChild(cardEl);
     });
+    if (draw.length > 3) {
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'flip-all';
+      all.textContent = '모두 뒤집기';
+      all.addEventListener('click', function () {
+        cardsContainer.querySelectorAll('.card').forEach(function (el) { el.click(); });
+        all.remove();
+      });
+      cardsContainer.appendChild(all);
+    }
   }
 
   function showSummary(draw) {
@@ -1588,7 +1755,7 @@
 
     const useThreeCard = draw.length === 3 && typeof TAROT_ONECARD !== 'undefined' && typeof THREECARD_FRAMES !== 'undefined' &&
       draw.every(function (item) { return TAROT_ONECARD[item.card.cardId]; });
-    const details = useThreeCard ? renderThreeCardDetails(draw, category) : draw.map(function (item) {
+    const details = TAROT_SPREADS[draw.length] ? renderSpreadDetails(draw, category) : useThreeCard ? renderThreeCardDetails(draw, category) : draw.map(function (item) {
       if (draw.length === 1 && typeof TAROT_ONECARD !== 'undefined' && TAROT_ONECARD[item.card.cardId]) {
         return renderOneCardDetail(item, category, getSensitiveReading(category, selectedSubChoice, item.card.keywords && item.card.keywords[item.orientation]));
       }
@@ -1619,13 +1786,16 @@
         return '뽑힌 카드: ' + item.card.name + ' (' + (item.orientation === 'upright' ? '정방향' : '역방향') + ')';
       }).concat(['카드는 78장 덱에서 무작위로 뽑았고, 정방향과 역방향은 각각 절반의 확률입니다. 다시 뽑으면 새 카드가 나옵니다.'])
     );
-    summaryEl.innerHTML = '<h3>' + heading + '</h3>' + renderOwnerIntro('tarot', currentTarotSeed) + renderQuestionQuote() + details.join('') + renderPracticePlan() + renderOwnerOutro(currentTarotSeed) + tarotEvidence + renderResultLinks(draw.length === 3 ? 'tarot3' : 'tarot1', draw);
+    summaryEl.innerHTML = TextEnding.vary('<h3>' + heading + '</h3>' + renderOwnerIntro('tarot', currentTarotSeed) + renderQuestionQuote() + details.join('') + renderPracticePlan() + renderOwnerOutro(currentTarotSeed) + tarotEvidence + (draw.length > 3 ? renderResultLinks('tarotMany') : renderResultLinks(draw.length === 3 ? 'tarot3' : 'tarot1', draw)));
     summaryEl.classList.remove('hidden');
     newReadingButton.classList.remove('hidden');
-    setShareState(heading, draw.map(function (item) { return { src: item.card.image, reversed: item.orientation === 'reversed' }; }), {
+    // 공유 그림에는 세 장까지만 들어가므로 5장·10장은 중심이 되는 카드만 넣는다
+    const shareCards = TAROT_SPREADS[draw.length] ? TAROT_SPREADS[draw.length].key.map(function (i) { return draw[i]; }) : draw;
+    setShareState(heading, shareCards.map(function (item) { return { src: item.card.image, reversed: item.orientation === 'reversed' }; }), {
       kind: 'tarot',
       cards: draw.map(function (item) { return item.card.cardId + '.' + (item.orientation === 'upright' ? 'u' : 'r'); }).join(','),
-      c: selectedCategory, b: linkSubChoice(), p: selectedPeriod, d: todayKey(), k: currentTarotSeed
+      // 이별을 물었다는 사실이 받는 사람에게 드러나지 않도록 주제를 빼고 카드의 뜻만 담는다
+      c: isBreakupReading(category) ? null : selectedCategory, b: isBreakupReading(category) ? null : linkSubChoice(), p: selectedPeriod, d: todayKey(), k: currentTarotSeed
     });
     shareButton.classList.remove('hidden');
   }
@@ -1706,6 +1876,9 @@
     categoryButtons[0].classList.add('selected');
     selectedCategory = null;
     renderSubChoices();
+    periodButtons.forEach(function (b) { b.classList.remove('selected'); });
+    periodButtons[0].classList.add('selected');
+    selectedPeriod = 'today';
     updatePeriodLock();
     zodiacButtons.forEach(function (b) { b.classList.remove('selected'); });
     zodiacButtons[0].classList.add('selected');
@@ -1751,13 +1924,10 @@
     compatDdiDate1Input.value = '';
     compatDdiDate2Input.value = '';
     compatDdiYear2Input.value = '';
-    compatCalendarTypeButtons.forEach(function (b) { b.classList.remove('selected'); });
-    compatCalendarTypeButtons[0].classList.add('selected');
-    selectedCompatCalendarType = 'solar';
-    compatSajuDate1SolarGroup.classList.remove('hidden');
-    compatSajuDate1LunarGroup.classList.add('hidden');
-    compatSajuDate2SolarGroup.classList.remove('hidden');
-    compatSajuDate2LunarGroup.classList.add('hidden');
+    setCompatCalendar(1, 'solar');
+    setCompatCalendar(2, 'solar');
+    setCompatRelation('lover');
+    compatTimeInputs.forEach(function (input, i) { input.value = ''; compatTimeSelects[i].sync(); });
     compatSajuDate1Input.value = '';
     compatSajuLunarDate1Input.value = '';
     compatSajuDate2Input.value = '';
@@ -1995,6 +2165,7 @@
     sharedView = true;
     currentQuestion = '';
     questionIntent = null;
+    questionTopic = null;
     sharedBanner.classList.remove('hidden');
     newReadingButton.textContent = '나도 운세 보기';
     screenStart.classList.add('hidden');
@@ -2028,6 +2199,7 @@
     document.getElementById('daily-card').scrollIntoView();
   } else {
     renderDailyCard();
-    if (sharedReading) showSharedReading(sharedReading);
+    if (sharedReading && sharedReading.kind === 'tarot' && sharedReading.c) loadTarotFull().then(function () { showSharedReading(sharedReading); });
+    else if (sharedReading) showSharedReading(sharedReading);
   }
 })();

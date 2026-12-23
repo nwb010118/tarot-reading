@@ -55,7 +55,26 @@ function interpretSaju(saju, counts, helpers, yearStemIdx, currentBranchIdx) {
     ? SAJU_SIPSIN_GROUP[helpers.getSipsin(dayStem, yearStemIdx)]
     : null;
 
+  // 사주표에서 가장 적은 묶음(같으면 비겁부터의 순서가 앞선 것)과 오행
+  let weakGroup = SAJU_GROUP_ORDER[0];
+  SAJU_GROUP_ORDER.forEach(function (g) { if (groupCounts[g] < groupCounts[weakGroup]) weakGroup = g; });
+  let weakElement = SAJU_ELEMENTS[0];
+  SAJU_ELEMENTS.forEach(function (el) { if (counts[el] < counts[weakElement]) weakElement = el; });
+  // 나를 돕는 글자(비겁·인성)와 내 힘을 쓰게 하는 글자(식상·재성·관성)의 차이
+  const lean = groupCounts.bigeop + groupCounts.inseong - groupCounts.siksang - groupCounts.jaeseong - groupCounts.gwanseong;
+  const yang = pillars.reduce(function (n, p) { return n + (p.stemIdx % 2 === 0 ? 1 : 0) + (p.branchIdx % 2 === 0 ? 1 : 0); }, 0);
+  const yangLean = yang - pillars.length;
+  const levels = {};
+  SAJU_GROUP_ORDER.forEach(function (g) { levels[g] = groupCounts[g] === 0 ? 'none' : groupCounts[g] >= 3 ? 'many' : 'some'; });
+
   return {
+    power: lean > 1 ? 'strong' : lean < -1 ? 'weak' : 'even',
+    polarity: yangLean > 1 ? 'yang' : yangLean < -1 ? 'yin' : 'even',
+    levels: levels,
+    weakGroup: weakGroup,
+    weakElement: weakElement,
+    seat: saju.day.branchIdx,
+    birthSeason: ['겨울', '겨울', '봄', '봄', '봄', '여름', '여름', '여름', '가을', '가을', '가을', '겨울'][saju.month.branchIdx],
     dayElement: dayElement,
     monthElement: monthElement,
     seasonRelation: seasonRelation,

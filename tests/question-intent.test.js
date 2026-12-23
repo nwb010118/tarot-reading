@@ -6,7 +6,7 @@ const { CATEGORY_SUBCHOICES, CATEGORY_LABELS } = require('../data/category-label
 const CASES = {
   love: [
     ['짝사랑하는 사람에게 고백해도 될까요?', 'solo'], ['소개팅에서 좋은 인연을 만날 수 있을까요?', 'solo'],
-    ['남자친구와 결혼해도 될까요?', 'couple'], ['헤어진 여자친구와 재회할 수 있을까요?', 'couple'], ['요즘 연애운이 궁금해요', null]
+    ['남자친구와 결혼해도 될까요?', 'couple'], ['헤어진 여자친구와 재회할 수 있을까요?', null], ['요즘 연애운이 궁금해요', null]
   ],
   money: [
     ['주식 투자를 시작해도 될까요?', 'invest'], ['이번 달 소비를 줄일 수 있을까요?', 'consumption'],
@@ -153,4 +153,11 @@ Object.keys(QUESTION_FRAME_LINES).forEach(function (k) {
   ['반드시', '무조건', '확실', '예언'].forEach(function (w) { assert.ok(line.indexOf(w) === -1, line); });
 });
 
+// 이별·재회는 연애 주제이지만 커플·솔로로 나누지 않고 따로 읽는다
+['헤어진 사람에게 연락이 올까요?', '전남친이 다시 연락할까요?', '이별 후 어떻게 해야 할까요?', '재회할 수 있을까요?'].forEach(function (t) {
+  const r = classifyQuestion(t);
+  assert.deepStrictEqual([r.category, r.topic, r.subchoice], ['love', 'breakup', null], t);
+});
+assert.strictEqual(classifyQuestion('남자친구와 결혼해도 될까요?').topic, null);
 console.log('question-intent ok (' + correct + '/' + total + ')');
+

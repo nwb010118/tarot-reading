@@ -120,7 +120,7 @@ input[type='checkbox'] { accent-color: var(--gold); width: 16px; height: 16px; }
 #cards-container:empty { display: none; }
 #summary .card-extra { background: #d6bd8b08; padding: 18px; border: 1px solid #d6bd8b25; border-radius: 8px; }
 #summary .card-keywords { color: var(--gold); font-size: 14px; margin-bottom: 10px; }
-#summary .card-advice, #summary .card-action { color: #d5dde7; font-size: 16px; line-height: 1.8; }
+#summary .card-advice, #summary .card-family, #summary .card-action { color: #d5dde7; font-size: 16px; line-height: 1.8; }
 #summary .card-action { margin-bottom: 12px; }
 body { font-family: 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-size: 16px; }
 .brand, .hero h1, .section-heading h2, #summary h3, .reading-detail h4, .modal-content h2 { font-family: inherit; }
@@ -483,3 +483,40 @@ html body .share-sheet .share-sheet-main { border-color: #e3c998; background: #e
 .sc-table th { color: var(--muted); }
 .sc-table tbody th { text-align: left; }
 @media (max-width: 480px) { .sc-rel li { grid-template-columns: 78px 1fr; } .sc-rel small { display: block; margin-left: 0; } }
+
+/* 띠운세·별자리의 날짜 풀이 */
+.flow-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.flow-chips span { padding: 6px 12px; border: 1px solid #d6bd8b55; border-radius: 999px; color: #e2cda5; font-size: 13px; line-height: 1.4; }
+.flow-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.flow-list li { padding: 13px 15px; border: 1px solid var(--line); border-left: 3px solid #4a5b70; border-radius: 8px; background: #0b162566; }
+.flow-list li.is-good { border-left-color: #8fb59a; }
+.flow-list li.is-careful { border-left-color: #c99a7c; }
+.flow-list p { margin: 0; color: #c3cddd; font-size: 15px; line-height: 1.75; }
+.flow-list .flow-when { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 5px; color: #e8edf4; font-size: 14px; }
+.flow-when span { color: #d6bd8b; }
+.flow-notes { margin: 18px 0 0; border-top: 1px solid var(--line); }
+.flow-notes div { display: grid; grid-template-columns: 8.5em 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.flow-notes dt { color: #d6bd8b; font-size: 14px; line-height: 1.7; }
+.flow-notes dd { margin: 0; color: #c3cddd; font-size: 15px; line-height: 1.7; }
+@media (max-width: 480px) { .flow-notes div { grid-template-columns: 1fr; gap: 3px; } }
+
+/* 카드 자리 이름과 5장·10장 배치 */
+.card { position: relative; }
+.card:has(.card-pos) { margin-bottom: 24px; }
+.card-pos { position: absolute; left: -6px; right: -6px; top: calc(100% + 5px); text-align: center; font-size: 13px; line-height: 1.3; color: var(--gold); word-break: keep-all; }
+#cards-container.many-cards { gap: 14px 12px; }
+.many-cards .card { width: 100px; height: 176px; margin-bottom: 38px; }
+.many-cards .card-back::after { inset: 14px; font-size: 38px; }
+.many-cards .card-name { font-size: 12px; }
+.flip-all { flex-basis: 100%; max-width: 260px; min-height: 44px; }
+.zodiac-btn small, .compat-zodiac1-btn small, .compat-zodiac2-btn small { display: block; font-size: 13px; opacity: .8; margin-top: 2px; }
+#summary .breakup-note { color: #d5dde7; font-size: 16px; line-height: 1.8; }
+
+/* 별자리 단추는 날짜까지 보이므로 한 줄에 세 개씩 맞춘다 */
+#zodiac-select .button-grid, #compat-zodiac-group .button-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#zodiac-select .button-grid .category-btn, #compat-zodiac-group .button-grid .category-btn { padding-left: 4px; padding-right: 4px; }
+.reading-detail .flow-list-title, .reading-body + h4 { margin-top: 22px; }
+/* 손가락으로 누르기 쉽게 작은 링크의 눌리는 영역을 넓힌다 */
+.card-detail-link, .hero-copy > a, .hero-sub, #site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+html body .showcase-chip span { font-size: 13px; }
+@media (max-width: 480px) { #cards-container.many-cards { gap: 14px 10px; } .many-cards .card { width: 88px; height: 158px; } .many-cards .card-front { padding: 6px 4px; } }

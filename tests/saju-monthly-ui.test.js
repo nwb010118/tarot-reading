@@ -15,6 +15,7 @@ function render(now, birth) {
   const element = function () { return { innerHTML: '', classList: { remove: function () {} }, querySelector: function () { return null; } }; };
   function FixedDate(value) { return new Date(arguments.length ? value : now); }
   const context = Object.assign({}, calc, {
+    TextEnding: require('../js/text-ending.js'),
     createRng: seeded.createRng, todayKey: seeded.todayKey, activeRng: Math.random,
     readingDay: seeded.todayKey, setShareState: function () {}, sharedView: false,
     renderEvidence: function () { return ''; }, renderOwnerIntro: function () { return ''; }, renderOwnerOutro: function () { return ''; }, getElementCounts: calc.getElementCounts,

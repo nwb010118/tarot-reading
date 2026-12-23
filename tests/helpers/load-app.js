@@ -62,6 +62,8 @@ async function loadApp(options) {
   await wait(50);
 
   const window = dom.window;
+  // 타로의 주제별 글은 나중에 불러오므로, 따로 시험할 때가 아니면 미리 받아 둔다
+  if (window.loadTarotFull && !opts.lazyTarot) await window.loadTarotFull();
   const doc = window.document;
   const q = function (selector) { return doc.querySelector(selector); };
   return {

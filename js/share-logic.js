@@ -71,7 +71,7 @@ function parseShareHash(hash, ctx) {
     if (!k || !SHARE_SAFE_TOKEN.test(k)) return null;
     result.k = k;
     const raw = (search.get('cards') || '').split(',');
-    if (raw.length < 1 || raw.length > 3) return null;
+    if (raw.length < 1 || (raw.length > 3 && raw.length !== 5 && raw.length !== 10)) return null;
     const cards = [];
     for (let i = 0; i < raw.length; i += 1) {
       const parts = raw[i].split('.');

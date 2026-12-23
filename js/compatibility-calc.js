@@ -65,8 +65,10 @@ function getSajuElementTier(element1, element2) {
 }
 
 function getSajuCompatibility(date1, date2) {
-  const saju1 = calculateSaju({ year: date1.year, month: date1.month, day: date1.day, timeUnknown: true });
-  const saju2 = calculateSaju({ year: date2.year, month: date2.month, day: date2.day, timeUnknown: true });
+  // 태어난 시각을 아는 사람만 시각까지 넣어 계산한다
+  const chart = function (d) { return calculateSaju({ year: d.year, month: d.month, day: d.day, hour: d.hour, minute: d.minute, timeUnknown: d.hour === undefined }); };
+  const saju1 = chart(date1);
+  const saju2 = chart(date2);
   const element1 = getStemElement(saju1.day.stemIdx);
   const element2 = getStemElement(saju2.day.stemIdx);
   return {

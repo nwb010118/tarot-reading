@@ -80,7 +80,7 @@ async function main() {
   app.click('#new-reading-button');
   await wait(30);
 
-  // 2-3. 별자리 하루 구성: 마음, 사랑, 관계, 선택의 순간, 조언, 마음 키워드 (400~600자)
+  // 2-3. 별자리 하루 구성: 마음, 사랑, 관계, 선택의 순간, 조언, 마음 키워드 (650~950자)
   app.click('.mode-btn[data-mode="zodiac"]');
   app.click('#draw-button');
   await wait(60);
@@ -89,7 +89,7 @@ async function main() {
   });
   {
     const dayLen = app.text('#summary .zodiac-day').replace(/이번 리딩의 한마디/g, '').replace(/\s+/g, ' ').trim().length;
-    assert.ok(dayLen >= 400 && dayLen <= 600, 'zodiac daily length ' + dayLen);
+    assert.ok(dayLen >= 650 && dayLen <= 950, 'zodiac daily length ' + dayLen);
     assert.ok(!app.text('#summary .zodiac-day').includes('재물운'), 'zodiac day does not repeat the ddi money/work sections');
     assertResultLinks(app, 'what-is-zodiac', 'zodiac');
   }
@@ -104,7 +104,7 @@ async function main() {
   assert.ok(app.text('#summary .zodiac-day').includes('예측하지 않습니다'), 'zodiac health safety text');
   {
     const healthLen = app.text('#summary .zodiac-day').replace(/이번 리딩의 한마디/g, '').replace(/\s+/g, ' ').trim().length;
-    assert.ok(healthLen >= 400 && healthLen <= 600, 'zodiac health day length ' + healthLen);
+    assert.ok(healthLen >= 650 && healthLen <= 1050, 'zodiac health day length ' + healthLen);
   }
   app.click('#new-reading-button');
   await wait(30);
@@ -161,12 +161,12 @@ async function main() {
   app.click('#draw-button');
   await wait(60);
   assert.ok(app.text('#summary').includes('용띠'));
-  ['오늘의 총운', '애정운', '재물운', '직장운', '오늘의 조언', '행운의 숫자', '행운의 색'].forEach(function (label) {
+  ['오늘의 총운', '애정운', '재물운', '직장·학업운', '오늘의 조언', '행운의 숫자', '행운의 색'].forEach(function (label) {
     assert.ok(app.text('#summary .ddi-day').includes(label), 'ddi daily structure: ' + label);
   });
   {
     const dayLen = app.text('#summary .ddi-day').replace(/이번 리딩의 한마디/g, '').replace(/\s+/g, ' ').trim().length;
-    assert.ok(dayLen >= 400 && dayLen <= 600, 'ddi daily length ' + dayLen);
+    assert.ok(dayLen >= 650 && dayLen <= 950, 'ddi daily length ' + dayLen);
   }
   assertResultLinks(app, 'zodiac-animals', 'ddi');
   app.click('#new-reading-button');
@@ -189,12 +189,12 @@ async function main() {
     await wait(60);
     const secs = app.qa('#summary .saju-sec');
     assert.deepStrictEqual(secs.map(function (d) { return d.querySelector('summary').textContent; }),
-      ['총운과 오행', '재물과 직업', '연애와 인간관계', '건강과 주의할 시기', '개운법']);
+      ['오늘의 흐름', '총운과 오행', '재물과 직업', '연애와 인간관계', '건강과 주의할 시기', '개운법']);
     assert.strictEqual(secs[0].open, true, 'first section is open');
-    assert.ok(secs.slice(1).every(function (d) { return !d.open; }), 'other sections start closed');
+    assert.ok(secs[1].open && secs.slice(2).every(function (d) { return !d.open; }), 'only the period flow and the overview start open');
     const bodyLen = secs.map(function (d) { return d.querySelector('.saju-sec-body').textContent; }).join(' ').replace(/이번 리딩의 한마디/g, '').replace(/\s+/g, ' ').trim().length;
-    assert.ok(bodyLen >= 1800 && bodyLen <= 2200, 'saju sections length ' + bodyLen);
-    assert.ok(app.text('#summary .saju-sec:nth-of-type(4)').includes('예측하지 않고'), 'saju health disclaimer');
+    assert.ok(bodyLen >= 3000 && bodyLen <= 4000, 'saju sections length ' + bodyLen);
+    assert.ok(app.text('#summary .saju-sec:nth-of-type(5)').includes('예측하지 않고'), 'saju health disclaimer');
     app.click('.saju-acc-toggle');
     assert.ok(app.qa('#summary .saju-sec').every(function (d) { return d.open; }), 'toggle opens every section');
     app.click('.saju-acc-toggle');
@@ -215,7 +215,7 @@ async function main() {
       assert.ok(app.text('#summary .compat-day').includes(label), name + ' structure: ' + label);
     });
     const len = app.text('#summary .compat-day').replace(/\s+/g, ' ').trim().length;
-    assert.ok(len >= 1200 && len <= 1500, name + ' body length ' + len);
+    assert.ok(len >= 1350 && len <= 1950, name + ' body length ' + len);
     assert.ok(app.text('#summary').includes('점수나 순위를 매기지 않고'), name + ': evidence says no score');
     assertResultLinks(app, 'compatibility-guide', name);
   };
@@ -458,7 +458,9 @@ async function main() {
   await wait(30);
   lunar.click('.mode-btn[data-mode="compatibility"]');
   lunar.click('.compat-subtype-btn[data-compat-subtype="saju"]');
-  lunar.click('#compat-calendar-type-select button[data-calendar-type="lunar"]');
+  lunar.click('.compat-calendar-type-select[data-person="1"] button[data-calendar-type="lunar"]');
+  assert.ok(!lunar.visible('#compat-saju-date2-lunar-group'), 'the calendar is chosen per person');
+  lunar.click('.compat-calendar-type-select[data-person="2"] button[data-calendar-type="lunar"]');
   lunar.type('#compat-saju-lunar-date1-input', '1990.2.15');
   lunar.type('#compat-saju-lunar-date2-input', '19920815');
   lunar.click('#draw-button');

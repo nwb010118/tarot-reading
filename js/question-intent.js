@@ -4,7 +4,7 @@ const INTENT_CATEGORIES = {
     words: ['연애', '사랑', '남자친구', '여자친구', '남친', '여친', '짝사랑', '썸', '고백', '이별', '헤어', '재회', '결혼', '소개팅', '애인', '전남친', '전여친', '좋아하는', '커플', '미팅', '인연', '첫사랑', '데이트', '프로포즈', '청혼', '권태기', '읽씹', '짝남', '짝녀', '이성', '좋아할', '좋아해', '좋아하나', '호감', '설레'],
     sub: {
       solo: ['솔로', '짝사랑', '썸', '소개팅', '고백', '미팅', '인연', '첫사랑', '짝남', '짝녀', '이성', '호감'],
-      couple: ['남자친구', '여자친구', '남친', '여친', '애인', '커플', '결혼', '이별', '헤어', '재회', '사귀', '권태기', '프로포즈', '청혼']
+      couple: ['남자친구', '여자친구', '남친', '여친', '애인', '커플', '결혼', '사귀', '권태기', '프로포즈', '청혼']
     }
   },
   money: {
@@ -92,6 +92,8 @@ const INTENT_NOT_DEATH = [
 ];
 // 다른 사람을 해치려는 표현: 자살 상담 안내 대신 별도 안내를 보여 준다
 const INTENT_HARM_WORDS = ['죽었으면좋겠', '죽어버렸으면', '죽여버리', '죽이고싶', '죽일까', '죽여버릴', '해치고싶', '다치게하고싶'];
+// 이미 헤어졌거나 헤어질 상황을 묻는 말. 연애 주제이지만 커플·솔로 문장이 맞지 않아 따로 읽는다.
+const INTENT_BREAKUP_WORDS = ['이별', '헤어진', '헤어졌', '헤어지', '헤어질', '재회', '전남친', '전여친', '전남자친구', '전여자친구', '차였', '다시만날', '다시만나'];
 const INTENT_THIRD_PARTY = ['그사람', '그 사람이', '그가', '그녀', '걔', '쟤', '상대', '남자친구', '여자친구', '남친', '여친', '애인', '썸', '짝사랑', '그분', '전남친', '전여친'];
 const INTENT_HEART_PATTERNS = ['속마음', '나를좋아', '날좋아', '저를좋아', '절좋아', '나좋아', '저좋아', '저를생각', '나를생각', '날생각', '나를어떻게', '날어떻게', '나한테마음', '나한테관심', '내게마음', '내게관심', '마음이', '마음은'];
 
@@ -146,7 +148,7 @@ function pickTop(scores) {
 function classifyQuestion(text) {
   const raw = String(text || '').trim();
   const compact = compactText(raw);
-  const result = { category: null, subchoice: null, period: null, form: 'general', safety: false, safetyMessage: '', candidates: [] };
+  const result = { category: null, subchoice: null, period: null, form: 'general', topic: null, safety: false, safetyMessage: '', candidates: [] };
   if (!compact) return result;
 
   const safetyText = INTENT_NOT_DEATH.reduce(function (t, re) { return t.replace(re, ' '); }, raw);
@@ -173,6 +175,10 @@ function classifyQuestion(text) {
     result.subchoice = pickTop(subScores);
     // '주식 사도 될까요'처럼 투자 대상이 보이면 '사도'(소비)보다 투자를 우선한다
     if (result.category === 'money' && subScores.invest > 0) result.subchoice = 'invest';
+    if (result.category === 'love' && countHits(compact, INTENT_BREAKUP_WORDS) > 0) {
+      result.topic = 'breakup';
+      result.subchoice = null;
+    }
   }
 
   for (let i = 0; i < INTENT_PERIODS.length; i += 1) {
