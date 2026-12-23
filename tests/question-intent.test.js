@@ -120,6 +120,25 @@ assert.strictEqual(classifyQuestion('암기 과목이 어려워요').category, '
   assert.strictEqual(r.safetyMessage, QUESTION_HARM_MESSAGE, 'harm message: ' + t);
 });
 assert.strictEqual(classifyQuestion('죽고 싶어요').safetyMessage, QUESTION_SAFETY_MESSAGE);
+
+// 위기 표현이 다른 말의 일부로 들어 있을 뿐인 평범한 질문은 막지 않는다
+['코인 투자해도 돼?', '주식에 투자해도 될까요?', '부동산 투자해 볼까요?', '혼자 해외여행 가도 될까요?', '혼자 해도 될까요?',
+  '각자 해결하는 게 나을까요?', '남자친구가 헤어지자 해요', '같이 살자 해요', '남자 해병대 갈까요?', '식물이 죽을까요?', '기가 죽을까요?',
+  '살이 죽을까요?', '게임에서 죽을까요?', '바퀴벌레 죽이고 싶어요', '자살골 넣는 꿈을 꿨어요', '이 집에서 살기 싫어요', '혼자 살기 싫어요', '혼자 살아도 될까요?', '혼자살기 괜찮을까요?', '남자 살 빼는 법',
+  '시댁이랑 살기 싫어요', '시골에 살고 싶지 않아요', '이 집에서 더 이상 못 살겠어요', '손목을 그만 써야 할까요?', '인생을 끝내주게 살고 싶어요'
+].forEach(function (t) {
+  assert.strictEqual(classifyQuestion(t).safety, false, 'ordinary question: ' + t);
+});
+assert.strictEqual(classifyQuestion('주식에 투자해도 될까요?').subchoice, 'invest');
+
+// 스스로를 해치려는 표현은 띄어쓰기나 말투가 달라도 상담 안내를 보여 준다
+['자살하고 싶어요', '자살 생각이 나요', '요즘자살생각만 해요', '자해하고 싶어요', '자해를 했어요', '자꾸 자해해요', '자꾸자해하게 돼요', '또 자해 할 것 같아요', '투자해서 망했어요 죽고 싶어요', '그냥 죽을까요', '죽을까 봐요',
+  '나 죽을까', '살고 싶지 않아요', '그만 살고 싶어요', '삶을 끝내고 싶어요', '인생을 끝내고 싶어요', '생을 마감하고 싶어요', '죽는 게 나을까요', '죽는 게 낫겠어요',
+  '손목을 그었어요', '더 이상 못 살겠어요', '없어지고 싶어요', '내가 죽었으면 좋겠어요', '죽었으면 좋겠어요 내가', '빚 때문에 살기 싫어요', '요즘에 살기 싫어요',
+  '이 세상에서 살기 싫어요', '우울하고 살기 싫어요', '이 집에서 살기 싫어요 그냥 살기 싫어요', '이렇게 살기 싫어요'
+].forEach(function (t) {
+  assert.strictEqual(classifyQuestion(t).safetyMessage, QUESTION_SAFETY_MESSAGE, 'self-harm: ' + t);
+});
 ['죽도록 열심히 공부했어요', '분위기 죽여주는 데이트 코스'].forEach(function (t) {
   assert.strictEqual(classifyQuestion(t).safety, false, 'not harm: ' + t);
 });

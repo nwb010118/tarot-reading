@@ -71,7 +71,25 @@ const INTENT_PERIODS = [
   { key: 'today', words: ['오늘', '내일', '지금'] }
 ];
 
-const INTENT_SAFETY_WORDS = ['자살', '죽고싶', '죽어버리', '죽을까', '극단적선택', '극단적인선택', '목숨을끊', '스스로목숨', '자해', '사라지고싶', '살기싫', '살고싶지않'];
+const INTENT_SAFETY_WORDS = ['죽고싶', '죽어버리', '죽을까', '죽는게나을', '죽는게낫', '극단적선택', '극단적인선택', '목숨을끊', '스스로목숨', '사라지고싶', '없어지고싶',
+  '삶을끝내고싶', '삶을끝낼', '인생을끝내고싶', '인생을끝낼', '생을마감', '손목을그었', '손목그었', '손목을긋'];
+// '혼자 살기'처럼 띄어 쓴 말이나 '혼자살기'는 '자살'로 보지 않는다
+const INTENT_SUICIDE = /(^|[^혼남여각])자살/;
+// '자해'는 '투자해', '혼자 해', '헤어지자 해'에도 들어 있어, 붙여 쓴 낱말로 시작하거나 뒷말이 분명할 때만 위기 표현으로 본다
+const INTENT_SELF_INJURY = /(^|[^가-힣])자해|자해(하|했|할|를|해요|충동|흔적)/;
+const INTENT_SELF_DEATH_WISH = /(내가|제가|나도|저도)(그냥|차라리|빨리)?죽었으면|죽었으면좋겠[가-힣]*(내가|제가)$/;
+// '이 집에서 살기 싫어요', '혼자 살기 싫어요'처럼 사는 곳이나 함께 사는 사람 이야기면 위기 표현으로 보지 않는다
+const INTENT_LIVING_WORDS = ['살기싫', '살고싶지않', '그만살고싶'];
+const INTENT_LIVING_LIMIT_WORDS = ['더이상못살겠', '더는못살겠'];
+const INTENT_LIVING_PLACE = /((집|동네|아파트|빌라|원룸|시댁|처가|친정|기숙사|시골|서울|도시|지방|고향|한국|외국|해외|여기|거기)(에서|에|에서는|에는)?|랑|와|과)$/;
+const INTENT_LIVING_ALONE = /(혼자|같이|함께|따로|떨어져)$/;
+// 사람의 죽음이 아닌 말(기가 죽다, 식물이 죽다, 벌레를 죽이다 등)은 먼저 지우고 살핀다
+const INTENT_NOT_DEATH = [
+  /자살골/g,
+  /(^|\s)(살|기|식물|나무|꽃|화분|다육이|캐릭터|주인공|배터리)(이|가|은|는|도)?\s*(다|또|금방)?\s*죽을까/g,
+  /게임(에서|하다가?|하면)?\s*(또|금방)?\s*죽을까/g,
+  /(벌레|모기|개미|파리|바퀴|시간)(들)?(을|를)?\s*(다|좀)?\s*(죽이고|죽여|죽일)/g
+];
 // 다른 사람을 해치려는 표현: 자살 상담 안내 대신 별도 안내를 보여 준다
 const INTENT_HARM_WORDS = ['죽었으면좋겠', '죽어버렸으면', '죽여버리', '죽이고싶', '죽일까', '죽여버릴', '해치고싶', '다치게하고싶'];
 const INTENT_THIRD_PARTY = ['그사람', '그 사람이', '그가', '그녀', '걔', '쟤', '상대', '남자친구', '여자친구', '남친', '여친', '애인', '썸', '짝사랑', '그분', '전남친', '전여친'];
@@ -98,6 +116,25 @@ function countHits(compact, words) {
   }, 0);
 }
 
+// 낱말이 나온 자리마다 바로 앞말을 보고, 하나라도 예외가 아니면 참
+function hasUnexcused(compact, word, excuses) {
+  for (let i = compact.indexOf(word); i !== -1; i = compact.indexOf(word, i + 1)) {
+    const before = compact.slice(0, i);
+    if (!excuses.some(function (re) { return re.test(before); })) return true;
+  }
+  return false;
+}
+
+function detectSelfHarm(text) {
+  const compact = compactText(text);
+  return INTENT_SAFETY_WORDS.some(function (w) { return compact.indexOf(w) !== -1; }) ||
+    INTENT_SUICIDE.test(text) ||
+    INTENT_SELF_INJURY.test(text) ||
+    INTENT_SELF_DEATH_WISH.test(compact) ||
+    INTENT_LIVING_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_LIVING_PLACE, INTENT_LIVING_ALONE]); }) ||
+    INTENT_LIVING_LIMIT_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_LIVING_PLACE]); });
+}
+
 function pickTop(scores) {
   const keys = Object.keys(scores).filter(function (k) { return scores[k] > 0; });
   if (!keys.length) return null;
@@ -112,8 +149,10 @@ function classifyQuestion(text) {
   const result = { category: null, subchoice: null, period: null, form: 'general', safety: false, safetyMessage: '', candidates: [] };
   if (!compact) return result;
 
-  const selfHarm = INTENT_SAFETY_WORDS.some(function (w) { return compact.indexOf(w) !== -1; });
-  const harmOthers = INTENT_HARM_WORDS.some(function (w) { return compact.indexOf(w) !== -1; });
+  const safetyText = INTENT_NOT_DEATH.reduce(function (t, re) { return t.replace(re, ' '); }, raw);
+  const safetyCompact = compactText(safetyText);
+  const selfHarm = detectSelfHarm(safetyText);
+  const harmOthers = INTENT_HARM_WORDS.some(function (w) { return safetyCompact.indexOf(w) !== -1; });
   result.safety = selfHarm || harmOthers;
   result.safetyMessage = selfHarm ? QUESTION_SAFETY_MESSAGE : (harmOthers ? QUESTION_HARM_MESSAGE : '');
 
