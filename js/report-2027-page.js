@@ -14,6 +14,7 @@
   const leapInput = $('ny-leap');
   const lunarInput = $('ny-lunar');
   const errorEl = $('ny-error');
+  const sharedEl = $('ny-shared');
   const START_TITLE = document.title;
   let current = null; // { report, file }
 
@@ -114,8 +115,21 @@
   }
 
   function shareSummary(r) {
-    return '2027 정미년 신년 리포트\n' + PAGE_URL + '\n\n나를 나타내는 글자: ' + r.ilganName + ', ' + r.ilganImage
+    return '2027 정미년 신년 리포트\n' + PAGE_URL + '#r=' + r.ilganKey + '\n\n나를 나타내는 글자: ' + r.ilganName + ', ' + r.ilganImage
       + '\n\n' + r.cover + '\n\n조언: ' + r.three[0].headline + '.';
+  }
+
+  // 공유 링크(#r=태어난 날의 글자)로 들어오면 보낸 사람의 요약을 입력 화면 위에 보여 준다.
+  // 링크에는 열 가지 글자 중 하나만 있고, # 뒤의 값은 서버로 전송되지 않는다.
+  function showShared() {
+    const match = /^#r=([a-z]+)$/.exec(location.hash);
+    const s = match && Report2027.summary(match[1]);
+    sharedEl.classList.toggle('hidden', !s);
+    sharedEl.innerHTML = s ? '<p class="ny-shared-label">공유받은 2027 신년운세</p>'
+      + '<h2>' + s.ilganName + ', ' + s.ilganImage + '</h2><p class="ny-one">' + s.cover + '</p>'
+      + '<p class="ny-try"><b>올해의 조언</b>' + s.advice + '.</p>'
+      + '<button type="button" class="ny-primary">내 신년 리포트 만들기</button>'
+      + '<p class="ny-hint">보낸 분의 생일은 링크에 들어 있지 않아 요약만 보여 드립니다.</p>' : '';
   }
 
   // 입력 화면과 리포트 화면을 바꾼다. 뒤로 가기로 입력 화면에 돌아올 수 있게 기록은 부르는 쪽에서 쌓는다.
@@ -131,6 +145,13 @@
     $('ny-leap-row').classList.toggle('hidden', !lunarInput.checked);
     timeInput.disabled = timeUnknown.checked;
   }
+
+  sharedEl.addEventListener('click', function (event) {
+    if (!event.target.closest('button')) return;
+    formEl.scrollIntoView({ block: 'start' });
+    dateInput.focus({ preventScroll: true });
+  });
+  window.addEventListener('hashchange', showShared);
 
   formEl.addEventListener('change', syncForm);
   formEl.addEventListener('submit', function (event) {
@@ -187,4 +208,5 @@
   // 새로고침하면 리포트가 사라지므로 남아 있던 화면 기록도 입력 화면으로 되돌린다
   if (history.state && history.state.nyReport) history.replaceState(null, '');
   syncForm();
+  showShared();
 })();

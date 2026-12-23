@@ -215,7 +215,14 @@ const Report2027 = (function () {
     };
   }
 
-  return { build: build, getTermMoments: getTermMoments, ILGAN_KEYS: ILGAN_KEYS };
+  // 공유 링크를 받은 사람에게 보여 줄 요약. 태어난 날의 글자(ILGAN_KEYS)만으로 만들며 모르는 값이면 null.
+  function summary(key) {
+    const stem = ILGAN_KEYS.indexOf(key);
+    if (stem < 0) return null;
+    return { ilganName: calc.CHEONGAN[stem] + STEM_ELEMENTS[stem], ilganImage: text.image[key], cover: text.cover[key], advice: text.three.ilgan[key][0] };
+  }
+
+  return { build: build, summary: summary, getTermMoments: getTermMoments, ILGAN_KEYS: ILGAN_KEYS };
 })();
 
 if (typeof module !== 'undefined' && module.exports) {

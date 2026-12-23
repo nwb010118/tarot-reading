@@ -28,6 +28,13 @@ assert.ok(index.includes('href="newyear-2027.html"'), 'home links to the report'
   assert.ok(!/ name=/.test(new RegExp('<input[^>]*id="' + id + '"[^>]*>').exec(html)[0]), id + ' has no name');
 });
 
+// 요약은 태어난 날의 글자만으로 만들고, 리포트 본문과 같은 문장이어야 한다
+Report.ILGAN_KEYS.forEach(function (key) {
+  const s = Report.summary(key);
+  assert.ok(s.ilganName && s.ilganImage && s.cover && s.advice, 'summary ' + key);
+});
+assert.strictEqual(Report.summary('zzz'), null);
+
 async function main() {
   if (!jsdomAvailable()) { console.log('SKIP newyear-2027-page: jsdom not installed'); return; }
   const app = await loadApp({ page: PAGE });
@@ -77,6 +84,7 @@ async function main() {
   await wait(20);
   const leak = /1995|0520|5월 20일|10시|10:30/;
   assert.ok(w.__copied.includes('https://nwb010118.github.io/tarot-reading/newyear-2027.html'), 'share has the page link');
+  assert.ok(w.__copied.includes(PAGE + '#r=' + sample.ilganKey + '\n'), 'share link carries only the day letter');
   assert.ok(w.__copied.includes(sample.cover) && w.__copied.includes(sample.three[0].headline), 'share has the summary');
   assert.ok(!leak.test(w.__copied), 'share text has no birth data: ' + w.__copied);
   assert.ok(cardSpec && !leak.test(JSON.stringify(cardSpec)), 'image has no birth data');
@@ -115,8 +123,35 @@ async function main() {
   submit();
   assert.ok(app.text('.ny-birth').includes('음력 윤달 1995년 8월 15일 시간 모름 (양력 1995년 '), app.text('.ny-birth'));
   assert.ok(app.text('.ny-pillars').includes('모름'));
+  assert.ok(!app.visible('#ny-shared'), 'no shared summary without a shared link');
   assert.deepStrictEqual(app.errors, []);
   app.close();
+
+  // 공유 링크로 들어오면 보낸 사람의 요약이 보이고, 그대로 내 리포트를 만들 수 있다
+  const guest = await loadApp({ page: PAGE, hash: '#r=' + sample.ilganKey });
+  const g = guest.window;
+  g.scrollTo = function () {};
+  g.HTMLElement.prototype.scrollIntoView = function () {};
+  g.renderShareCard = function () { return Promise.reject(new Error('no canvas')); };
+  assert.ok(guest.visible('#ny-shared') && guest.visible('#ny-form'), 'summary and form are both shown');
+  [sample.ilganName, sample.ilganImage, sample.cover, sample.three[0].headline].forEach(function (t) {
+    assert.ok(guest.text('#ny-shared').includes(t), 'shared summary has ' + t);
+  });
+  guest.click('#ny-shared button');
+  assert.strictEqual(g.document.activeElement.id, 'ny-date');
+  guest.type('#ny-date', '19900101');
+  guest.click('#ny-time-unknown');
+  guest.q('#ny-form').dispatchEvent(new g.Event('submit', { bubbles: true, cancelable: true }));
+  assert.ok(guest.visible('#ny-report') && !guest.visible('#ny-start'), 'own report replaces the summary');
+  assert.deepStrictEqual(guest.errors, []);
+  guest.close();
+
+  // 모르는 값이나 태그가 섞인 주소는 무시한다
+  for (const hash of ['#r=zzz', '#r=constructor', '#r=<img src=x>', '#r=']) {
+    const odd = await loadApp({ page: PAGE, hash: hash });
+    assert.ok(!odd.visible('#ny-shared') && odd.visible('#ny-form'), 'ignored: ' + hash);
+    odd.close();
+  }
   console.log('newyear-2027-page ok');
 }
 

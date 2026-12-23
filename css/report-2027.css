@@ -12,6 +12,11 @@ html body .ny { max-width: 620px; margin: 0 auto; color: var(--ink-soft); font-s
 .ny-han { font-family: var(--font-serif); font-weight: 500; color: var(--gold); }
 
 /* 소개와 입력 */
+.ny-shared { margin-top: 28px; padding: 26px 26px 24px; border: 1px solid #d8c08f59; border-radius: 14px; }
+.ny .ny-shared-label { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.ny-shared h2 { margin: 0; color: var(--ink); font-size: 24px; }
+.ny .ny-shared .ny-one { margin-top: 10px; }
+.ny .ny-shared .ny-primary { margin-top: 20px; }
 .ny-hero { display: flex; align-items: center; gap: 28px; padding: 48px 0 32px; }
 .ny .ny-hero .ny-han { flex: none; width: 1em; margin: 0; font-size: 76px; line-height: 1.08; word-break: break-all; }
 .ny-hero h1 { margin: 0 0 12px; color: var(--ink); font-size: clamp(27px, 5vw, 36px); }
@@ -113,7 +118,7 @@ html body .ny { max-width: 620px; margin: 0 auto; color: var(--ink-soft); font-s
 @media (max-width: 480px) {
   .ny-hero { gap: 20px; padding: 32px 0 26px; }
   .ny .ny-hero .ny-han { font-size: 62px; }
-  .ny-form { padding: 22px 18px 20px; }
+  .ny-form, .ny-shared { padding: 22px 18px 20px; }
 }
 
 /* 인쇄(PDF로 저장): 흰 바탕에 리포트만 남긴다. 입력한 생일은 뺀다. */
