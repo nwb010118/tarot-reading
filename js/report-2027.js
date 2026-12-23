@@ -20,7 +20,7 @@ const Report2027 = (function () {
   const YEAR = 2027;
   const DAY_MS = 86400000;
   const KST_MS = 9 * 60 * 60 * 1000;
-  const NEAR_TERM_MS = 5 * 60 * 1000; // 절기 계산 오차(몇 분)를 감안해 안내를 붙이는 폭
+  const NEAR_TERM_MS = 15 * 60 * 1000; // 절기 계산 오차(1900년 이후 최대 약 13분)를 감안해 안내를 붙이는 폭
   const HANJA_STEM = '甲乙丙丁戊己庚辛壬癸';
   const HANJA_BRANCH = '子丑寅卯辰巳午未申酉戌亥';
   const TERMS = ['입춘', '경칩', '청명', '입하', '망종', '소서', '입추', '백로', '한로', '입동', '대설', '소한'];
@@ -119,16 +119,18 @@ const Report2027 = (function () {
     const strongGroup = isStrong ? groupOf(top[0]) : 'even';
     const meaning = function (el) { return ilganName + '에게 ' + josa(ELEMENT_WORD[el], '은 ', '는 ') + text.groupMeaning[groupOf(el)] + '입니다. '; };
 
+    let strongText = text.strong[strongGroup];
     let elementText = (timeUnknown ? '시간을 뺀 여섯' : '여덟') + ' 글자 가운데 ';
     if (isStrong) {
       elementText += josa(ELEMENT_WORD[top[0]], '이 ', '가 ') + withRo(COUNT_WORD[max]) + ' 가장 많습니다. ' + meaning(top[0]);
     } else if (top.length === 2 && max >= 3) {
       const pair = joinWords(top.map(function (el) { return ELEMENT_WORD[el]; }));
-      elementText += josa(pair, '이 ', '가 ') + COUNT_WORD[max] + '씩으로 나란히 많습니다. ';
+      elementText += josa(pair, '이 ', '가 ') + COUNT_WORD[max] + '씩 나란히 많습니다. ';
+      strongText = text.strong.two;
     } else {
       elementText = (timeUnknown ? '시간을 뺀 여섯' : '여덟') + ' 글자가 어느 한쪽으로 크게 몰리지 않았습니다. ';
     }
-    elementText += text.strong[strongGroup];
+    elementText += strongText;
 
     let missingText = text.missing.none;
     if (missing.length) {
@@ -206,7 +208,7 @@ const Report2027 = (function () {
       cover: text.cover[key],
       me: [text.who[key], elementText, missingText,
         '태어난 때는 ' + text.season[saju.month.branchIdx] + '인 ' + calc.JIJI[saju.month.branchIdx] + '월(' + HANJA_BRANCH[saju.month.branchIdx] + '月)입니다. ' + text.seasonByGroup[groupOf(BRANCH_ELEMENTS[saju.month.branchIdx])]],
-      year: { headline: year[0], intro: year[1], detail: year[2], arrival: arrivalText, firstHalf: year[3], secondHalf: year[4], facing: yearSeats.length ? text.yearFacing[leadSeat(yearSeats)] : '' },
+      year: { headline: year[0], intro: year[1] + ' 이 리포트에서 ‘올해’는 2027년 정미년을 뜻합니다.', detail: year[2], arrival: arrivalText, firstHalf: year[3], secondHalf: year[4], facing: yearSeats.length ? text.yearFacing[leadSeat(yearSeats)] : '' },
       stages: stages, areas: areas, months: months, three: three, notices: notices,
       facingGuide: text.facingGuide,
       period: { start: start, end: end, beforeText: '사주의 한 해는 입춘에 시작합니다. 2027년 1월 1일부터 ' + dateLabel(kstParts(new Date(moments[0].getTime() - DAY_MS))) + '까지는 아직 병오년이라 아래에 넣지 않았습니다.' },

@@ -97,6 +97,10 @@ assert.strictEqual(at(1).pillars.month.name, '무인');
 assert.deepStrictEqual(at(1).notices, []);
 assert.deepStrictEqual(at(0.03).notices, [REPORT_2027_TEXT.notice.nearTerm], 'a few minutes from the term gets a notice');
 
+// 절기 계산 오차는 최대 약 13분이므로 그 안쪽 출생에는 안내가 빠지지 않는다
+assert.deepStrictEqual(at(0.22).notices, [REPORT_2027_TEXT.notice.nearTerm]);
+assert.deepStrictEqual(at(-0.22).notices, [REPORT_2027_TEXT.notice.nearTerm]);
+
 // 7. 태어난 시간 모름: 여섯 글자, 시간 자리 없음, 절기 날이면 안내
 const unknown = Report.build({ calendar: 'solar', year: 1995, month: 5, day: 20, timeUnknown: true });
 assert.strictEqual(unknown.pillars.hour, null);
@@ -112,6 +116,15 @@ assert.deepStrictEqual(Report.build({ calendar: 'solar', year: 1990, month: 2, d
 const flat = Report.build({ calendar: 'solar', year: 1990, month: 2, day: 4, timeUnknown: true });
 assert.strictEqual(flat.strongGroup, 'even');
 assert.ok(flat.me[1].indexOf('크게 몰리지 않았습니다') !== -1);
+// 두 가지가 나란히 많으면 고르다고 하지 않고 두 힘을 쓰는 문장을 붙인다
+let tied = 0;
+for (let d = 1; d <= 28; d += 1) {
+  const r = Report.build(solar(1986, 5, d, 10));
+  if (!/씩 나란히 많습니다/.test(r.me[1])) continue;
+  tied += 1;
+  assert.ok(r.me[1].endsWith(REPORT_2027_TEXT.strong.two), r.me[1]);
+}
+assert.ok(tied > 0, 'tie case covered');
 // 계산 방식에 따라 달라질 수 있는 출생 시각에는 안내를 붙인다
 assert.deepStrictEqual(Report.build(solar(1967, 7, 5, 23, 30)).notices, [REPORT_2027_TEXT.notice.lateNight]);
 assert.deepStrictEqual(Report.build(solar(1988, 7, 20, 9)).notices, [REPORT_2027_TEXT.notice.summerTime]);
