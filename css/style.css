@@ -19,7 +19,7 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
 .group-label { margin-top: 0; }
 
 /* 아이폰은 글자가 16px보다 작은 칸을 누르면 화면을 확대하므로 입력칸은 16px 아래로 줄이지 않는다 */
-#birth-year-input, #birth-date-input {
+#birth-date-input {
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
@@ -30,7 +30,7 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
   font-size: 16px;
 }
 
-#ddi-result, #zodiac-result { margin: 0 0 16px; color: #d4af37; font-size: 14px; }
+#zodiac-result { margin: 0 0 16px; color: #d4af37; font-size: 14px; }
 
 #category-select, #period-select, #mode-select, #zodiac-select .button-grid,
 #compat-subtype-select, #compat-zodiac-group .button-grid, .compat-calendar-type-select, #compat-relation-select {
@@ -260,8 +260,7 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
 
 .chung-note { text-align: center; color: #c9bde0; font-size: 13px; margin: 4px 0 8px; }
 
-#compat-ddi-year1-input, #compat-ddi-date1-input,
-#compat-ddi-year2-input, #compat-ddi-date2-input,
+#compat-ddi-date1-input, #compat-ddi-date2-input,
 #compat-saju-date1-input, #compat-saju-time1-input,
 #compat-saju-date2-input, #compat-saju-time2-input {
   width: 100%;

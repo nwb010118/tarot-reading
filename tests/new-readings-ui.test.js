@@ -88,7 +88,7 @@ async function periods() {
     const seen = new Set();
     for (const p of ['today', 'week', 'month', 'month3', 'month6', 'year']) {
       app.click('.mode-btn[data-mode="' + mode + '"]');
-      if (mode === 'ddi') app.type('#birth-year-input', '1990');
+      if (mode === 'ddi') app.type('#birth-date-input', '1990');
       if (mode === 'saju') { app.type('#saju-date-input', '1990-05-15'); if (!app.q('#time-unknown-checkbox').checked) app.click('#time-unknown-checkbox'); }
       const btn = app.q('#period-select [data-period="' + p + '"]');
       assert.ok(!btn.disabled, mode + '는 주제를 고르지 않아도 기간을 고를 수 있다');

@@ -109,7 +109,7 @@ async function main() {
   app.click('#new-reading-button');
   await wait(30);
   app.click('.mode-btn[data-mode="ddi"]');
-  app.type('#birth-year-input', '1990');
+  app.type('#birth-date-input', '1990');
   app.click('#category-select button[data-category="money"]');
   app.click('.subchoice-btn[data-subchoice="invest"]');
   app.click('#draw-button');
@@ -123,14 +123,14 @@ async function main() {
   // 2-5. 띠 연도에 소수나 범위 밖 값을 넣으면 오류 없이 안내 문구가 뜬다
   for (const bad of ['1990.5', '1800', '']) {
     app.click('.mode-btn[data-mode="ddi"]');
-    app.type('#birth-year-input', bad);
+    app.type('#birth-date-input', bad);
     app.click('#draw-button');
     await wait(20);
     assert.strictEqual(app.errors.length, 0, 'no script error for ddi year ' + JSON.stringify(bad) + ': ' + app.errors.join(' / '));
     assert.ok(app.visible('#ddi-error'), 'ddi error message for ' + JSON.stringify(bad));
     assert.ok(app.q('#screen-reading').classList.contains('hidden'), 'no reading for ddi year ' + JSON.stringify(bad));
   }
-  app.type('#birth-year-input', '1990');
+  app.type('#birth-date-input', '1990');
   assert.strictEqual(app.visible('#ddi-error'), false, 'ddi error clears after a valid year');
 
   // 2-6. 3장 타로의 건강·투자 주제는 안전 문구를 화면 위에 한 번만 보여 준다
@@ -153,7 +153,6 @@ async function main() {
 
   // 3. 띠: 생일을 넣으면 설날 이전 출생은 전년도 띠
   app.click('.mode-btn[data-mode="ddi"]');
-  app.type('#birth-year-input', '2000');
   app.type('#birth-date-input', '2000-01-20');
   assert.ok(app.text('#ddi-result').includes('1999년 토끼띠'), 'seollal boundary note: ' + app.text('#ddi-result'));
   app.type('#birth-date-input', '2000-03-01');
@@ -232,8 +231,8 @@ async function main() {
   }
   app.click('.mode-btn[data-mode="compatibility"]');
   app.click('.compat-subtype-btn[data-compat-subtype="ddi"]');
-  app.type('#compat-ddi-year1-input', '1998');
-  app.type('#compat-ddi-year2-input', '1993');
+  app.type('#compat-ddi-date1-input', '1998');
+  app.type('#compat-ddi-date2-input', '1993');
   app.click('#draw-button');
   await wait(60);
   checkCompat('ddi compat');
@@ -487,7 +486,7 @@ async function main() {
   lunar.click('#new-reading-button');
   await wait(30);
   lunar.click('.mode-btn[data-mode="ddi"]');
-  lunar.type('#birth-year-input', String(nextYear));
+  lunar.type('#birth-date-input', String(nextYear));
   lunar.click('#draw-button');
   await wait(30);
   assert.ok(lunar.visible('#ddi-error'), 'future birth year rejected');

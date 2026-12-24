@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap"></noscript>
-<link rel="stylesheet" href="css/style.css?v=80ef8ccc">
+<link rel="stylesheet" href="css/style.css?v=a04880c0">
 <link rel="stylesheet" href="css/salon.css?v=4b830f18">
 <link rel="stylesheet" href="css/refresh.css?v=6fd3e17c">
 </head>
@@ -106,11 +106,9 @@
     </div>
 
     <div id="ddi-select" class="hidden">
-      <label for="birth-year-input">태어난 연도를 입력하세요 (양력 기준)</label>
-      <input type="number" id="birth-year-input" inputmode="numeric" placeholder="예: 1995" min="1900">
-      <label for="birth-date-input">생년월일 숫자 8자리 (선택 · 1~2월생은 적어 주시면 설날 기준으로 정확해져요)</label>
-      <input type="text" id="birth-date-input" inputmode="numeric" placeholder="예: 19950120" autocomplete="off">
-      <p id="ddi-result" class="hidden"></p>
+      <label for="birth-date-input">생년월일을 숫자 8자리로 입력하세요 (양력)</label>
+      <input type="text" id="birth-date-input" inputmode="numeric" placeholder="예: 19950120" autocomplete="off" aria-describedby="ddi-result">
+      <p id="ddi-result" class="time-hint" aria-live="polite"></p>
       <p id="ddi-error" class="hidden" role="alert"></p>
     </div>
 
@@ -195,15 +193,11 @@
 
       <div id="compat-ddi-group" class="compat-person-group hidden">
         <div class="compat-person-col">
-          <label for="compat-ddi-year1-input">사람 1 태어난 연도</label>
-          <input type="number" id="compat-ddi-year1-input" inputmode="numeric" placeholder="예: 1995" min="1900">
-          <label for="compat-ddi-date1-input">생년월일 숫자 8자리 (선택)</label>
+          <label for="compat-ddi-date1-input">사람 1 생년월일 (양력 8자리 · 모르면 연도만)</label>
           <input type="text" id="compat-ddi-date1-input" inputmode="numeric" placeholder="예: 19950120" autocomplete="off">
         </div>
         <div class="compat-person-col">
-          <label for="compat-ddi-year2-input">사람 2 태어난 연도</label>
-          <input type="number" id="compat-ddi-year2-input" inputmode="numeric" placeholder="예: 1997" min="1900">
-          <label for="compat-ddi-date2-input">생년월일 숫자 8자리 (선택)</label>
+          <label for="compat-ddi-date2-input">사람 2 생년월일 (양력 8자리 · 모르면 연도만)</label>
           <input type="text" id="compat-ddi-date2-input" inputmode="numeric" placeholder="예: 19970120" autocomplete="off">
         </div>
       </div>
@@ -479,7 +473,7 @@
 <script src="data/reading-guidance.js?v=a5b30373"></script>
 <script src="js/text-ending.js?v=55a82347"></script>
 <script src="js/birth-input.js?v=e7a3a041"></script>
-<script src="js/app.js?v=dc239c21"></script>
+<script src="js/app.js?v=29e164d8"></script>
 <script src="js/salon-flow.js?v=5b9eef34"></script>
 </body>
 </html>

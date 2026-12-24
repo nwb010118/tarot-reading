@@ -86,29 +86,69 @@ const TYPED = {
   assert.ok(lunar.visible('#screen-reading'), '음력 2월 30일은 있는 날짜다: ' + lunar.text('#saju-error'));
   lunar.close();
 
-  // 띠: 적는 중에는 결과를 감추고, 다 적으면 설날 기준으로 보여 준다
+  // 띠: 연도를 따로 묻지 않고 생년월일 한 칸으로 본다. 생일을 모르면 연도만 적어도 된다
   const ddi = await loadApp();
+  assert.strictEqual(ddi.qa('#ddi-select input').length, 1, '띠는 한 칸');
+  assert.strictEqual(ddi.qa('#compat-ddi-group input').length, 2, '띠 궁합은 한 사람에 한 칸');
   ddi.click('.mode-btn[data-mode="ddi"]');
-  ddi.type('#birth-year-input', '1995');
-  assert.ok(ddi.text('#ddi-result').includes('돼지띠'));
-  ddi.type('#birth-date-input', '199501');
-  assert.ok(!ddi.visible('#ddi-result'));
+  const hint = ddi.text('#ddi-result');
+  assert.ok(ddi.visible('#ddi-result') && /1995처럼 연도만/.test(hint), hint);
+  [['1995', /^1995년생 → 돼지띠.+1~2월생은 생일까지/], ['19950520', /^1995년생 → 돼지띠$/],
+    ['19950120', /^1995년 1월 20일생은 설날\(1월 31일\) 이전이라 1994년 개띠/], ['1995-01-20', /1994년 개띠/]].forEach(function (c) {
+    ddi.type('#birth-date-input', c[0]);
+    assert.ok(c[1].test(ddi.text('#ddi-result')), c[0] + ': ' + ddi.text('#ddi-result'));
+  });
+  const nextYear = new Date().getFullYear() + 1;
+  for (const [text, pattern] of [['', /생년월일을 입력/], ['95', /숫자 8자리/], ['199501', /숫자 8자리/], ['1990.5', /숫자 8자리/], ['19950230', /없는 날짜/],
+    ['19950020', /없는 날짜/], ['1899', /1900년부터/], ['18991231', /1900년부터/], [String(nextYear), /1900년부터/], [nextYear + '0101', /오늘 이후/]]) {
+    ddi.type('#birth-date-input', text);
+    assert.strictEqual(ddi.text('#ddi-result'), hint, text + ' 띠를 말하지 않고 적는 법을 알려 준다');
+    ddi.click('#draw-button');
+    await wait(30);
+    assert.ok(ddi.visible('#screen-start') && ddi.visible('#ddi-error') && pattern.test(ddi.text('#ddi-error')), text + ': ' + ddi.text('#ddi-error'));
+  }
+  ddi.type('#birth-date-input', '19950120');
+  assert.ok(!ddi.visible('#ddi-error'), '고쳐 적으면 오류가 사라진다');
   ddi.click('#draw-button');
   await wait(60);
-  assert.ok(ddi.visible('#screen-start') && /8자리로 적거나 비워/.test(ddi.text('#ddi-error')), ddi.text('#ddi-error'));
-  ddi.type('#birth-date-input', '19950120');
-  assert.ok(ddi.text('#ddi-result').includes('개띠') && !ddi.visible('#ddi-error'), ddi.text('#ddi-result'));
+  assert.ok(ddi.text('#summary').includes('띠를 정한 연도: 1994년 → 개띠') && ddi.text('#summary').includes('1995년 1월 20일생은 설날'), '적은 연도와 띠의 연도가 다른 까닭을 함께 알려 준다');
+  ddi.click('#new-reading-button');
+  assert.ok(ddi.q('#birth-date-input').value === '' && ddi.text('#ddi-result') === hint, '새로 시작하면 처음 안내로 돌아간다');
+  ddi.click('.mode-btn[data-mode="ddi"]');
+  ddi.type('#birth-date-input', '1995');
+  ddi.click('#draw-button');
+  await wait(60);
+  assert.ok(ddi.text('#summary').includes('띠를 정한 연도: 1995년 → 돼지띠') && ddi.text('#summary').includes('연도만 적으면 그 해의 띠'));
+  // 뒤로 가기로 칸의 값만 되살아나면 입력 신호가 오지 않는다. 그래도 누를 때 적혀 있는 값으로 본다
+  ddi.click('#new-reading-button');
+  ddi.click('.mode-btn[data-mode="ddi"]');
+  ddi.q('#birth-date-input').value = '19950120';
+  ddi.click('#draw-button');
+  await wait(60);
+  assert.ok(ddi.visible('#screen-reading') && ddi.text('#summary').includes('띠를 정한 연도: 1994년 → 개띠'), '되살아난 값: ' + ddi.text('#ddi-error'));
   ddi.close();
 
-  // 궁합: 시각은 비워 둘 수 있지만, 적었다면 읽을 수 있어야 한다
+  // 띠 궁합: 두 사람 가운데 누구의 칸이 잘못됐는지 알려 주고, 생년월일과 연도만 적은 값을 섞어도 된다
   const compat = await loadApp();
   compat.click('.mode-btn[data-mode="compatibility"]');
   compat.click('[data-compat-subtype="ddi"]');
-  compat.type('#compat-ddi-year1-input', '1995');
-  compat.type('#compat-ddi-date2-input', '19970230');
+  for (const [text1, text2, pattern] of [['', '1997', /사람 1: 생년월일을 입력/], ['199', '1997', /사람 1: .*숫자 8자리/], ['1995', '', /사람 2: 생년월일을 입력/], ['1995', '19970230', /사람 2: 없는 날짜/]]) {
+    compat.type('#compat-ddi-date1-input', text1);
+    compat.type('#compat-ddi-date2-input', text2);
+    compat.click('#draw-button');
+    await wait(30);
+    assert.ok(compat.visible('#compat-error') && pattern.test(compat.text('#compat-error')), text1 + ' × ' + text2 + ': ' + compat.text('#compat-error'));
+  }
+  compat.type('#compat-ddi-date1-input', '19950120');
+  compat.type('#compat-ddi-date2-input', '1997');
   compat.click('#draw-button');
   await wait(60);
-  assert.ok(compat.visible('#compat-error') && /사람 2: 없는 날짜/.test(compat.text('#compat-error')), compat.text('#compat-error'));
+  assert.ok(compat.text('#summary').includes('1994년생 개띠 × 1997년생 소띠'), compat.text('#compat-error'));
+  compat.click('#new-reading-button');
+  assert.ok(compat.q('#compat-ddi-date1-input').value === '' && compat.q('#compat-ddi-date2-input').value === '');
+
+  // 사주 궁합: 시각은 비워 둘 수 있지만, 적었다면 읽을 수 있어야 한다
+  compat.click('.mode-btn[data-mode="compatibility"]');
   compat.click('[data-compat-subtype="saju"]');
   compat.type('#compat-saju-date1-input', '19950520');
   compat.type('#compat-saju-date2-input', '19970115');

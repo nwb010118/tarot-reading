@@ -93,7 +93,6 @@
   const zodiacButtons = document.querySelectorAll('#zodiac-select .zodiac-btn');
   const zodiacResultEl = document.getElementById('zodiac-result');
   const ddiSelect = document.getElementById('ddi-select');
-  const birthYearInput = document.getElementById('birth-year-input');
   const ddiResultEl = document.getElementById('ddi-result');
   const ddiErrorEl = document.getElementById('ddi-error');
   const birthDateInput = document.getElementById('birth-date-input');
@@ -118,8 +117,6 @@
   const compatZodiac1Buttons = document.querySelectorAll('.compat-zodiac1-btn');
   const compatZodiac2Buttons = document.querySelectorAll('.compat-zodiac2-btn');
   const compatDdiGroup = document.getElementById('compat-ddi-group');
-  const compatDdiYear1Input = document.getElementById('compat-ddi-year1-input');
-  const compatDdiYear2Input = document.getElementById('compat-ddi-year2-input');
   const compatSajuGroup = document.getElementById('compat-saju-group');
   const compatCalendarTypeButtons = document.querySelectorAll('.compat-calendar-type-btn');
   const compatRelationButtons = document.querySelectorAll('.compat-relation-btn');
@@ -193,7 +190,6 @@
 
   // 아직 오지 않은 날짜로는 운세를 볼 수 없게 한다 (출생연도는 올해까지)
   const CURRENT_YEAR = new Date().getFullYear();
-  const BIRTH_YEAR_RANGE_TEXT = '1900년부터 ' + CURRENT_YEAR + '년 사이';
   function isFutureDate(year, month, day) {
     const now = new Date();
     const today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
@@ -201,65 +197,50 @@
   }
   const FUTURE_DATE_MESSAGE = '오늘 이후의 날짜예요. 생년월일을 다시 확인해주세요.';
   const NO_SUCH_DATE_MESSAGE = '없는 날짜예요. 생년월일을 다시 확인해주세요.';
-  (function limitBirthInputs() {
-    ['birth-year-input', 'compat-ddi-year1-input', 'compat-ddi-year2-input'].forEach(function (id) {
-      const el = document.getElementById(id);
-      if (el) el.max = String(CURRENT_YEAR);
-    });
-  })();
 
-  // 띠에서 선택으로 적는 생년월일이 잘못됐으면 안내 문구를, 비었거나 맞으면 빈 문자열을 돌려준다
-  function ddiDateError(dateInput) {
-    if (!dateInput.value.trim()) return '';
-    const date = parseLunarDateText(dateInput.value);
-    if (!date) return '생년월일은 19950120처럼 숫자 8자리로 적거나 비워 두세요.';
-    if (!isSolarDate(date.year, date.month, date.day)) return NO_SUCH_DATE_MESSAGE;
-    return isFutureDate(date.year, date.month, date.day) ? FUTURE_DATE_MESSAGE : '';
+  // 띠에서 적은 값을 읽는다. 생년월일 여덟 자리가 기본이고, 생일을 모르면 연도 네 자리만 적어도 된다.
+  function readDdiBirth(text) {
+    const yearOnly = /^(\d{4})년?$/.exec(text.trim());
+    return yearOnly ? { year: Number(yearOnly[1]), month: null, day: null } : parseLunarDateText(text);
   }
 
-  // 연도 입력과 (선택) 생일을 합쳐 설날 기준 띠 연도를 구한다. 생일 연도가 있으면 연도 칸에 맞춘다.
-  function resolveDdiYear(yearInput, dateInput, personText) {
-    let year = Number(yearInput.value);
-    let month = null;
-    let day = null;
-    if (ddiDateError(dateInput)) return null;
-    const date = parseLunarDateText(dateInput.value);
-    if (date) {
-      if (date.year !== year) {
-        year = date.year;
-        yearInput.value = String(year);
-      }
-      month = date.month;
-      day = date.day;
+  // 잘못 적었으면 안내 문구를, 맞으면 빈 문자열을 돌려준다
+  function ddiBirthError(text) {
+    if (!text.trim()) return '생년월일을 입력해주세요.';
+    const birth = readDdiBirth(text);
+    if (!birth) return '생년월일은 19950120처럼 숫자 8자리로 적어 주세요.';
+    if (birth.month !== null) {
+      if (!isSolarDate(birth.year, birth.month, birth.day)) return NO_SUCH_DATE_MESSAGE;
+      if (isFutureDate(birth.year, birth.month, birth.day)) return FUTURE_DATE_MESSAGE;
     }
-    // 소수(1990.5)나 범위 밖 연도는 띠를 정할 수 없다
-    if (!Number.isInteger(year) || year < 1900 || year > CURRENT_YEAR) return null;
+    if (birth.year < 1900 || birth.year > CURRENT_YEAR) return '태어난 연도는 1900년부터 ' + CURRENT_YEAR + '년 사이로 적어 주세요.';
+    return '';
+  }
+
+  // 적은 생년월일에서 설날 기준 띠 연도를 구한다. 연도만 적었으면 그 해의 띠로 본다.
+  function resolveDdiYear(text, personText) {
+    if (ddiBirthError(text)) return null;
+    const { year, month, day } = readDdiBirth(text);
     const effective = getEffectiveDdiYear(year, month, day, lunarToSolar);
     const note = effective.adjusted
       ? personText + year + '년 ' + month + '월 ' + day + '일생은 설날(' + effective.seollal.month + '월 ' + effective.seollal.day + '일) 이전이라 ' + effective.year + '년 ' + getDdiByYear(effective.year).name_kr + '로 계산했어요.'
       : (month && effective.seollal ? personText + month + '월 ' + day + '일생은 설날(' + effective.seollal.month + '월 ' + effective.seollal.day + '일) 이후라 출생연도 그대로 계산했어요.' : '');
-    return { year: effective.year, note: note };
+    return { year: effective.year, adjusted: effective.adjusted, yearOnly: month === null, note: note };
   }
 
   function updateDdiResult() {
-    const resolved = resolveDdiYear(birthYearInput, birthDateInput, '');
+    const resolved = resolveDdiYear(birthDateInput.value, '');
     ddiErrorEl.classList.add('hidden');
-    if (!resolved) {
-      selectedBirthYear = null;
-      selectedDdiNote = '';
-      ddiResultEl.classList.add('hidden');
-      return;
-    }
-    selectedBirthYear = resolved.year;
-    selectedDdiNote = resolved.note;
-    const ddi = getDdiByYear(resolved.year);
-    ddiResultEl.textContent = resolved.note || (resolved.year + '년생 → ' + ddi.name_kr);
-    if (resolved.note && birthDateInput.value && resolved.note.indexOf('이후') !== -1) ddiResultEl.textContent = resolved.year + '년생 → ' + ddi.name_kr;
-    ddiResultEl.classList.remove('hidden');
+    selectedBirthYear = resolved ? resolved.year : null;
+    selectedDdiNote = resolved ? resolved.note : '';
+    ddiResultEl.classList.toggle('read', Boolean(resolved));
+    if (!resolved) ddiResultEl.textContent = '생일을 모르면 1995처럼 연도만 적어도 돼요.';
+    else if (resolved.adjusted) ddiResultEl.textContent = resolved.note;
+    else ddiResultEl.textContent = resolved.year + '년생 → ' + getDdiByYear(resolved.year).name_kr + (resolved.yearOnly ? ' (1~2월생은 생일까지 적어 주세요)' : '');
   }
 
-  birthYearInput.addEventListener('input', updateDdiResult);
   birthDateInput.addEventListener('input', updateDdiResult);
+  updateDdiResult();
 
   calendarTypeButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -826,13 +807,12 @@
     }
 
     if (selectedMode === 'ddi') {
+      // 뒤로 가기로 칸의 값만 되살아나면 input 이벤트가 없으므로, 누를 때 적혀 있는 값을 다시 읽는다
+      updateDdiResult();
       if (!selectedBirthYear) {
-        const dateError = ddiDateError(birthDateInput);
-        ddiErrorEl.textContent = dateError || (birthYearInput.value
-          ? '태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '의 네 자리 숫자로 입력해주세요.'
-          : '태어난 연도를 입력해주세요.');
+        ddiErrorEl.textContent = ddiBirthError(birthDateInput.value);
         ddiErrorEl.classList.remove('hidden');
-        (dateError ? birthDateInput : birthYearInput).focus();
+        birthDateInput.focus();
         return;
       }
       cardsContainer.innerHTML = '';
@@ -1109,8 +1089,8 @@
     const dayHtml = renderDdiDay(ddi, flow);
 
     const evidenceHtml = renderEvidence([
-      sharedView ? '공유된 띠: ' + ddi.name_kr : '입력한 출생연도: ' + selectedBirthYear + '년 → ' + ddi.name_kr,
-      sharedView ? '공유된 링크는 띠만 담고 있어요.' : (selectedDdiNote || '생일을 입력하지 않으면 출생연도만으로 띠를 정해요. 1~2월생은 생일을 함께 입력하면 설날 기준으로 계산합니다.'),
+      sharedView ? '공유된 띠: ' + ddi.name_kr : '띠를 정한 연도: ' + selectedBirthYear + '년 → ' + ddi.name_kr,
+      sharedView ? '공유된 링크는 띠만 담고 있어요.' : (selectedDdiNote || '연도만 적으면 그 해의 띠로 정해요. 1~2월생은 생년월일을 모두 적으면 설날 기준으로 계산합니다.'),
       '띠는 설날, 사주의 연주는 입춘이 기준이라 두 결과가 다를 수 있어요.',
       flow.evidence,
       '문장은 준비된 글 가운데 띠, 날짜, 이 기기를 기준으로 골라요. 같은 조건이면 오늘은 같은 문장이고, 같은 띠여도 기기마다 다른 문장을 받을 수 있어요.',
@@ -1225,30 +1205,15 @@
 
   function resolveCompatDdiInput() {
     compatErrorEl.classList.add('hidden');
-    if (!compatDdiYear1Input.value && !compatDdiDate1Input.value) {
-      compatErrorEl.textContent = '사람 1의 태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '로 입력해주세요.';
+    const error1 = ddiBirthError(compatDdiDate1Input.value);
+    const error2 = ddiBirthError(compatDdiDate2Input.value);
+    if (error1 || error2) {
+      compatErrorEl.textContent = error1 ? '사람 1: ' + error1 : '사람 2: ' + error2;
       compatErrorEl.classList.remove('hidden');
       return null;
     }
-    if (!compatDdiYear2Input.value && !compatDdiDate2Input.value) {
-      compatErrorEl.textContent = '사람 2의 태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '로 입력해주세요.';
-      compatErrorEl.classList.remove('hidden');
-      return null;
-    }
-    const person1 = resolveDdiYear(compatDdiYear1Input, compatDdiDate1Input, '사람 1: ');
-    const person2 = resolveDdiYear(compatDdiYear2Input, compatDdiDate2Input, '사람 2: ');
-    const dateError1 = ddiDateError(compatDdiDate1Input);
-    const dateError2 = ddiDateError(compatDdiDate2Input);
-    if (!person1) {
-      compatErrorEl.textContent = dateError1 ? '사람 1: ' + dateError1 : '사람 1의 태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '로 입력해주세요.';
-      compatErrorEl.classList.remove('hidden');
-      return null;
-    }
-    if (!person2) {
-      compatErrorEl.textContent = dateError2 ? '사람 2: ' + dateError2 : '사람 2의 태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '로 입력해주세요.';
-      compatErrorEl.classList.remove('hidden');
-      return null;
-    }
+    const person1 = resolveDdiYear(compatDdiDate1Input.value, '사람 1: ');
+    const person2 = resolveDdiYear(compatDdiDate2Input.value, '사람 2: ');
     return { year1: person1.year, year2: person2.year, notes: [person1.note, person2.note].filter(Boolean) };
   }
 
@@ -1914,11 +1879,8 @@
     zodiacButtons[0].classList.add('selected');
     selectedZodiac = 'aries';
     updateZodiacResult();
-    birthYearInput.value = '';
     birthDateInput.value = '';
-    selectedDdiNote = '';
-    ddiResultEl.classList.add('hidden');
-    selectedBirthYear = null;
+    updateDdiResult();
     calendarTypeButtons.forEach(function (b) { b.classList.remove('selected'); });
     calendarTypeButtons[0].classList.add('selected');
     selectedCalendarType = 'solar';
@@ -1947,10 +1909,8 @@
     compatZodiac2Buttons.forEach(function (b) { b.classList.remove('selected'); });
     compatZodiac2Buttons[0].classList.add('selected');
     selectedCompatZodiac2 = 'aries';
-    compatDdiYear1Input.value = '';
     compatDdiDate1Input.value = '';
     compatDdiDate2Input.value = '';
-    compatDdiYear2Input.value = '';
     setCompatCalendar(1, 'solar');
     setCompatCalendar(2, 'solar');
     setCompatRelation('lover');
