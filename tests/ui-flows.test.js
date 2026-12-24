@@ -448,7 +448,7 @@ async function main() {
   const lunar = await loadApp();
   lunar.click('.mode-btn[data-mode="saju"]');
   lunar.click('#calendar-type-select button[data-calendar-type="lunar"]');
-  lunar.type('#saju-lunar-date-input', '19900215');
+  lunar.type('#saju-date-input', '19900215');
   lunar.click('#time-unknown-checkbox');
   lunar.click('#draw-button');
   await wait(60);
@@ -461,8 +461,8 @@ async function main() {
   lunar.click('.compat-calendar-type-select[data-person="1"] button[data-calendar-type="lunar"]');
   assert.ok(!lunar.visible('#compat-saju-date2-lunar-group'), 'the calendar is chosen per person');
   lunar.click('.compat-calendar-type-select[data-person="2"] button[data-calendar-type="lunar"]');
-  lunar.type('#compat-saju-lunar-date1-input', '1990.2.15');
-  lunar.type('#compat-saju-lunar-date2-input', '19920815');
+  lunar.type('#compat-saju-date1-input', '1990.2.15');
+  lunar.type('#compat-saju-date2-input', '19920815');
   lunar.click('#draw-button');
   await wait(60);
   assert.strictEqual(lunar.visible('#compat-error'), false, 'compat lunar accepts dots and 8 digits: ' + lunar.text('#compat-error'));
@@ -472,13 +472,13 @@ async function main() {
   await wait(30);
   lunar.click('.mode-btn[data-mode="saju"]');
   lunar.click('#calendar-type-select button[data-calendar-type="lunar"]');
-  lunar.type('#saju-lunar-date-input', '20230310');
+  lunar.type('#saju-date-input', '20230310');
   lunar.click('#intercalation-checkbox');
   lunar.click('#time-unknown-checkbox');
   lunar.click('#draw-button');
   await wait(30);
   assert.ok(lunar.visible('#saju-error') && lunar.text('#saju-error').includes('2023년의 윤달은 2월'), 'wrong leap month is reported: ' + lunar.text('#saju-error'));
-  lunar.type('#saju-lunar-date-input', '20230210');
+  lunar.type('#saju-date-input', '20230210');
   lunar.click('#draw-button');
   await wait(60);
   assert.strictEqual(lunar.visible('#saju-error'), false, 'real leap month accepted');

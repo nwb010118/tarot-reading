@@ -3,6 +3,7 @@ const { REPORT_2027_TEXT } = require('../data/report-2027.js');
 const { REPORT_2027_MONTHS } = require('../data/report-2027-months.js');
 const Report = require('../js/report-2027.js');
 const { CHEONGAN, getSipsin, getJijanggan, getWolunList, getYearPillar, isChungBranchPair, findIpchun } = require('../js/saju-calc.js');
+const { sajuElementDistanceGroup } = require('../js/saju-interpret.js');
 const { lunarToSolar, getLunarLeapMonth } = require('../js/lunar-convert.js');
 const { findBannedPhrases } = require('./helpers/banned-phrases.js');
 const { splitSentences, wordJaccard, trigramJaccard } = require('./helpers/dedup.js');
@@ -151,6 +152,7 @@ for (let n = 0; n < 60; n += 1) {
   const d = new Date(Date.UTC(1960 + n, (n * 5) % 12, 1 + n % 28 + (n % 2)));
   const input = solar(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), (n * 7) % 24, 15);
   if (n % 5 === 0) input.timeUnknown = true;
+  input.gender = n % 3 ? 'female' : 'male';
   const r = Report.build(input);
   const json = JSON.stringify(r);
   assert.strictEqual(json, JSON.stringify(Report.build(input)), 'same input, same result');
@@ -158,7 +160,8 @@ for (let n = 0; n < 60; n += 1) {
   seenIlgan[r.ilganKey] = true;
   assert.strictEqual(r.ilganName[0], CHEONGAN[r.pillars.day.stemIdx]);
   const lines = [r.cover].concat(r.me, r.year.headline, r.year.intro, r.year.detail, r.year.arrival, r.year.firstHalf, r.year.secondHalf);
-  r.areas.concat(r.three).forEach(function (a) { lines.push(a.headline, a.body); if (a.tip) lines.push(a.tip); });
+  r.areas.concat(r.three).forEach(function (a) { lines.push(a.headline, a.body); if (a.extra) lines.push(a.extra); if (a.tip) lines.push(a.tip); });
+  if (r.decade) lines.push(r.decade.headline, r.decade.intro, r.decade.body, r.decade.year);
   // 마주 보는 글자를 알리는 첫 문장은 사실 표시라 빼고, 뒤의 풀이만 견준다
   r.months.forEach(function (m) { lines.push(m.headline, m.body, m.todo); if (m.note) lines.push(m.note.replace(/^.*?마주 봅니다\. /, '')); });
   lines.push(r.facingGuide, r.year.facing || r.disclaimer);
@@ -172,7 +175,99 @@ for (let n = 0; n < 60; n += 1) {
 }
 assert.strictEqual(Object.keys(seenIlgan).length, 10, 'all ten day stems covered');
 
-// 11. 브라우저처럼 script로 차례대로 불러와도 같은 결과가 나온다
+// 11. 성별: 10년 흐름(대운)과 연인·배우자 이야기만 달라지고, 한 해와 달마다의 흐름은 그대로다
+const born = function (y, m, d, h, gender) { return Report.build(Object.assign(solar(y, m, d, h, 30), { gender: gender })); };
+// 첫 대운 전인 아기: 조사가 붙지 않는 꼴로 글자를 알려 준다
+assert.ok(/ 첫 대운은 세는나이 \d+세가 되는 20\d\d년에 시작하는 [가-힣]{2}\([一-鿿]{2}\) 대운입니다\. /.test(born(2026, 7, 8, 9, 'male').decade.intro), born(2026, 7, 8, 9, 'male').decade.intro);
+const man = born(1995, 5, 20, 10, 'male');
+const woman = born(1995, 5, 20, 10, 'female');
+['cover', 'me', 'year', 'stages', 'months', 'three', 'notices', 'calcNotes'].forEach(function (k) { assert.deepStrictEqual(man[k], woman[k], 'same for both: ' + k); });
+assert.deepStrictEqual(man.year, sample.year);
+// 을해년 신사월생: 남자는 거꾸로 경진·기묘·무인, 여자는 바로 임오·계미·갑신으로 나아간다
+assert.ok(man.decade.intro.includes('세는나이로 25세부터 34세까지, 2019년부터 2028년까지 무인(戊寅) 대운을 지납니다. 2027년은 그 아홉 번째 해입니다.'), man.decade.intro);
+assert.ok(woman.decade.intro.includes('세는나이로 26세부터 35세까지, 2020년부터 2029년까지 갑신(甲申) 대운을 지납니다. 2027년은 그 여덟 번째 해입니다.'), woman.decade.intro);
+assert.strictEqual(man.decade.headline, '지금은 ' + REPORT_2027_TEXT.decade.theme.inseong[0] + ' 10년입니다.', '신금에게 무토는 인성');
+assert.strictEqual(woman.decade.headline, '지금은 ' + REPORT_2027_TEXT.decade.theme.jaeseong[0] + ' 10년입니다.', '신금에게 갑목은 재성');
+// 성별을 넘기지 않으면 성별로 갈리는 내용만 빠진다
+assert.strictEqual(sample.decade, null);
+assert.ok(sample.areas.every(function (a) { return a.extra === ''; }));
+// 태어난 시간을 모르면 10년 흐름은 빼고 까닭을 알린다
+const noTime = Report.build({ calendar: 'solar', year: 1995, month: 5, day: 20, timeUnknown: true, gender: 'female' });
+assert.ok(noTime.decade === null && noTime.notices[0].includes('10년 흐름(대운)') && noTime.areas[2].extra);
+assert.ok(!noTime.calcNotes.includes(REPORT_2027_TEXT.decade.calcNote) && man.calcNotes.includes(REPORT_2027_TEXT.decade.calcNote));
+// 계산 설명에는 성별을 실제로 쓴 곳만 적는다
+const genderNote = function (r) { return r.calcNotes.filter(function (t) { return t.startsWith('성별은'); }); };
+assert.deepStrictEqual(genderNote(man), [REPORT_2027_TEXT.calcGender.both]);
+assert.deepStrictEqual(genderNote(noTime), [REPORT_2027_TEXT.calcGender.partner]);
+assert.deepStrictEqual(genderNote(born(2016, 7, 8, 9, 'male')), [REPORT_2027_TEXT.calcGender.decade]);
+assert.deepStrictEqual(genderNote(Report.build({ calendar: 'solar', year: 2016, month: 7, day: 8, timeUnknown: true, gender: 'male' })), []);
+assert.deepStrictEqual(genderNote(sample), []);
+// 나이: 첫 대운 전, 스무 살 전, 예순다섯 뒤, 아흔이 넘은 사람까지 빈 곳이 없다
+const seenDecade = { before: 0, child: 0, adult: 0, elder: 0, first: 0, last: 0 };
+for (let y = 1900; y <= 2026; y += 1) {
+  ['male', 'female'].forEach(function (g) {
+    const r = born(y, 1 + y % 12, 1 + y % 28, y % 23, g);
+    const d = r.decade;
+    const age = 2027 - r.solarDate.year + 1;
+    assert.ok(d && d.headline && d.intro && !/undefined|NaN/.test(JSON.stringify(d)), 'decade for ' + y);
+    assert.strictEqual(Boolean(r.areas[2].extra), age >= 20, 'partner only for adults: ' + age);
+    if (d.headline === REPORT_2027_TEXT.decade.before) {
+      const starts = Number(/세는나이 (\d+)세가 되는/.exec(d.intro)[1]);
+      assert.ok(starts > age && Number(/되는 (\d+)년/.exec(d.intro)[1]) === r.solarDate.year + starts - 1 && !d.body && !d.year, d.intro);
+      seenDecade.before += 1;
+      return;
+    }
+    const m = /(\d+)세부터 (\d+)세까지, (\d+)년부터 (\d+)년까지/.exec(d.intro).slice(1).map(Number);
+    assert.ok(m[0] <= age && age <= m[1] && m[1] === m[0] + 9 && m[3] === m[2] + 9 && m[2] === r.solarDate.year + m[0] - 1 && m[2] <= 2027 && 2027 <= m[3], y + ' ' + d.intro);
+    if (d.intro.includes('2027년은 그 첫해입니다')) { assert.strictEqual(m[2], 2027); seenDecade.first += 1; }
+    // 2027년에 새로 바뀌는 사람에게만 '시작'이라고 하고, 나머지는 '지금'이라고 한다
+    assert.ok(m[2] === 2027 ? /^2027년부터 .+ 10년이 시작됩니다\.$/.test(d.headline) : /^지금은 .+ 10년입니다\.$/.test(d.headline), d.headline);
+    if (d.intro.includes('2027년은 그 마지막 해입니다')) { assert.strictEqual(m[3], 2027); seenDecade.last += 1; }
+    const kind = age < 20 ? 'child' : m[0] >= 65 ? 'elder' : 'adult';
+    seenDecade[kind] += 1;
+    assert.strictEqual(Boolean(d.year), kind === 'adult', kind + ' ' + y);
+  });
+}
+Object.keys(seenDecade).forEach(function (k) { assert.ok(seenDecade[k] > 0, 'covered: ' + k); });
+
+// 연인·배우자를 뜻하는 글자가 2027년에 있는지, 어느 구간에 들어오는지가 실제 계산과 같다
+const STEM_EL = ['목', '목', '화', '화', '토', '토', '금', '금', '수', '수'];
+const WORD = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+const seenPartner = {};
+for (let d = 1; d <= 10; d += 1) {
+  ['male', 'female'].forEach(function (g) {
+    const r = born(1990, 3, d, 9, g);
+    const me = STEM_EL[r.pillars.day.stemIdx];
+    const el = ['목', '화', '토', '금', '수'].filter(function (e) { return sajuElementDistanceGroup(me, e) === (g === 'male' ? 'jaeseong' : 'gwanseong'); })[0];
+    const t = r.areas[2].extra;
+    seenPartner[me + g] = true;
+    assert.ok(t.includes((g === 'male' ? '남자' : '여자') + '의 연인과 배우자를 ' + WORD[el] + ' 글자에서'), t);
+    assert.strictEqual(t.includes('앞 글자 정(丁)이 불이라'), el === '화', t);
+    assert.strictEqual(t.includes('뒤 글자 미(未)가 흙이라'), el === '토', t);
+    assert.strictEqual(/(드러나지|보이지) 않/.test(t), el !== '화' && el !== '토', t);
+    r.months.forEach(function (m) {
+      const starts = m.from.month + '월 ' + m.from.day + '일부터';
+      const first = STEM_EL[m.pillar.stemIdx] === el && m.index % 2 === 0;
+      assert.strictEqual(t.includes(starts), first, starts + ' ' + t);
+    });
+  });
+}
+assert.strictEqual(Object.keys(seenPartner).length, 10);
+
+// 성별로 갈리는 문장은 함께 나올 수 있는 다른 어떤 문장과도 비슷하지 않다
+const isGenderText = function (trail) { return /^\.text\.(decade|partner)\./.test(trail); };
+const linesOf = function (mine) {
+  return [].concat.apply([], strings.filter(function (s) { return !isKeyCell(s[0]) && isGenderText(s[0]) === mine; }).map(function (s) { return splitSentences(s[1]); }));
+};
+const oldLines = linesOf(false);
+linesOf(true).forEach(function (a) {
+  oldLines.forEach(function (b) {
+    if (wordJaccard(a, b) < 0.34) return;
+    assert.ok(wordJaccard(a, b) < 0.5 && trigramJaccard(a, b) < 0.4, 'gender text echo: ' + a + ' / ' + b);
+  });
+});
+
+// 12. 브라우저처럼 script로 차례대로 불러와도 같은 결과가 나온다
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
@@ -180,7 +275,7 @@ const ctx = vm.createContext({});
 ['data/lunar-table.js', 'js/lunar-convert.js', 'js/saju-calc.js', 'js/saju-interpret.js', 'data/report-2027.js', 'data/report-2027-months.js', 'js/report-2027.js'].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
 });
-[solar(1995, 5, 20, 10, 30), lunarLeap].forEach(function (input) {
+[solar(1995, 5, 20, 10, 30), Object.assign(solar(1995, 5, 20, 10, 30), { gender: 'female' }), lunarLeap].forEach(function (input) {
   assert.strictEqual(vm.runInContext('JSON.stringify(Report2027.build(' + JSON.stringify(input) + '))', ctx), JSON.stringify(Report.build(input)));
 });
 

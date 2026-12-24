@@ -21,9 +21,8 @@ const date = function (i) { return new Date(Date.UTC(2027, 0, 1 + i)).toISOStrin
 (async function () {
   const app = await loadApp();
   app.click('.mode-btn[data-mode="saju"]');
-  app.type('#saju-date-input', '1993-12-09');
-  app.type('#saju-time-input-hour', '10');
-  app.type('#saju-time-input-minute', '13');
+  app.type('#saju-date-input', '19931209');
+  app.type('#saju-time-input', '1013');
   app.click('#draw-button');
   const brief = app.q('.saju-brief');
   assert.strictEqual(brief.querySelectorAll('dl > div').length, 6);

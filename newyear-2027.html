@@ -20,10 +20,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap"></noscript>
-<link rel="stylesheet" href="css/style.css?v=b7f6e69e">
-<link rel="stylesheet" href="css/salon.css?v=f879ad9b">
+<link rel="stylesheet" href="css/style.css?v=80ef8ccc">
+<link rel="stylesheet" href="css/salon.css?v=4b830f18">
 <link rel="stylesheet" href="css/refresh.css?v=6fd3e17c">
-<link rel="stylesheet" href="css/report-2027.css?v=b489e251">
+<link rel="stylesheet" href="css/report-2027.css?v=a6964df6">
 </head>
 <body>
 <div id="app" class="ny-page">
@@ -61,13 +61,20 @@
         <label id="ny-leap-row" class="ny-check hidden"><input type="checkbox" id="ny-leap"> 윤달이에요</label>
       </div>
       <div class="ny-field">
-        <label for="ny-time-hour">태어난 시각 (24시간제)</label>
-        <input type="hidden" id="ny-time" autocomplete="off" aria-describedby="ny-error">
+        <label for="ny-time">태어난 시각 (숫자 4자리 · 24시간제)</label>
+        <input type="text" id="ny-time" inputmode="numeric" placeholder="예: 1430" aria-describedby="ny-error">
         <label class="ny-check"><input type="checkbox" id="ny-time-unknown"> 태어난 시간을 몰라요</label>
       </div>
+      <fieldset>
+        <legend>성별</legend>
+        <div class="ny-seg">
+          <label><input type="radio" name="ny-gender" id="ny-male"><span>남자</span></label>
+          <label><input type="radio" name="ny-gender" id="ny-female"><span>여자</span></label>
+        </div>
+      </fieldset>
       <p id="ny-error" class="ny-error hidden" role="alert"></p>
       <button type="submit" class="ny-primary">신년 리포트 보기</button>
-      <p class="ny-hint">입력한 생년월일시는 이 화면 안에서만 계산에 쓰고, 저장하거나 어디로 보내지 않습니다.</p>
+      <p class="ny-hint">입력한 생년월일시와 성별은 이 화면 안에서만 계산에 쓰고, 저장하거나 어디로 보내지 않습니다.</p>
     </form>
     <noscript><p class="ny-error">리포트를 만들려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
 
@@ -116,6 +123,7 @@
       <h2>리포트에는 무엇이 담기나요</h2>
       <ul>
         <li>내 사주 한눈에 보기: 여덟 글자와 다섯 기운의 분포를 쉬운 말로 풀이합니다.</li>
+        <li>10년 흐름: 성별과 태어난 때로 대운을 찾아, 2027년이 그 10년의 몇 번째 해인지 짚어 봅니다.</li>
         <li>2027년 전체 흐름: 한 해를 여섯 단계로 나누어 앞뒤 흐름을 보여 줍니다.</li>
         <li>분야별 흐름: 일과 공부, 돈, 관계, 생활 리듬을 나누어 봅니다.</li>
         <li>달마다의 흐름: 열두 구간마다 핵심 한 줄과 풀이, 해볼 일 하나를 적었습니다.</li>
@@ -124,11 +132,11 @@
 
       <h2>자주 묻는 질문</h2>
       <h3>태어난 시간을 몰라도 볼 수 있나요?</h3>
-      <p>볼 수 있습니다. ‘태어난 시간을 몰라요’를 고르면 시간을 뺀 여섯 글자로 풀이합니다.</p>
+      <p>볼 수 있습니다. ‘태어난 시간을 몰라요’를 고르면 시간을 뺀 여섯 글자로 풀이합니다. 다만 10년 흐름은 태어난 시각을 알아야 셀 수 있어 빠집니다.</p>
       <h3>음력 생일도 되나요?</h3>
       <p>됩니다. 음력을 고르고 생일을 넣으면 양력으로 바꾸어 계산합니다. 윤달에 태어났다면 ‘윤달이에요’도 함께 골라 주세요.</p>
-      <h3>성별은 왜 묻지 않나요?</h3>
-      <p>한 해의 흐름과 달마다의 흐름을 계산할 때 성별을 쓰지 않기 때문입니다.</p>
+      <h3>성별은 왜 묻나요?</h3>
+      <p>생일이 같아도 10년마다 바뀌는 흐름인 대운은 남자와 여자가 서로 반대 방향으로 나아갑니다. 연인과 배우자를 뜻하는 글자도 성별에 따라 다릅니다. 한 해의 흐름과 달마다의 흐름은 성별과 관계없이 같습니다.</p>
       <h3>결과를 그대로 믿어도 되나요?</h3>
       <p>이 리포트는 재미와 자기성찰을 위한 참고용이며 앞날을 정해 두거나 보장하지 않습니다. 건강, 법률, 돈 문제는 전문가와 상의하세요.</p>
 
@@ -154,13 +162,13 @@
 <script src="js/lunar-convert.js?v=5aeaa53c"></script>
 <script src="js/saju-calc.js?v=5a62ed95"></script>
 <script src="js/saju-interpret.js?v=0cfd7aa7"></script>
-<script src="data/report-2027.js?v=9a10236f"></script>
+<script src="data/report-2027.js?v=1fa72450"></script>
 <script src="data/report-2027-months.js?v=649766ef"></script>
-<script src="js/report-2027.js?v=8bd4fae9"></script>
+<script src="js/report-2027.js?v=ea89e383"></script>
 <script src="js/share-logic.js?v=6389a23b"></script>
 <script src="js/share-card.js?v=580b4907"></script>
 <script src="js/share-actions.js?v=02f2efde"></script>
-<script src="js/time-select.js?v=5c2e5617"></script>
-<script src="js/report-2027-page.js?v=202b4d4b"></script>
+<script src="js/birth-input.js?v=e7a3a041"></script>
+<script src="js/report-2027-page.js?v=1b9abca2"></script>
 </body>
 </html>

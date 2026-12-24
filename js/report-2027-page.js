@@ -1,5 +1,6 @@
 // 신년 리포트 화면(newyear-2027.html): 입력을 확인해 Report2027.build에 넘기고 결과를 그린다.
-// 입력한 생년월일시는 저장하지 않으며 주소창, 공유 글, 이미지, 인쇄물에 넣지 않는다.
+// 입력한 생년월일시와 성별은 저장하지 않으며 주소창, 공유 글, 이미지에 넣지 않는다. 인쇄물에서는 '입력한 생일' 줄을 숨긴다
+// (본문의 대운 나이와 '…인 여자의' 같은 풀이는 본인이 저장하는 리포트 내용이라 그대로 인쇄된다).
 (function () {
   const PAGE_URL = 'https://nwb010118.github.io/tarot-reading/newyear-2027.html';
   const THEME_COLOR = { siksang: '--ny-water', jaeseong: '--ny-wood', gwanseong: '--ny-fire', inseong: '--ny-earth', bigeop: '--ny-metal' };
@@ -11,19 +12,21 @@
   const formEl = $('ny-form');
   const dateInput = $('ny-date');
   const timeInput = $('ny-time');
-  const timeSelect = TimeSelect.attach(timeInput);
   const timeUnknown = $('ny-time-unknown');
   const leapInput = $('ny-leap');
   const lunarInput = $('ny-lunar');
+  const maleInput = $('ny-male');
+  const femaleInput = $('ny-female');
   const errorEl = $('ny-error');
   const sharedEl = $('ny-shared');
   const START_TITLE = document.title;
   let current = null; // { report, file }
+  BirthTime.attach(timeInput);
 
   function fail(message, input) {
     errorEl.textContent = message;
     errorEl.classList.remove('hidden');
-    [dateInput, timeSelect.hour].forEach(function (el) { el.setAttribute('aria-invalid', String(el === input)); });
+    [dateInput, timeInput].forEach(function (el) { el.setAttribute('aria-invalid', String(el === input)); });
     input.focus();
     return null;
   }
@@ -41,13 +44,15 @@
     if (leap && getLunarLeapMonth(date.year) !== date.month) {
       return fail(date.year + '년 ' + date.month + '월은 윤달이 아니에요. ‘윤달이에요’ 체크를 풀어주세요.', dateInput);
     }
-    if (!timeUnknown.checked && !timeInput.value) {
-      return fail('태어난 시각을 고르거나 ‘태어난 시간을 몰라요’를 골라주세요.', timeSelect.hour);
+    const time = timeUnknown.checked ? { hour: 0, minute: 0 } : BirthTime.parse(timeInput.value);
+    if (!time) {
+      return fail(timeInput.value.trim() ? '태어난 시각을 0930이나 1430처럼 숫자 4자리로 입력해주세요.'
+        : '태어난 시각을 입력하거나 ‘태어난 시간을 몰라요’를 골라주세요.', timeInput);
     }
-    const time = timeUnknown.checked ? [0, 0] : timeInput.value.split(':').map(Number);
+    if (!maleInput.checked && !femaleInput.checked) return fail('성별을 골라주세요.', maleInput);
     return {
       calendar: lunar ? 'lunar' : 'solar', leap: leap, year: date.year, month: date.month, day: date.day,
-      hour: time[0], minute: time[1], timeUnknown: timeUnknown.checked
+      hour: time.hour, minute: time.minute, timeUnknown: timeUnknown.checked, gender: maleInput.checked ? 'male' : 'female'
     };
   }
 
@@ -55,8 +60,9 @@
   function birthText(input, report) {
     const time = input.timeUnknown ? '시간 모름'
       : input.hour + '시' + (input.minute ? ' ' + input.minute + '분' : '');
-    if (input.calendar === 'solar') return '양력 ' + dateText(input) + ' ' + time;
-    return '음력 ' + (input.leap ? '윤달 ' : '') + dateText(input) + ' ' + time + ' (양력 ' + dateText(report.solarDate) + ')';
+    const gender = input.gender === 'male' ? ', 남자' : ', 여자';
+    if (input.calendar === 'solar') return '양력 ' + dateText(input) + ' ' + time + gender;
+    return '음력 ' + (input.leap ? '윤달 ' : '') + dateText(input) + ' ' + time + ' (양력 ' + dateText(report.solarDate) + ')' + gender;
   }
 
   function p(text) { return text ? '<p>' + text + '</p>' : ''; }
@@ -91,6 +97,9 @@
       + r.me.slice(1).map(p).join('')
       + r.notices.map(function (t) { return '<p class="ny-note">' + t + '</p>'; }).join('');
 
+    const decade = r.decade && '<p class="ny-lead">' + r.decade.headline + '</p>' + p(r.decade.intro) + p(r.decade.body)
+      + (r.decade.year ? '<h4>이 흐름 속의 2027년</h4>' + p(r.decade.year) : '');
+
     const half = function (i) { return r.months[i].range.split(' ~')[0] + '부터 여섯 구간'; };
     const year = '<p class="ny-lead">' + r.year.headline + '</p>' + p(r.year.intro) + p(r.year.detail) + p(r.year.arrival) + p(r.year.facing)
       + '<h4>' + half(0) + '</h4>' + p(r.year.firstHalf) + '<h4>' + half(6) + '</h4>' + p(r.year.secondHalf)
@@ -100,7 +109,7 @@
       }).join('') + '</ul>';
 
     const areas = r.areas.map(function (a) {
-      return '<div class="ny-area"><p class="k">' + a.name + '</p><h4>' + a.headline + '</h4>' + p(a.body) + '<p class="ny-try"><b>기억할 점</b>' + a.tip + '</p></div>';
+      return '<div class="ny-area"><p class="k">' + a.name + '</p><h4>' + a.headline + '</h4>' + p(a.body) + p(a.extra) + '<p class="ny-try"><b>기억할 점</b>' + a.tip + '</p></div>';
     }).join('');
 
     const months = p(r.period.beforeText) + p(r.facingGuide) + r.months.map(function (m) {
@@ -113,7 +122,8 @@
     const three = '<ol class="ny-three">' + r.three.map(function (t) { return '<li><h4>' + t.headline + '</h4>' + p(t.body) + '</li>'; }).join('') + '</ol>';
     const calc = '<div class="ny-calc"><ul>' + r.calcNotes.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + p(r.disclaimer) + '</div>';
 
-    return cover + actions(false) + section('내 사주 한눈에 보기', me) + section('2027년 전체 흐름', year) + section('분야별 흐름', areas)
+    return cover + actions(false) + section('내 사주 한눈에 보기', me)
+      + (decade ? section('10년 흐름 (대운)', decade) : '') + section('2027년 전체 흐름', year) + section('분야별 흐름', areas)
       + section('달마다의 흐름', months) + section('올해 기억할 세 가지', three) + section('어떻게 계산했나요', calc) + actions(true);
   }
 
@@ -147,7 +157,6 @@
   function syncForm() {
     $('ny-leap-row').classList.toggle('hidden', !lunarInput.checked);
     timeInput.disabled = timeUnknown.checked;
-    timeSelect.sync();
   }
 
   sharedEl.addEventListener('click', function (event) {
@@ -157,7 +166,11 @@
   });
   window.addEventListener('hashchange', showShared);
 
-  formEl.addEventListener('change', syncForm);
+  formEl.addEventListener('change', function (event) {
+    syncForm();
+    // 성별을 고르면 '골라주세요' 안내를 바로 지운다. 글자 칸에서 지우면 버튼이 움직여 누르던 자리가 어긋나므로 여기서만 한다.
+    if (event.target === maleInput || event.target === femaleInput) errorEl.classList.add('hidden');
+  });
   formEl.addEventListener('submit', function (event) {
     event.preventDefault();
     errorEl.classList.add('hidden');
@@ -174,7 +187,7 @@
       fail('오늘 이후의 날짜예요. 생년월일을 다시 확인해주세요.', dateInput);
       return;
     }
-    [dateInput, timeSelect.hour].forEach(function (el) { el.removeAttribute('aria-invalid'); });
+    [dateInput, timeInput].forEach(function (el) { el.removeAttribute('aria-invalid'); });
     current = {
       report: report,
       file: prepareShareFile({

@@ -8,7 +8,8 @@ const Report2027 = (function () {
   }
   const calc = isNode ? require('./saju-calc.js') : {
     CHEONGAN, JIJI, normalizeMod, solarLongitude, getMonthOffset, findIpchun, findSolarTermMoment, kstDateToInstant,
-    calculateSaju, getElementCounts, getYearPillar, getWolunList, getSipsin, getJijanggan, isChungBranchPair
+    calculateSaju, getElementCounts, getYearPillar, getWolunList, getSipsin, getJijanggan, isChungBranchPair,
+    getDaeunDirection, getDaeunStartAge, getDaeunList
   };
   const interp = isNode ? require('./saju-interpret.js') : {
     sajuElementDistanceGroup, SAJU_ELEMENTS, SAJU_GROUP_ORDER, SAJU_SIPSIN_GROUP
@@ -30,6 +31,9 @@ const Report2027 = (function () {
   const BRANCH_ELEMENTS = ['수', '토', '목', '목', '토', '화', '화', '토', '금', '금', '토', '수'];
   const SUMMER_TIME_YEARS = [1948, 1949, 1950, 1951, 1955, 1956, 1957, 1958, 1959, 1960, 1987, 1988];
   const COUNT_WORD = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟'];
+  const NTH_YEAR = ['첫해', '두 번째 해', '세 번째 해', '네 번째 해', '다섯 번째 해', '여섯 번째 해', '일곱 번째 해', '여덟 번째 해', '아홉 번째 해', '마지막 해'];
+  const ADULT_AGE = 20; // 2027년의 세는나이. 이 나이부터 연인·배우자 이야기를 넣고 10년 흐름을 일과 돈으로 푼다
+  const ELDER_START = 65; // 이 나이가 지나 시작한 대운은 그때의 생활로 푼다(사주 화면과 같은 기준)
   const SEAT_ORDER = ['year', 'month', 'day', 'hour'];
   const SEAT_LABEL = { year: '해', month: '달', day: '날', hour: '시간' };
   // 여러 자리가 한꺼번에 마주 볼 때 어느 자리의 문장을 쓸지 정하는 순서
@@ -94,8 +98,37 @@ const Report2027 = (function () {
     return { year: input.year, month: input.month, day: input.day };
   }
 
-  // input: { year, month, day, hour, minute, timeUnknown, calendar: 'solar' | 'lunar', leap }
-  // 없는 날짜이면 null을 돌려준다.
+  // 2027년이 들어 있는 10년 흐름(대운). 나아가는 방향이 성별로 갈리고, 나이는 사주 화면과 같이 세는나이로 센다.
+  function decadeView(saju, birthYear, gender, dayElement, groupOf) {
+    const direction = calc.getDaeunDirection(saju.year.stemIdx, gender);
+    const list = calc.getDaeunList(saju.month.stemIdx, saju.month.branchIdx, direction, calc.getDaeunStartAge(saju.instant, saju.monthOffset, direction));
+    // 계산 함수는 아홉 번째 대운까지만 주므로, 아흔 살이 넘은 사람은 그 뒤를 이어서 센다
+    const last = list[list.length - 1];
+    const all = list.concat(calc.getDaeunList(last.stemIdx, last.branchIdx, direction, last.endAge + 1));
+    const age = YEAR - birthYear + 1;
+    const now = all.filter(function (d) { return age >= d.startAge && age <= d.endAge; })[0];
+    const t = text.decade;
+    const nameOf = function (d) { const v = pillarView(d); return v.name + '(' + v.hanja + ')'; };
+    if (!now) {
+      const first = list[0];
+      return { headline: t.before, intro: t.about + ' 첫 대운은 세는나이 ' + first.startAge + '세가 되는 ' + (birthYear + first.startAge - 1) + '년에 시작하는 ' + nameOf(first) + ' 대운입니다. ' + t.beforeBase, body: '', year: '' };
+    }
+    const nth = age - now.startAge; // 0부터 9
+    const from = birthYear + now.startAge - 1;
+    const theme = groupOf(STEM_ELEMENTS[now.stemIdx]);
+    const life = age < ADULT_AGE ? t.child : now.startAge >= ELDER_START ? t.elder : null;
+    return {
+      // 2027년에 바뀌는 사람은 해가 바뀌기 전에 읽어도 맞도록 '지금'이라고 하지 않는다
+      headline: nth === 0 ? '2027년부터 ' + t.theme[theme][0] + ' 10년이 시작됩니다.' : '지금은 ' + t.theme[theme][0] + ' 10년입니다.',
+      intro: t.about + ' 세는나이로 ' + now.startAge + '세부터 ' + now.endAge + '세까지, ' + from + '년부터 ' + (from + 9) + '년까지 ' + nameOf(now) + ' 대운을 지납니다. 2027년은 그 '
+        + NTH_YEAR[nth] + '입니다. ' + t.position[nth < 3 ? 'early' : nth < 7 ? 'middle' : 'late'],
+      body: life ? life[theme] : t.theme[theme][1] + ' ' + t.base[groupOf(BRANCH_ELEMENTS[now.branchIdx])],
+      year: life ? '' : t.withYear[dayElement][theme]
+    };
+  }
+
+  // input: { year, month, day, hour, minute, timeUnknown, calendar: 'solar' | 'lunar', leap, gender: 'male' | 'female' }
+  // 없는 날짜이면 null을 돌려준다. 성별이 없으면 성별로 갈리는 내용(10년 흐름, 연인·배우자)만 빠진다.
   function build(input) {
     const solar = resolveSolarDate(input);
     if (!solar) return null;
@@ -177,10 +210,20 @@ const Report2027 = (function () {
       };
     });
 
+    // 연인·배우자를 뜻하는 글자가 2027년과 어느 달에 들어오는지
+    let partner = '';
+    if (input.gender && YEAR - solar.year + 1 >= ADULT_AGE) {
+      const el = interp.SAJU_ELEMENTS.filter(function (e) { return groupOf(e) === (input.gender === 'male' ? 'jaeseong' : 'gwanseong'); })[0];
+      const when = stages.filter(function (s) { return STEM_ELEMENTS[months[s.firstMonth].pillar.stemIdx] === el; })
+        .map(function (s) { return rangeLabel(months[s.firstMonth].from, months[s.firstMonth + 1].to, '부터 ') + '까지'; });
+      partner = '전통 풀이에서는 ' + ilganName + '인 ' + (input.gender === 'male' ? '남자' : '여자') + '의 연인과 배우자를 ' + ELEMENT_WORD[el] + ' 글자에서 찾습니다. '
+        + text.partner[dayElement][input.gender] + ' 달로 보면 ' + when.join(', ') + ' ' + josa(ELEMENT_WORD[el], '이', '가') + ' 들어오니, 이 무렵에 관계를 한 번 더 돌아보세요.';
+    }
     const areas = text.areaNames.map(function (name, i) {
       const a = text.area[key][i];
-      return { name: name, headline: a[0], body: a[1] + ' ' + text.areaByStrong[strongGroup][i], tip: a[2] };
+      return { name: name, headline: a[0], body: a[1] + ' ' + text.areaByStrong[strongGroup][i], extra: name === '관계' ? partner : '', tip: a[2] };
     });
+    const decade = input.gender && !timeUnknown ? decadeView(saju, solar.year, input.gender, dayElement, groupOf) : null;
 
     const dayMonth = months.filter(function (m) { return m.facingSeats.indexOf('day') !== -1; })[0];
     const three = [
@@ -202,6 +245,12 @@ const Report2027 = (function () {
       if (ym >= 195403 && ym <= 196108) notices.push(text.notice.oldStandard);
     }
     if (isNearTerm(solar, saju, timeUnknown)) notices.push(timeUnknown ? text.notice.nearTermUnknown : text.notice.nearTerm);
+    const calcNotes = ['정미년은 2027년 ' + dateLabel(start) + ' 입춘부터 ' + dateLabel(end) + ' 입춘 전까지입니다.'].concat(
+      text.calcNotes.slice(0, -1),
+      decade || partner ? text.calcGender[!partner ? 'decade' : !decade ? 'partner' : 'both'] : [],
+      decade ? text.decade.calcNote : [],
+      text.calcNotes.slice(-1)
+    );
 
     return {
       solarDate: solar, timeUnknown: timeUnknown, ilganKey: key, ilganName: ilganName, ilganImage: text.image[key],
@@ -209,11 +258,12 @@ const Report2027 = (function () {
       cover: text.cover[key],
       me: [text.who[key], elementText, missingText,
         '태어난 때는 ' + text.season[saju.month.branchIdx] + '인 ' + calc.JIJI[saju.month.branchIdx] + '월(' + HANJA_BRANCH[saju.month.branchIdx] + '月)입니다. ' + text.seasonByGroup[groupOf(BRANCH_ELEMENTS[saju.month.branchIdx])]],
+      decade: decade,
       year: { headline: year[0], intro: year[1] + ' 이 리포트에서 ‘올해’는 2027년 정미년을 뜻합니다.', detail: year[2], arrival: arrivalText, firstHalf: year[3], secondHalf: year[4], facing: yearSeats.length ? text.yearFacing[leadSeat(yearSeats)] : '' },
       stages: stages, areas: areas, months: months, three: three, notices: notices,
       facingGuide: text.facingGuide,
       period: { start: start, end: end, beforeText: '사주의 한 해는 입춘에 시작합니다. 2027년 1월 1일부터 ' + dateLabel(kstParts(new Date(moments[0].getTime() - DAY_MS))) + '까지는 아직 병오년이라 아래에 넣지 않았습니다.' },
-      calcNotes: ['정미년은 2027년 ' + dateLabel(start) + ' 입춘부터 ' + dateLabel(end) + ' 입춘 전까지입니다.'].concat(text.calcNotes),
+      calcNotes: calcNotes,
       disclaimer: text.disclaimer
     };
   }

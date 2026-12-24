@@ -104,12 +104,9 @@
   const calendarTypeButtons = document.querySelectorAll('#calendar-type-select .calendar-type-btn');
   const intercalationSelect = document.getElementById('intercalation-select');
   const intercalationCheckbox = document.getElementById('intercalation-checkbox');
-  const sajuDateSolarGroup = document.getElementById('saju-date-solar-group');
-  const sajuDateLunarGroup = document.getElementById('saju-date-lunar-group');
   const sajuDateInput = document.getElementById('saju-date-input');
-  const sajuLunarDateInput = document.getElementById('saju-lunar-date-input');
   const sajuTimeInput = document.getElementById('saju-time-input');
-  const sajuTimeSelect = TimeSelect.attach(sajuTimeInput);
+  const syncSajuTimeHint = BirthTime.attach(sajuTimeInput);
   const timeUnknownCheckbox = document.getElementById('time-unknown-checkbox');
   const genderButtons = document.querySelectorAll('#gender-select .gender-btn');
   const sajuErrorEl = document.getElementById('saju-error');
@@ -127,15 +124,11 @@
   const compatCalendarTypeButtons = document.querySelectorAll('.compat-calendar-type-btn');
   const compatRelationButtons = document.querySelectorAll('.compat-relation-btn');
   const compatTimeInputs = [1, 2].map(function (n) { return document.getElementById('compat-saju-time' + n + '-input'); });
-  const compatTimeSelects = compatTimeInputs.map(function (input) { return TimeSelect.attach(input); });
-  const compatSajuDate1SolarGroup = document.getElementById('compat-saju-date1-solar-group');
+  const syncCompatTimeHints = compatTimeInputs.map(function (input) { return BirthTime.attach(input); });
   const compatSajuDate1LunarGroup = document.getElementById('compat-saju-date1-lunar-group');
-  const compatSajuDate2SolarGroup = document.getElementById('compat-saju-date2-solar-group');
   const compatSajuDate2LunarGroup = document.getElementById('compat-saju-date2-lunar-group');
   const compatSajuDate1Input = document.getElementById('compat-saju-date1-input');
-  const compatSajuLunarDate1Input = document.getElementById('compat-saju-lunar-date1-input');
   const compatSajuDate2Input = document.getElementById('compat-saju-date2-input');
-  const compatSajuLunarDate2Input = document.getElementById('compat-saju-lunar-date2-input');
   const compatIntercalation1Checkbox = document.getElementById('compat-intercalation1-checkbox');
   const compatIntercalation2Checkbox = document.getElementById('compat-intercalation2-checkbox');
   const compatErrorEl = document.getElementById('compat-error');
@@ -207,35 +200,40 @@
     return year * 10000 + month * 100 + day > today;
   }
   const FUTURE_DATE_MESSAGE = '오늘 이후의 날짜예요. 생년월일을 다시 확인해주세요.';
+  const NO_SUCH_DATE_MESSAGE = '없는 날짜예요. 생년월일을 다시 확인해주세요.';
   (function limitBirthInputs() {
-    const todayText = todayKey();
     ['birth-year-input', 'compat-ddi-year1-input', 'compat-ddi-year2-input'].forEach(function (id) {
       const el = document.getElementById(id);
       if (el) el.max = String(CURRENT_YEAR);
     });
-    ['birth-date-input', 'compat-ddi-date1-input', 'compat-ddi-date2-input', 'saju-date-input', 'compat-saju-date1-input', 'compat-saju-date2-input'].forEach(function (id) {
-      const el = document.getElementById(id);
-      if (el && (!el.max || el.max > todayText)) el.max = todayText;
-    });
   })();
+
+  // 띠에서 선택으로 적는 생년월일이 잘못됐으면 안내 문구를, 비었거나 맞으면 빈 문자열을 돌려준다
+  function ddiDateError(dateInput) {
+    if (!dateInput.value.trim()) return '';
+    const date = parseLunarDateText(dateInput.value);
+    if (!date) return '생년월일은 19950120처럼 숫자 8자리로 적거나 비워 두세요.';
+    if (!isSolarDate(date.year, date.month, date.day)) return NO_SUCH_DATE_MESSAGE;
+    return isFutureDate(date.year, date.month, date.day) ? FUTURE_DATE_MESSAGE : '';
+  }
 
   // 연도 입력과 (선택) 생일을 합쳐 설날 기준 띠 연도를 구한다. 생일 연도가 있으면 연도 칸에 맞춘다.
   function resolveDdiYear(yearInput, dateInput, personText) {
     let year = Number(yearInput.value);
     let month = null;
     let day = null;
-    if (dateInput.value) {
-      const parts = dateInput.value.split('-').map(Number);
-      if (parts[0] !== year) {
-        year = parts[0];
+    if (ddiDateError(dateInput)) return null;
+    const date = parseLunarDateText(dateInput.value);
+    if (date) {
+      if (date.year !== year) {
+        year = date.year;
         yearInput.value = String(year);
       }
-      month = parts[1];
-      day = parts[2];
+      month = date.month;
+      day = date.day;
     }
     // 소수(1990.5)나 범위 밖 연도는 띠를 정할 수 없다
     if (!Number.isInteger(year) || year < 1900 || year > CURRENT_YEAR) return null;
-    if (month && isFutureDate(year, month, day)) return null;
     const effective = getEffectiveDdiYear(year, month, day, lunarToSolar);
     const note = effective.adjusted
       ? personText + year + '년 ' + month + '월 ' + day + '일생은 설날(' + effective.seollal.month + '월 ' + effective.seollal.day + '일) 이전이라 ' + effective.year + '년 ' + getDdiByYear(effective.year).name_kr + '로 계산했어요.'
@@ -269,8 +267,6 @@
       btn.classList.add('selected');
       selectedCalendarType = btn.dataset.calendarType;
       intercalationSelect.classList.toggle('hidden', selectedCalendarType !== 'lunar');
-      sajuDateSolarGroup.classList.toggle('hidden', selectedCalendarType === 'lunar');
-      sajuDateLunarGroup.classList.toggle('hidden', selectedCalendarType !== 'lunar');
     });
   });
 
@@ -281,7 +277,6 @@
   timeUnknownCheckbox.addEventListener('change', function () {
     selectedTimeUnknown = timeUnknownCheckbox.checked;
     sajuTimeInput.disabled = selectedTimeUnknown;
-    sajuTimeSelect.sync();
   });
 
   genderButtons.forEach(function (btn) {
@@ -324,9 +319,7 @@
   function setCompatCalendar(person, type) {
     selectedCompatCalendar[person] = type;
     compatCalendarTypeButtons.forEach(function (b) { if (b.parentNode.dataset.person === String(person)) b.classList.toggle('selected', b.dataset.calendarType === type); });
-    const groups = person === 1 ? [compatSajuDate1SolarGroup, compatSajuDate1LunarGroup] : [compatSajuDate2SolarGroup, compatSajuDate2LunarGroup];
-    groups[0].classList.toggle('hidden', type === 'lunar');
-    groups[1].classList.toggle('hidden', type !== 'lunar');
+    (person === 1 ? compatSajuDate1LunarGroup : compatSajuDate2LunarGroup).classList.toggle('hidden', type !== 'lunar');
   }
   compatCalendarTypeButtons.forEach(function (btn) {
     btn.addEventListener('click', function () { setCompatCalendar(Number(btn.parentNode.dataset.person), btn.dataset.calendarType); });
@@ -834,11 +827,12 @@
 
     if (selectedMode === 'ddi') {
       if (!selectedBirthYear) {
-        ddiErrorEl.textContent = birthYearInput.value
+        const dateError = ddiDateError(birthDateInput);
+        ddiErrorEl.textContent = dateError || (birthYearInput.value
           ? '태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '의 네 자리 숫자로 입력해주세요.'
-          : '태어난 연도를 입력해주세요.';
+          : '태어난 연도를 입력해주세요.');
         ddiErrorEl.classList.remove('hidden');
-        birthYearInput.focus();
+        (dateError ? birthDateInput : birthYearInput).focus();
         return;
       }
       cardsContainer.innerHTML = '';
@@ -1159,25 +1153,15 @@
   function resolveSajuInput() {
     sajuErrorEl.classList.add('hidden');
 
-    // 음력 입력은 양력 <input type="date">가 아니라 별도의 텍스트 입력(19900215, 1990-02-15 등)을 사용한다.
-    // 양력 달력의 일수 제한(예: 2월 28/29일)이 음력(29/30일)에는 적용되지 않기 때문.
-    const activeDateInput = selectedCalendarType === 'lunar' ? sajuLunarDateInput : sajuDateInput;
-
-    if (!activeDateInput.value) {
+    if (!sajuDateInput.value.trim()) {
       sajuErrorEl.textContent = '생년월일을 입력해주세요.';
       sajuErrorEl.classList.remove('hidden');
       return null;
     }
-    if (!selectedTimeUnknown && !sajuTimeInput.value) {
-      sajuErrorEl.textContent = '태어난 시각을 고르거나 "시간을 몰라요"를 선택해주세요.';
-      sajuErrorEl.classList.remove('hidden');
-      return null;
-    }
 
-    // 양력 칸은 항상 1990-02-15 꼴이라 같은 함수로 읽는다
-    const parsed = parseLunarDateText(activeDateInput.value);
+    const parsed = parseLunarDateText(sajuDateInput.value);
     if (!parsed) {
-      sajuErrorEl.textContent = '음력 생년월일을 19900215처럼 숫자 8자리로 입력해주세요.';
+      sajuErrorEl.textContent = '생년월일을 19900215처럼 숫자 8자리로 입력해주세요.';
       sajuErrorEl.classList.remove('hidden');
       return null;
     }
@@ -1215,6 +1199,10 @@
         sajuErrorEl.classList.remove('hidden');
         return null;
       }
+    } else if (!isSolarDate(year, month, day)) {
+      sajuErrorEl.textContent = NO_SUCH_DATE_MESSAGE;
+      sajuErrorEl.classList.remove('hidden');
+      return null;
     }
 
     if (isFutureDate(year, month, day)) {
@@ -1223,15 +1211,16 @@
       return null;
     }
 
-    let hour = 0;
-    let minute = 0;
-    if (!selectedTimeUnknown) {
-      const timeParts = sajuTimeInput.value.split(':').map(Number);
-      hour = timeParts[0];
-      minute = timeParts[1];
+    const time = selectedTimeUnknown ? { hour: 0, minute: 0 } : BirthTime.parse(sajuTimeInput.value);
+    if (!time) {
+      sajuErrorEl.textContent = sajuTimeInput.value.trim()
+        ? '태어난 시각을 0930이나 1430처럼 숫자 4자리로 입력해주세요.'
+        : '태어난 시각을 입력하거나 ‘태어난 시간을 몰라요’를 선택해주세요.';
+      sajuErrorEl.classList.remove('hidden');
+      return null;
     }
 
-    return { year: year, month: month, day: day, hour: hour, minute: minute, timeUnknown: selectedTimeUnknown };
+    return { year: year, month: month, day: day, hour: time.hour, minute: time.minute, timeUnknown: selectedTimeUnknown };
   }
 
   function resolveCompatDdiInput() {
@@ -1248,13 +1237,15 @@
     }
     const person1 = resolveDdiYear(compatDdiYear1Input, compatDdiDate1Input, '사람 1: ');
     const person2 = resolveDdiYear(compatDdiYear2Input, compatDdiDate2Input, '사람 2: ');
+    const dateError1 = ddiDateError(compatDdiDate1Input);
+    const dateError2 = ddiDateError(compatDdiDate2Input);
     if (!person1) {
-      compatErrorEl.textContent = '사람 1의 태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '로 입력해주세요.';
+      compatErrorEl.textContent = dateError1 ? '사람 1: ' + dateError1 : '사람 1의 태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '로 입력해주세요.';
       compatErrorEl.classList.remove('hidden');
       return null;
     }
     if (!person2) {
-      compatErrorEl.textContent = '사람 2의 태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '로 입력해주세요.';
+      compatErrorEl.textContent = dateError2 ? '사람 2: ' + dateError2 : '사람 2의 태어난 연도를 ' + BIRTH_YEAR_RANGE_TEXT + '로 입력해주세요.';
       compatErrorEl.classList.remove('hidden');
       return null;
     }
@@ -1262,19 +1253,18 @@
   }
 
   // 궁합 사주 날짜 한 사람분을 검증. 실패 시 null을 반환하고 compatErrorEl에 에러를 표시.
-  function resolveCompatSajuDate(dateInput, lunarDateInput, intercalation, personLabel, person) {
+  function resolveCompatSajuDate(dateInput, intercalation, personLabel, person) {
     const isLunar = selectedCompatCalendar[person] === 'lunar';
-    const activeInput = isLunar ? lunarDateInput : dateInput;
 
-    if (!activeInput.value) {
+    if (!dateInput.value.trim()) {
       compatErrorEl.textContent = personLabel + '의 생년월일을 입력해주세요.';
       compatErrorEl.classList.remove('hidden');
       return null;
     }
 
-    const parsed = parseLunarDateText(activeInput.value);
+    const parsed = parseLunarDateText(dateInput.value);
     if (!parsed) {
-      compatErrorEl.textContent = personLabel + '의 음력 생년월일을 19900215처럼 숫자 8자리로 입력해주세요.';
+      compatErrorEl.textContent = personLabel + '의 생년월일을 19900215처럼 숫자 8자리로 입력해주세요.';
       compatErrorEl.classList.remove('hidden');
       return null;
     }
@@ -1310,6 +1300,10 @@
         compatErrorEl.classList.remove('hidden');
         return null;
       }
+    } else if (!isSolarDate(year, month, day)) {
+      compatErrorEl.textContent = personLabel + ': ' + NO_SUCH_DATE_MESSAGE;
+      compatErrorEl.classList.remove('hidden');
+      return null;
     }
 
     if (isFutureDate(year, month, day)) {
@@ -1318,15 +1312,22 @@
       return null;
     }
 
-    const time = /^(\d{1,2}):(\d{2})$/.exec(compatTimeInputs[person - 1].value);
-    return time ? { year: year, month: month, day: day, hour: Number(time[1]), minute: Number(time[2]) } : { year: year, month: month, day: day };
+    const timeText = compatTimeInputs[person - 1].value;
+    if (!timeText.trim()) return { year: year, month: month, day: day };
+    const time = BirthTime.parse(timeText);
+    if (!time) {
+      compatErrorEl.textContent = personLabel + '의 태어난 시각을 0930이나 1430처럼 숫자 4자리로 적거나 비워 두세요.';
+      compatErrorEl.classList.remove('hidden');
+      return null;
+    }
+    return { year: year, month: month, day: day, hour: time.hour, minute: time.minute };
   }
 
   function resolveCompatSajuInput() {
     compatErrorEl.classList.add('hidden');
-    const date1 = resolveCompatSajuDate(compatSajuDate1Input, compatSajuLunarDate1Input, compatIntercalation1Checkbox.checked, '사람 1', 1);
+    const date1 = resolveCompatSajuDate(compatSajuDate1Input, compatIntercalation1Checkbox.checked, '사람 1', 1);
     if (!date1) return null;
-    const date2 = resolveCompatSajuDate(compatSajuDate2Input, compatSajuLunarDate2Input, compatIntercalation2Checkbox.checked, '사람 2', 2);
+    const date2 = resolveCompatSajuDate(compatSajuDate2Input, compatIntercalation2Checkbox.checked, '사람 2', 2);
     if (!date2) return null;
     return { date1: date1, date2: date2 };
   }
@@ -1924,13 +1925,10 @@
     intercalationSelect.classList.add('hidden');
     intercalationCheckbox.checked = false;
     selectedIntercalation = false;
-    sajuDateSolarGroup.classList.remove('hidden');
-    sajuDateLunarGroup.classList.add('hidden');
     sajuDateInput.value = '';
-    sajuLunarDateInput.value = '';
     sajuTimeInput.value = '';
     sajuTimeInput.disabled = false;
-    sajuTimeSelect.sync();
+    syncSajuTimeHint();
     timeUnknownCheckbox.checked = false;
     selectedTimeUnknown = false;
     genderButtons.forEach(function (b) { b.classList.remove('selected'); });
@@ -1956,11 +1954,9 @@
     setCompatCalendar(1, 'solar');
     setCompatCalendar(2, 'solar');
     setCompatRelation('lover');
-    compatTimeInputs.forEach(function (input, i) { input.value = ''; compatTimeSelects[i].sync(); });
+    compatTimeInputs.forEach(function (input, i) { input.value = ''; syncCompatTimeHints[i](); });
     compatSajuDate1Input.value = '';
-    compatSajuLunarDate1Input.value = '';
     compatSajuDate2Input.value = '';
-    compatSajuLunarDate2Input.value = '';
     compatIntercalation1Checkbox.checked = false;
     compatIntercalation2Checkbox.checked = false;
     compatErrorEl.classList.add('hidden');

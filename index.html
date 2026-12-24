@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap"></noscript>
-<link rel="stylesheet" href="css/style.css?v=b7f6e69e">
-<link rel="stylesheet" href="css/salon.css?v=f879ad9b">
+<link rel="stylesheet" href="css/style.css?v=80ef8ccc">
+<link rel="stylesheet" href="css/salon.css?v=4b830f18">
 <link rel="stylesheet" href="css/refresh.css?v=6fd3e17c">
 </head>
 <body>
@@ -107,9 +107,9 @@
 
     <div id="ddi-select" class="hidden">
       <label for="birth-year-input">태어난 연도를 입력하세요 (양력 기준)</label>
-      <input type="number" id="birth-year-input" placeholder="예: 1995" min="1900">
-      <label for="birth-date-input">생일 (선택 · 1~2월생이면 입력하면 설날 기준으로 정확해져요)</label>
-      <input type="date" id="birth-date-input" min="1900-01-01" max="2050-12-31">
+      <input type="number" id="birth-year-input" inputmode="numeric" placeholder="예: 1995" min="1900">
+      <label for="birth-date-input">생년월일 숫자 8자리 (선택 · 1~2월생은 적어 주시면 설날 기준으로 정확해져요)</label>
+      <input type="text" id="birth-date-input" inputmode="numeric" placeholder="예: 19950120" autocomplete="off">
       <p id="ddi-result" class="hidden"></p>
       <p id="ddi-error" class="hidden" role="alert"></p>
     </div>
@@ -124,17 +124,11 @@
         <label><input type="checkbox" id="intercalation-checkbox"> 윤달이에요</label>
       </div>
 
-      <div id="saju-date-solar-group">
-        <label for="saju-date-input">생년월일을 입력하세요</label>
-        <input type="date" id="saju-date-input" min="1900-01-01" max="2050-12-31">
-      </div>
-      <div id="saju-date-lunar-group" class="hidden">
-        <label for="saju-lunar-date-input">음력 생년월일을 숫자 8자리로 입력하세요</label>
-        <input type="text" id="saju-lunar-date-input" inputmode="numeric" placeholder="예: 19900230">
-      </div>
+      <label for="saju-date-input">생년월일을 숫자 8자리로 입력하세요</label>
+      <input type="text" id="saju-date-input" inputmode="numeric" placeholder="예: 19950520" autocomplete="off">
 
-      <label for="saju-time-input-hour">태어난 시각을 선택하세요 (24시간제)</label>
-      <input type="hidden" id="saju-time-input" autocomplete="off">
+      <label for="saju-time-input">태어난 시각을 숫자 4자리로 입력하세요</label>
+      <input type="text" id="saju-time-input" inputmode="numeric" placeholder="예: 1430" autocomplete="off">
       <label><input type="checkbox" id="time-unknown-checkbox"> 태어난 시간을 몰라요</label>
 
       <p class="group-label">성별을 선택하세요</p>
@@ -202,15 +196,15 @@
       <div id="compat-ddi-group" class="compat-person-group hidden">
         <div class="compat-person-col">
           <label for="compat-ddi-year1-input">사람 1 태어난 연도</label>
-          <input type="number" id="compat-ddi-year1-input" placeholder="예: 1995" min="1900">
-          <label for="compat-ddi-date1-input">생일 (선택)</label>
-          <input type="date" id="compat-ddi-date1-input" min="1900-01-01" max="2050-12-31">
+          <input type="number" id="compat-ddi-year1-input" inputmode="numeric" placeholder="예: 1995" min="1900">
+          <label for="compat-ddi-date1-input">생년월일 숫자 8자리 (선택)</label>
+          <input type="text" id="compat-ddi-date1-input" inputmode="numeric" placeholder="예: 19950120" autocomplete="off">
         </div>
         <div class="compat-person-col">
           <label for="compat-ddi-year2-input">사람 2 태어난 연도</label>
-          <input type="number" id="compat-ddi-year2-input" placeholder="예: 1997" min="1900">
-          <label for="compat-ddi-date2-input">생일 (선택)</label>
-          <input type="date" id="compat-ddi-date2-input" min="1900-01-01" max="2050-12-31">
+          <input type="number" id="compat-ddi-year2-input" inputmode="numeric" placeholder="예: 1997" min="1900">
+          <label for="compat-ddi-date2-input">생년월일 숫자 8자리 (선택)</label>
+          <input type="text" id="compat-ddi-date2-input" inputmode="numeric" placeholder="예: 19970120" autocomplete="off">
         </div>
       </div>
 
@@ -221,16 +215,13 @@
             <button type="button" class="category-btn compat-calendar-type-btn selected" data-calendar-type="solar">양력</button>
             <button type="button" class="category-btn compat-calendar-type-btn" data-calendar-type="lunar">음력</button>
           </div>
-          <label for="compat-saju-date1-input">생년월일</label>
-          <div id="compat-saju-date1-solar-group">
-            <input type="date" id="compat-saju-date1-input" min="1900-01-01" max="2050-12-31">
-          </div>
+          <label for="compat-saju-date1-input">생년월일 (숫자 8자리)</label>
+          <input type="text" id="compat-saju-date1-input" inputmode="numeric" placeholder="예: 19950520" autocomplete="off">
           <div id="compat-saju-date1-lunar-group" class="hidden">
-            <input type="text" id="compat-saju-lunar-date1-input" aria-label="사람 1 음력 생년월일 (숫자 8자리)" inputmode="numeric" placeholder="예: 19900230">
             <label><input type="checkbox" id="compat-intercalation1-checkbox"> 윤달이에요</label>
           </div>
-          <label for="compat-saju-time1-input-hour">태어난 시각 (모르면 비워 두세요)</label>
-          <input type="hidden" id="compat-saju-time1-input" autocomplete="off">
+          <label for="compat-saju-time1-input">태어난 시각 (숫자 4자리 · 모르면 빈칸)</label>
+          <input type="text" id="compat-saju-time1-input" inputmode="numeric" placeholder="예: 1430" autocomplete="off">
         </div>
         <div class="compat-person-col">
           <p class="group-label">사람 2</p>
@@ -238,16 +229,13 @@
             <button type="button" class="category-btn compat-calendar-type-btn selected" data-calendar-type="solar">양력</button>
             <button type="button" class="category-btn compat-calendar-type-btn" data-calendar-type="lunar">음력</button>
           </div>
-          <label for="compat-saju-date2-input">생년월일</label>
-          <div id="compat-saju-date2-solar-group">
-            <input type="date" id="compat-saju-date2-input" min="1900-01-01" max="2050-12-31">
-          </div>
+          <label for="compat-saju-date2-input">생년월일 (숫자 8자리)</label>
+          <input type="text" id="compat-saju-date2-input" inputmode="numeric" placeholder="예: 19970815" autocomplete="off">
           <div id="compat-saju-date2-lunar-group" class="hidden">
-            <input type="text" id="compat-saju-lunar-date2-input" aria-label="사람 2 음력 생년월일 (숫자 8자리)" inputmode="numeric" placeholder="예: 19920815">
             <label><input type="checkbox" id="compat-intercalation2-checkbox"> 윤달이에요</label>
           </div>
-          <label for="compat-saju-time2-input-hour">태어난 시각 (모르면 비워 두세요)</label>
-          <input type="hidden" id="compat-saju-time2-input" autocomplete="off">
+          <label for="compat-saju-time2-input">태어난 시각 (숫자 4자리 · 모르면 빈칸)</label>
+          <input type="text" id="compat-saju-time2-input" inputmode="numeric" placeholder="예: 1430" autocomplete="off">
         </div>
       </div>
 
@@ -490,8 +478,8 @@
 <script src="js/compatibility-calc.js?v=f9416760"></script>
 <script src="data/reading-guidance.js?v=a5b30373"></script>
 <script src="js/text-ending.js?v=55a82347"></script>
-<script src="js/time-select.js?v=5c2e5617"></script>
-<script src="js/app.js?v=eb6b83ae"></script>
+<script src="js/birth-input.js?v=e7a3a041"></script>
+<script src="js/app.js?v=dc239c21"></script>
 <script src="js/salon-flow.js?v=5b9eef34"></script>
 </body>
 </html>

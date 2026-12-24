@@ -18,7 +18,8 @@ header h1 { text-align: center; letter-spacing: 2px; color: #d4af37; }
 label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
 .group-label { margin-top: 0; }
 
-#birth-year-input {
+/* 아이폰은 글자가 16px보다 작은 칸을 누르면 화면을 확대하므로 입력칸은 16px 아래로 줄이지 않는다 */
+#birth-year-input, #birth-date-input {
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
@@ -26,7 +27,7 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
   background: #1a1330;
   color: #f0e6c8;
   margin-bottom: 8px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 #ddi-result, #zodiac-result { margin: 0 0 16px; color: #d4af37; font-size: 14px; }
@@ -204,7 +205,7 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
   .card { width: 44vw; height: 77vw; max-width: 160px; max-height: 280px; }
 }
 
-#saju-date-input, #saju-lunar-date-input, .time-select select {
+#saju-date-input, #saju-time-input {
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
@@ -212,12 +213,10 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
   background: #1a1330;
   color: #f0e6c8;
   margin-bottom: 12px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
-.time-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.time-select select { min-height: 48px; color-scheme: dark; }
-.time-select select:disabled { opacity: 0.4; }
+#saju-time-input:disabled, input:disabled + .time-hint { opacity: 0.4; }
 
 #intercalation-select label, #saju-select label:has(input[type="checkbox"]) {
   display: flex;
@@ -261,9 +260,10 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
 
 .chung-note { text-align: center; color: #c9bde0; font-size: 13px; margin: 4px 0 8px; }
 
-#compat-ddi-year1-input, #compat-ddi-year2-input,
-#compat-saju-date1-input, #compat-saju-lunar-date1-input,
-#compat-saju-date2-input, #compat-saju-lunar-date2-input {
+#compat-ddi-year1-input, #compat-ddi-date1-input,
+#compat-ddi-year2-input, #compat-ddi-date2-input,
+#compat-saju-date1-input, #compat-saju-time1-input,
+#compat-saju-date2-input, #compat-saju-time2-input {
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
@@ -271,7 +271,7 @@ label, .group-label { display: block; margin-bottom: 8px; color: #c9bde0; }
   background: #1a1330;
   color: #f0e6c8;
   margin-bottom: 8px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .compat-person-group { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
