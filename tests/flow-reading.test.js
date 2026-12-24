@@ -37,6 +37,21 @@ Object.keys(all).forEach(function (n) {
   });
 });
 flat(DDI_FLOW.span).forEach(function (t) { assert.ok(!/오늘|내일/.test(t), '기간 글에 하루 표현: ' + t); });
+// 여러 달을 한 화면에 보여 줄 때 같은 문장이 두 번 나오지 않고, 같은 달은 언제 보아도 같은 문장이다
+D.DDI_KEYS.forEach(function (k) {
+  const byMonth = {};
+  for (let m = 0; m < 24; m += 1) {
+    const date = (2026 + Math.floor(m / 12)) + '-' + String(m % 12 + 1).padStart(2, '0') + '-15';
+    const r = R.ddiReading(k, date, 'month6', ['x']);
+    const said = (r.lead + ' ' + r.after + ' ' + r.list.map(function (x) { return x.text; }).join(' ')).split(/(?<=[.!?]) /);
+    assert.strictEqual(new Set(said).size, said.length, k + ' ' + date + ' 달 문장 반복: ' + said.filter(function (t, i) { return said.indexOf(t) !== i; }).join(' / '));
+    r.list.forEach(function (x) {
+      const text = x.text.split(/(?<=[.!?]) /).slice(0, 2).join(' ');
+      assert.strictEqual(byMonth[x.label] || text, text, k + ' ' + x.label + ' 문장이 보는 날에 따라 다르다');
+      byMonth[x.label] = text;
+    });
+  }
+});
 // 타로 자리: 이름과 글이 카드 수만큼 있다
 [5, 10].forEach(function (n) {
   const s = spreads.TAROT_SPREADS[n];

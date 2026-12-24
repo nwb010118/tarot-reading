@@ -32,9 +32,19 @@ const FlowReading = (function () {
       return { label: h[1], text: F.rotate(ddiText.hours[h[0]][group], turn, seed.concat('hour', h[0], group)) };
     });
   }
+  // 내 글자(띠나 일지)와 이 글자처럼 관계가 같은 글자들
+  function sameRelation(mine, branchIdx) {
+    const kind = F.branchRelation(mine, branchIdx);
+    return F.DDI_KEYS.map(function (_, i) { return i; }).filter(function (i) { return F.branchRelation(mine, i) === kind; });
+  }
+  // 달 풀이 문장. 관계가 같은 달이라도 글자마다 다른 문장을 써서 한 화면에 같은 말이 두 번 나오지 않게 한다.
+  function relationMonth(mine, branchIdx) {
+    const r = ddiText.relation[F.branchRelation(mine, branchIdx)], lines = [r.month].concat(r.monthMore || []);
+    return lines[sameRelation(mine, branchIdx).indexOf(branchIdx) % lines.length];
+  }
   // 내 글자(띠나 일지)와 같은 관계인 날이 몇 번째로 돌아왔는지 센다. 같은 관계의 글을 다 돌려 쓴 뒤에야 다시 나온다.
   function relationTurn(mine, branchIdx, dateKey) {
-    const kind = F.branchRelation(mine, branchIdx), same = F.DDI_KEYS.map(function (_, i) { return i; }).filter(function (i) { return F.branchRelation(mine, i) === kind; });
+    const same = sameRelation(mine, branchIdx);
     return F.branchTurn(dateKey) * same.length + same.indexOf(branchIdx);
   }
   function pickDates(list, kinds, limit) {
@@ -119,13 +129,13 @@ const FlowReading = (function () {
     const count = { month: 1, month3: 3, month6: 6 }[period];
     const months = F.ddiMonths(key, dateKey, count), first = months[0], fr = ddiText.relation[first.relation];
     const days = F.days(dateKey, 30).map(function (d) { return Object.assign({ date: d }, F.ddiDay(key, keyOf(d))); });
-    const monthTurn = first.date.year * 12 + first.date.month, used = [first.group];
+    const monthTurn = first.date.year * 12 + first.date.month, used = [first.group], mine = F.DDI_KEYS.indexOf(key);
     base.areas = spanAreas(ddiText.span, first.group, monthTurn, seed, DDI_AREAS);
     base.tip = spanTip(ddiText.area.action[first.group], monthTurn, seed);
     const say = function (list) { return list.map(function (x) { return shortDate(x.date); }).join(', '); };
     const result = Object.assign(base, {
       title: count === 1 ? '이번 달의 흐름' : '앞으로 ' + count + '개월의 흐름', chips: [first.label, first.name + '월', fr.name.replace(/날$/, '달')],
-      lead: fr.month, after: ddiText.month[first.group],
+      lead: relationMonth(mine, first.pillar.branchIdx), after: ddiText.month[first.group],
       notes: [{ label: '30일 안에 약속 잡기 좋은 날', text: say(pickDates(days, ['yukhap', 'samhap'], 5)) }, { label: '30일 안에 여유를 둘 날', text: say(pickDates(days, ['chung', 'wonjin'], 4)) }],
       evidence: '달의 글자(월건)는 절기로 바뀌어요. ' + first.label + '의 글자(' + first.name + ')와 내 띠의 관계로 풀이를 골라요. 둘째 달부터는 그 달 15일의 글자를 써요.'
     });
@@ -133,7 +143,7 @@ const FlowReading = (function () {
       result.list = months.slice(1).map(function (x) {
         const r = ddiText.relation[x.relation], more = used.indexOf(x.group) === -1 ? ' ' + ddiText.month[x.group] : '';
         used.push(x.group);
-        return { label: x.label, tag: r.name.replace(/날$/, '달'), text: r.month + more, tone: GOOD.indexOf(x.relation) !== -1 ? 'good' : CAREFUL.indexOf(x.relation) !== -1 ? 'careful' : '' }; });
+        return { label: x.label, tag: r.name.replace(/날$/, '달'), text: relationMonth(mine, x.pillar.branchIdx) + more, tone: GOOD.indexOf(x.relation) !== -1 ? 'good' : CAREFUL.indexOf(x.relation) !== -1 ? 'careful' : '' }; });
       result.listTitle = '그다음 달들';
     }
     return result;
@@ -247,7 +257,7 @@ const FlowReading = (function () {
     const upcoming = period === 'year' ? nextYearOf(d) : null;
     const next = upcoming && { year: upcoming.year, view: view(upcoming.pillar) };
     const texts = period === 'year' ? ddiText.year[lead.group].slice(0, 1).concat(yearRelation(lead.relation))
-      : [ddiText.month[lead.group], ddiText.relation[lead.relation].month];
+      : [ddiText.month[lead.group], relationMonth(day.branchIdx, lead.pillar.branchIdx)];
     return {
       title: period === 'year' ? '올해의 흐름' : count === 1 ? '이번 달의 흐름' : '앞으로 ' + count + '개월의 흐름',
       chips: [lead.name + (period === 'year' ? '년' : '월'), lead.sipsin], texts: texts,
