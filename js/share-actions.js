@@ -11,7 +11,7 @@ function flashButton(button, text, label) {
 function prepareShareFile(spec) {
   const holder = { file: undefined };
   holder.promise = Promise.resolve().then(function () { return renderShareCard(spec); }).then(function (blob) {
-    return new File([blob], 'gamanjeombang-' + todayKey() + '.png', { type: 'image/png' });
+    return new File([blob], 'unmyeongpocket-' + todayKey() + '.png', { type: 'image/png' });
   }).catch(function () { return null; }).then(function (file) {
     holder.file = file;
     return file;

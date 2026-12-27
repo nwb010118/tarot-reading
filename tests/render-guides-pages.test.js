@@ -16,10 +16,10 @@ const html = renderGuidePage(guide, categoryGuides);
 
 assert.ok(html.startsWith('<!DOCTYPE html>'));
 assert.ok(html.includes('<html lang="ko">'));
-assert.ok(html.includes('<title>' + guide.title + ' | 가만점방</title>'), 'title must include guide title');
+assert.ok(html.includes('<title>' + guide.title + ' | 운명포켓</title>'), 'title must include guide title');
 const canonicalUrl = 'https://nwb010118.github.io/tarot-reading/guides/what-is-tarot.html';
 assert.ok(html.includes('<link rel="canonical" href="' + canonicalUrl + '">'));
-assert.ok(html.includes('<meta property="og:title" content="' + escapeHtml(guide.title + ' | 가만점방') + '">'));
+assert.ok(html.includes('<meta property="og:title" content="' + escapeHtml(guide.title + ' | 운명포켓') + '">'));
 assert.ok(html.includes('<meta property="og:description" content="' + escapeHtml(guide.description) + '">'));
 assert.ok(html.includes('<meta property="og:url" content="' + canonicalUrl + '">'));
 // 본문은 신뢰된 원고이므로 escape 없이 그대로 포함되어야 한다.

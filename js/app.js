@@ -414,7 +414,7 @@
     return '<blockquote class="question-quote">“' + escapeHtml(currentQuestion) + '”<footer>' + escapeHtml(frame) + '</footer></blockquote>';
   }
 
-  // 가만점방 주인의 도입·마무리 한 줄. 같은 조건이면 같은 문구가 나오도록 시드로 고른다.
+  // 운명포켓 주인의 도입·마무리 한 줄. 같은 조건이면 같은 문구가 나오도록 시드로 고른다.
   // 결과 맨 아래의 "더 알아보기": 이 풀이와 관련된 가이드와 자주 묻는 질문, 타로는 뽑힌 카드의 의미 페이지
   const RESULT_GUIDE_LINKS = {
     tarot1: [['one-card-reading', '원 카드 리딩 활용법'], ['upright-and-reversed', '정방향과 역방향 읽는 법']],
@@ -423,7 +423,7 @@
     zodiac: [['what-is-zodiac', '12별자리 기본 가이드'], ['zodiac-vs-ddi', '별자리와 띠, 무엇이 어떻게 다른가']],
     ddi: [['zodiac-animals', '12띠 기본 가이드'], ['zodiac-vs-ddi', '별자리와 띠, 무엇이 어떻게 다른가']],
     saju: [['what-is-saju', '사주란 무엇인가'], ['saju-sipseong-guide', '십성 열 가지를 규칙으로 이해하기'], ['saju-daeun-seun-wolun', '대운·세운·월운은 무엇을 보여주는 표일까']],
-    compat: [['compatibility-guide', '궁합은 어떻게 보는가'], ['compatibility-type-guide', '가만점방 궁합은 어떻게 풀이되는가']]
+    compat: [['compatibility-guide', '궁합은 어떻게 보는가'], ['compatibility-type-guide', '운명포켓 궁합은 어떻게 풀이되는가']]
   };
 
   function renderResultLinks(kind, cards) {

@@ -1,7 +1,7 @@
 const { SITE_BASE } = require('./tarot-page-data.js');
 const { GUIDE_CATEGORY_LABELS, GUIDE_CATEGORY_ORDER, GUIDE_CATEGORY_INTROS } = require('../../data/guides-data.js');
 
-var OG_IMAGE_URL = SITE_BASE + 'images/og-gamanjeombang.jpg';
+var OG_IMAGE_URL = SITE_BASE + 'images/og-unmyeongpocket.jpg';
 var ADSENSE_SCRIPT_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3608292673018037" crossorigin="anonymous"></script>\n';
 
 function escapeHtml(str) {
@@ -32,7 +32,7 @@ function renderNav(links) {
 
 function renderHeader(links) {
   return '<header class="site-header">' +
-    '<a class="brand" href="' + links.homeHref + '" aria-label="가만점방 처음으로"><span class="brand-seal" aria-hidden="true">가</span> 가만점방 <small>마음을 비추는 곳</small></a>' +
+    '<a class="brand" href="' + links.homeHref + '" aria-label="운명포켓 처음으로"><span class="brand-seal" aria-hidden="true">운</span> 운명포켓 <small>마음을 비추는 곳</small></a>' +
     renderNav(links) +
     '</header>';
 }
@@ -60,24 +60,24 @@ var NEWYEAR_REPORT_LINK = '<a class="newyear-banner" href="../newyear-2027.html"
 // 글을 다 읽은 사람이 바로 해당 운세로 갈 수 있게 잇는다(첫 화면의 #saju 같은 주소를 js/salon-flow.js가 읽는다)
 var GUIDE_TOOLS = {
   saju: ['#saju', '내 사주 무료로 보기'], tarot: ['#tarot', '타로 카드 무료로 뽑기'], zodiac: ['#zodiac', '오늘의 별자리 운세 보기'],
-  ddi: ['#ddi', '오늘의 띠운세 보기'], compatibility: ['#compatibility', '무료 궁합 보기'], standards: ['', '가만점방에서 운세 보기']
+  ddi: ['#ddi', '오늘의 띠운세 보기'], compatibility: ['#compatibility', '무료 궁합 보기'], standards: ['', '운명포켓에서 운세 보기']
 };
 
 // 검색 결과에 글의 위치가 '운세 가이드 > 글 제목'으로 나오도록 알려 준다
 function guideJsonLd(guide, canonicalUrl) {
   const data = [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '가만점방', item: SITE_BASE },
+      { '@type': 'ListItem', position: 1, name: '운명포켓', item: SITE_BASE },
       { '@type': 'ListItem', position: 2, name: '운세 가이드', item: SITE_BASE + 'guides/index.html' },
       { '@type': 'ListItem', position: 3, name: guide.title, item: canonicalUrl }] },
     { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.description, inLanguage: 'ko-KR', image: OG_IMAGE_URL, mainEntityOfPage: canonicalUrl,
-      author: { '@type': 'Organization', name: '가만점방', url: SITE_BASE + 'about.html' }, publisher: { '@type': 'Organization', name: '가만점방', url: SITE_BASE } }
+      author: { '@type': 'Organization', name: '운명포켓', url: SITE_BASE + 'about.html' }, publisher: { '@type': 'Organization', name: '운명포켓', url: SITE_BASE } }
   ];
   return '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g, '\\u003c') + '</script>\n';
 }
 
 function renderGuidePage(guide, categoryGuides) {
-  const pageTitle = guide.title + ' | 가만점방';
+  const pageTitle = guide.title + ' | 운명포켓';
   const canonicalUrl = SITE_BASE + 'guides/' + guide.slug + '.html';
   const categoryLabel = GUIDE_CATEGORY_LABELS[guide.category];
   const tool = GUIDE_TOOLS[guide.category] || GUIDE_TOOLS.standards;
@@ -135,7 +135,7 @@ function renderGuidePage(guide, categoryGuides) {
 }
 
 function renderGuidesIndexPage(allGuides) {
-  const pageTitle = '운세 가이드: 사주·타로·띠·별자리 뜻풀이와 2027년 달력 | 가만점방';
+  const pageTitle = '운세 가이드: 사주·타로·띠·별자리 뜻풀이와 2027년 달력 | 운명포켓';
   const pageDescription = '사주와 타로를 처음 보는 분을 위한 뜻풀이, 2027년 삼재·손없는날·아홉수 표, 띠와 별자리 읽는 법을 모았습니다.';
   const canonicalUrl = SITE_BASE + 'guides/index.html';
 
@@ -186,7 +186,7 @@ function renderGuidesIndexPage(allGuides) {
     '<body>\n' +
     '<div id="app" class="legal-page">\n' +
     renderHeader(GUIDES_DIR_LINKS) +
-    '<p><a href="' + GUIDES_DIR_LINKS.homeHref + '">← 가만점방으로 돌아가기</a></p>\n' +
+    '<p><a href="' + GUIDES_DIR_LINKS.homeHref + '">← 운명포켓으로 돌아가기</a></p>\n' +
     '<section class="legal-section"><h1>운세 가이드</h1><p>' + escapeHtml(pageDescription) + '</p></section>\n' +
     sectionsHtml + '\n' +
     renderFooter(GUIDES_DIR_LINKS) +

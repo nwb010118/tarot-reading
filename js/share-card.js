@@ -75,7 +75,7 @@ function renderShareCard(spec) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#d8c08f';
     ctx.font = '600 34px ' + SHARE_CARD_SERIF;
-    ctx.fillText('가만점방 · 마음을 비추는 곳', W / 2, 104);
+    ctx.fillText('운명포켓 · 마음을 비추는 곳', W / 2, 104);
     ctx.fillStyle = 'rgba(216, 192, 143, 0.35)';
     ctx.fillRect(W / 2 - 40, 130, 80, 2);
 

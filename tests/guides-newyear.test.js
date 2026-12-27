@@ -101,7 +101,7 @@ assert.deepStrictEqual([1907, 2028, 2029, 2039, 2051, 2087].map(yearName), ['정
 
 // 새 글에는 단정·상투 표현을 쓰지 않는다
 NEWYEAR_GUIDES.forEach(function (g) {
-  const text = [g.title, g.description].concat(g.bodyHtml).join(' ');
+  const text = [g.title, g.description].concat(g.bodyHtml).join(' ').split('운명포켓').join(''); // 사이트 이름은 금지어 '운명'에서 뺀다
   BANNED_PHRASES.forEach(function (p) { assert.ok(!text.includes(p), g.slug + ' banned phrase: ' + p); });
   assert.ok(!/[぀-ヿ]/.test(text), g.slug + ' has Japanese characters');
 });

@@ -84,7 +84,7 @@
   }
 
   function reportHtml(r, birth) {
-    const cover = '<header class="ny-cover"><p class="ny-brand"><b>가만점방</b><span>' + r.ilganName + ', ' + r.ilganImage + '</span></p>'
+    const cover = '<header class="ny-cover"><p class="ny-brand"><b>운명포켓</b><span>' + r.ilganName + ', ' + r.ilganImage + '</span></p>'
       + '<div><p class="ny-han" aria-hidden="true">丁<br>未</p><h2 id="ny-title" tabindex="-1">2027 정미년 신년 리포트</h2>'
       + '<p class="ny-one">' + r.cover + '</p></div></header>';
 
@@ -149,7 +149,7 @@
   function show(report) {
     startEl.classList.toggle('hidden', report);
     reportEl.classList.toggle('hidden', !report);
-    document.title = report ? '2027 정미년 신년 리포트 - 가만점방' : START_TITLE;
+    document.title = report ? '2027 정미년 신년 리포트 - 운명포켓' : START_TITLE;
     window.scrollTo(0, 0);
     (report ? $('ny-title') : dateInput).focus({ preventScroll: true });
   }
