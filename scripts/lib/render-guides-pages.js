@@ -1,7 +1,7 @@
 const { SITE_BASE } = require('./tarot-page-data.js');
 const { GUIDE_CATEGORY_LABELS, GUIDE_CATEGORY_ORDER, GUIDE_CATEGORY_INTROS } = require('../../data/guides-data.js');
 
-var OG_IMAGE_URL = SITE_BASE + 'images/og-unmyeongpocket.jpg';
+var OG_IMAGE_URL = SITE_BASE + 'images/og-unmyeongpocket-velvet.jpg';
 var ADSENSE_SCRIPT_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3608292673018037" crossorigin="anonymous"></script>\n';
 
 function escapeHtml(str) {
@@ -95,7 +95,7 @@ function renderGuidePage(guide, categoryGuides) {
     '<meta charset="UTF-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
     '<title>' + escapeHtml(pageTitle) + '</title>\n' +
-    '<meta name="theme-color" content="#0b1422">\n' +
+    '<meta name="theme-color" content="#020817">\n' +
     '<link rel="icon" type="image/svg+xml" href="../images/moon-mark.svg">\n' +
     '<meta name="description" content="' + escapeHtml(guide.description) + '">\n' +
     '<link rel="canonical" href="' + canonicalUrl + '">\n' +
@@ -115,6 +115,7 @@ function renderGuidePage(guide, categoryGuides) {
     '<link rel="stylesheet" href="../css/style.css">\n' +
     '<link rel="stylesheet" href="../css/salon.css">\n' +
     '<link rel="stylesheet" href="../css/refresh.css">\n' +
+    '<link rel="stylesheet" href="../css/pocket.css">\n' +
     '</head>\n' +
     '<body>\n' +
     '<div id="app" class="legal-page">\n' +
@@ -163,7 +164,7 @@ function renderGuidesIndexPage(allGuides) {
     '<meta charset="UTF-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
     '<title>' + escapeHtml(pageTitle) + '</title>\n' +
-    '<meta name="theme-color" content="#0b1422">\n' +
+    '<meta name="theme-color" content="#020817">\n' +
     '<link rel="icon" type="image/svg+xml" href="../images/moon-mark.svg">\n' +
     '<meta name="description" content="' + escapeHtml(pageDescription) + '">\n' +
     '<link rel="canonical" href="' + canonicalUrl + '">\n' +
@@ -182,6 +183,7 @@ function renderGuidesIndexPage(allGuides) {
     '<link rel="stylesheet" href="../css/style.css">\n' +
     '<link rel="stylesheet" href="../css/salon.css">\n' +
     '<link rel="stylesheet" href="../css/refresh.css">\n' +
+    '<link rel="stylesheet" href="../css/pocket.css">\n' +
     '</head>\n' +
     '<body>\n' +
     '<div id="app" class="legal-page">\n' +

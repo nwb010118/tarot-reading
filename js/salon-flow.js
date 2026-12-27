@@ -4,15 +4,6 @@
   const choice = document.getElementById('flow-choice');
   const details = document.getElementById('flow-details');
   const modes = Array.from(document.querySelectorAll('.mode-btn'));
-  const showcase = document.querySelector('.reading-showcase');
-  const hero = document.querySelector('.free-hero');
-  const mobile = window.matchMedia('(max-width: 700px)');
-  function placeShowcase() {
-    if (mobile.matches) document.getElementById('screen-start').after(showcase);
-    else hero.appendChild(showcase);
-  }
-  mobile.addEventListener('change', placeShowcase);
-  placeShowcase();
   const heading = document.createElement('div');
   heading.className = 'flow-heading';
   const back = document.createElement('button');
@@ -54,6 +45,7 @@
     hint.textContent = button.dataset.mode === 'compatibility'
       ? '두 사람의 정보를 선택하고, 서로의 흐름을 만나보세요.'
       : '궁금한 주제를 골라주세요. 고민이 없다면 오늘의 운으로 시작해도 좋아요.';
+    details.dataset.mode = button.dataset.mode; // 고른 운세의 그림을 입력 화면 머리에 쓴다
     modes.forEach(mode => mode.setAttribute('aria-pressed', String(mode === button)));
     syncOptions();
   }

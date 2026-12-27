@@ -1,7 +1,7 @@
 /* 디자인 정리(2026-10): style.css·salon.css 뒤에 불러와 글꼴과 읽기 레이아웃만 덮어쓴다.
    - 글꼴: 본문 Pretendard, 제목 Noto Serif KR(웹폰트가 없으면 기기의 명조·고딕으로 대체)
    - 안쪽 페이지(가이드·카드 해설·FAQ·법적 고지): 가운데 읽기 칼럼, 큰 본문, 넉넉한 줄간격
-   - 색: 채도 높은 금색(#d4af37) 대신 차분한 샴페인 금색 */
+   - 색: 채도 높은 금색(#d9bb7c) 대신 차분한 샴페인 금색 */
 
 :root {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -72,7 +72,7 @@ html body .site-nav { font-size: 13px; }
 }
 
 .legal-page .legal-section {
-  border-bottom: 1px solid #2c394980;
+  border-bottom: 1px solid #2f303780;
   padding-bottom: 40px;
   margin-bottom: 40px;
 }
@@ -142,7 +142,7 @@ html body .card-page-main h3 {
   display: inline-block;
   font-size: 13px;
   letter-spacing: 0.08em;
-  color: #d8aa95;
+  color: #d9bb7c;
   margin: 0 0 24px;
 }
 
@@ -211,8 +211,8 @@ html body footer a {
   margin: 1.4em 0 1.8em;
   font-size: 15px;
   line-height: 1.65;
-  background: #0f1b2b;
-  border: 1px solid #2c3949;
+  background: #060e22;
+  border: 1px solid #2f3037;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -231,7 +231,7 @@ html body footer a {
 .card-page-main th,
 .card-page-main td {
   padding: 11px 14px;
-  border-bottom: 1px solid #2c394999;
+  border-bottom: 1px solid #2f303799;
   text-align: left;
   vertical-align: top;
 }
@@ -308,7 +308,7 @@ html body .home-hero .eyebrow {
   gap: 12px;
   font-size: 13px;
   letter-spacing: 0.18em;
-  color: #d8aa95;
+  color: #d9bb7c;
   margin: 0 0 22px;
 }
 
@@ -316,7 +316,7 @@ html body .home-hero .eyebrow::before {
   content: "";
   width: 28px;
   height: 1px;
-  background: #d8aa9599;
+  background: #d9bb7c99;
 }
 
 html body .home-hero h1 {
@@ -362,7 +362,7 @@ html body .home-hero .hero-cta {
   padding: 16px 30px;
   border-radius: 999px;
   background: linear-gradient(180deg, #eed9ad, #d9bd86);
-  color: #141d2b;
+  color: #081128;
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -393,7 +393,7 @@ html body .home-hero .hero-trust {
   gap: 10px 26px;
   margin: 40px 0 0;
   padding: 22px 0 0;
-  border-top: 1px solid #2c394999;
+  border-top: 1px solid #2f303799;
   font-size: 14px;
   color: var(--muted);
 }
@@ -465,7 +465,7 @@ html body .reading-showcase .showcase-chip {
   position: absolute;
   padding: 13px 18px;
   border-radius: 14px;
-  background: #101d2ec7;
+  background: #081128c7;
   border: 1px solid #d8c08f30;
   box-shadow: 0 18px 40px #0008;
   -webkit-backdrop-filter: blur(12px);
@@ -556,7 +556,7 @@ html body #daily-card::after {
   pointer-events: none;
 }
 
-html body #daily-card .eyebrow { font-size: 13px; letter-spacing: 0.14em; color: #d8aa95; margin: 0; }
+html body #daily-card .eyebrow { font-size: 13px; letter-spacing: 0.14em; color: #d9bb7c; margin: 0; }
 
 html body #daily-card > h2 {
   font-family: var(--font-serif);
@@ -584,7 +584,7 @@ html body #daily-card .daily-card-text h3 {
 }
 
 html body #daily-card .daily-card-text h3 small { font-family: var(--font-sans); font-size: 13px; color: var(--muted); }
-html body #daily-card .owner-intro { font-size: 14px; font-style: normal; color: #d8aa95; margin: 0 0 8px; }
+html body #daily-card .owner-intro { font-size: 14px; font-style: normal; color: #d9bb7c; margin: 0 0 8px; }
 html body #daily-card .daily-advice { font-size: 17px; line-height: 1.75; color: var(--ink); margin: 0 0 12px; }
 
 html body #daily-card .streak {
@@ -658,9 +658,9 @@ html body .fortune-guide-item p { font-size: 14.5px; }
 
 html body .faq-preview-item {
   padding: 22px;
-  border: 1px solid #2c3949;
+  border: 1px solid #2f3037;
   border-radius: 14px;
-  background: #101d2e;
+  background: #081128;
 }
 
 html body .faq-preview-item dt { font-family: var(--font-serif); font-size: 16px; font-weight: 600; color: #f0e4c8; margin-bottom: 8px; }
@@ -703,9 +703,9 @@ html body #summary .reading-lead-label {
   margin: 26px 0 10px;
   font-size: 12.5px;
   letter-spacing: 0.12em;
-  color: #d8aa95;
+  color: #d9bb7c;
 }
-html body #summary .reading-lead-label::after { content: ""; flex: 1; height: 1px; background: #2c394999; }
+html body #summary .reading-lead-label::after { content: ""; flex: 1; height: 1px; background: #2f303799; }
 html body #summary .reading-detail > h4 + .card-keywords + .reading-lead-label,
 html body #summary .reading-detail > .reading-lead-label:first-child { margin-top: 14px; }
 
@@ -764,7 +764,7 @@ html body #screen-reading > #new-reading-button {
   margin-left: auto;
   border: 0;
   background: linear-gradient(180deg, #eed9ad, #d9bd86);
-  color: #141d2b;
+  color: #081128;
   font-weight: 650;
   box-shadow: 0 10px 26px #d8c08f22;
 }
@@ -782,7 +782,7 @@ html body #history-modal .modal-content {
   padding: 0;
   border: 1px solid #d8c08f40;
   border-radius: 18px;
-  background: #101d2e;
+  background: #081128;
   box-shadow: 0 30px 80px #000a;
 }
 
@@ -809,7 +809,7 @@ html body #history-modal #history-close-button {
   cursor: pointer;
 }
 
-html body #history-modal .modal-note { margin: 0; padding: 0 24px 14px; font-size: 13px; color: var(--muted); border-bottom: 1px solid #2c3949; }
+html body #history-modal .modal-note { margin: 0; padding: 0 24px 14px; font-size: 13px; color: var(--muted); border-bottom: 1px solid #2f3037; }
 
 html body #history-list { flex: 1 1 auto; overflow-y: auto; padding: 6px 24px; overscroll-behavior: contain; }
 html body #history-list > p { color: var(--muted); font-size: 14px; padding: 20px 0; }
@@ -817,7 +817,7 @@ html body #history-list > p { color: var(--muted); font-size: 14px; padding: 20p
 html body .history-item {
   position: relative;
   padding: 16px 0;
-  border-bottom: 1px solid #2c394999;
+  border-bottom: 1px solid #2f303799;
 }
 html body .history-item:last-child { border-bottom: 0; }
 
@@ -860,7 +860,7 @@ html body #history-modal .modal-actions {
   display: flex;
   justify-content: flex-end;
   padding: 12px 24px 18px;
-  border-top: 1px solid #2c3949;
+  border-top: 1px solid #2f3037;
 }
 
 html body #history-modal #clear-history-button {

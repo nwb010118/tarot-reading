@@ -50,16 +50,24 @@ function renderShareCard(spec) {
     const images = loaded.filter(Boolean);
 
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0d1828');
-    bg.addColorStop(0.6, '#0a121e');
-    bg.addColorStop(1, '#152238');
+    bg.addColorStop(0, '#0a1636');
+    bg.addColorStop(0.6, '#020817');
+    bg.addColorStop(1, '#0b1532');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
     const glow = ctx.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, 560);
-    glow.addColorStop(0, 'rgba(216, 192, 143, 0.13)');
-    glow.addColorStop(1, 'rgba(216, 192, 143, 0)');
+    glow.addColorStop(0, 'rgba(217, 187, 124, 0.13)');
+    glow.addColorStop(1, 'rgba(217, 187, 124, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
+
+    // 카드 가장자리의 겹금선
+    ctx.strokeStyle = 'rgba(217, 187, 124, 0.7)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(30, 30, W - 60, H - 60);
+    ctx.strokeStyle = 'rgba(217, 187, 124, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(44, 44, W - 88, H - 88);
 
     ctx.fillStyle = 'rgba(240, 220, 174, 0.55)';
     for (let i = 0; i < 46; i += 1) {
@@ -73,10 +81,10 @@ function renderShareCard(spec) {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#d8c08f';
+    ctx.fillStyle = '#d9bb7c';
     ctx.font = '600 34px ' + SHARE_CARD_SERIF;
     ctx.fillText('운명포켓 · 마음을 비추는 곳', W / 2, 104);
-    ctx.fillStyle = 'rgba(216, 192, 143, 0.35)';
+    ctx.fillStyle = 'rgba(217, 187, 124, 0.35)';
     ctx.fillRect(W / 2 - 40, 130, 80, 2);
 
     // 내용 블록: 높이를 먼저 계산해 머리글(150)과 바닥글(1170) 사이 가운데에 놓는다
@@ -123,7 +131,7 @@ function renderShareCard(spec) {
             ctx.drawImage(img, x, y, widths[idx], cardH);
           }
           ctx.restore();
-          ctx.strokeStyle = 'rgba(216, 192, 143, 0.45)';
+          ctx.strokeStyle = 'rgba(217, 187, 124, 0.45)';
           ctx.lineWidth = 2;
           ctx.strokeRect(x, y, widths[idx], cardH);
           x += widths[idx] + gap;
@@ -132,7 +140,7 @@ function renderShareCard(spec) {
         // 달과 별: 홈 화면의 장식과 같은 금색 선
         const cx = W / 2;
         const cy = y + 60;
-        ctx.strokeStyle = 'rgba(216, 192, 143, 0.45)';
+        ctx.strokeStyle = 'rgba(217, 187, 124, 0.45)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(cx, cy, 58, 0, Math.PI * 2);
@@ -157,14 +165,14 @@ function renderShareCard(spec) {
           ctx.fillText(line, W / 2, y + titleSize * 0.82 + i * (titleSize + 18));
         });
       } else if (b.kind === 'sub') {
-        ctx.fillStyle = '#d8c08f';
+        ctx.fillStyle = '#d9bb7c';
         ctx.font = '500 36px ' + SHARE_CARD_FONT;
         ctx.fillText(subText, W / 2, y + 32);
       } else if (b.kind === 'rule') {
         const line = ctx.createLinearGradient(W / 2 - 200, 0, W / 2 + 200, 0);
-        line.addColorStop(0, 'rgba(216, 192, 143, 0)');
-        line.addColorStop(0.5, 'rgba(216, 192, 143, 0.6)');
-        line.addColorStop(1, 'rgba(216, 192, 143, 0)');
+        line.addColorStop(0, 'rgba(217, 187, 124, 0)');
+        line.addColorStop(0.5, 'rgba(217, 187, 124, 0.6)');
+        line.addColorStop(1, 'rgba(217, 187, 124, 0)');
         ctx.fillStyle = line;
         ctx.fillRect(W / 2 - 200, y, 400, 2);
       } else if (b.kind === 'lead') {
@@ -180,7 +188,7 @@ function renderShareCard(spec) {
     ctx.fillStyle = 'rgba(236, 230, 218, 0.55)';
     ctx.font = '400 30px ' + SHARE_CARD_FONT;
     ctx.fillText(spec.dateText, W / 2, H - 116);
-    ctx.fillStyle = '#d8c08f';
+    ctx.fillStyle = '#d9bb7c';
     ctx.font = '500 32px ' + SHARE_CARD_FONT;
     ctx.fillText(spec.siteText, W / 2, H - 66);
 

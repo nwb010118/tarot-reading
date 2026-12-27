@@ -1,4 +1,4 @@
-var OG_IMAGE_URL = 'https://nwb010118.github.io/tarot-reading/images/og-unmyeongpocket.jpg';
+var OG_IMAGE_URL = 'https://nwb010118.github.io/tarot-reading/images/og-unmyeongpocket-velvet.jpg';
 var ADSENSE_SCRIPT_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3608292673018037" crossorigin="anonymous"></script>\n';
 
 function escapeHtml(str) {
@@ -71,7 +71,7 @@ function renderCardPage(vm, nav) {
     '<meta charset="UTF-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
     '<title>' + escapeHtml(vm.title) + '</title>\n' +
-    '<meta name="theme-color" content="#0b1422">\n' +
+    '<meta name="theme-color" content="#020817">\n' +
     '<link rel="icon" type="image/svg+xml" href="../images/moon-mark.svg">\n' +
     '<meta name="description" content="' + escapeHtml(vm.description) + '">\n' +
     '<link rel="canonical" href="' + vm.canonicalUrl + '">\n' +
@@ -90,6 +90,7 @@ function renderCardPage(vm, nav) {
     '<link rel="stylesheet" href="../css/style.css">\n' +
     '<link rel="stylesheet" href="../css/salon.css">\n' +
     '<link rel="stylesheet" href="../css/refresh.css">\n' +
+    '<link rel="stylesheet" href="../css/pocket.css">\n' +
     '</head>\n' +
     '<body>\n' +
     '<div id="app" class="tarot-page">\n' +
@@ -156,7 +157,7 @@ function renderHubPage(allViewModels, canonicalUrl) {
     '<meta charset="UTF-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
     '<title>' + hubTitle + '</title>\n' +
-    '<meta name="theme-color" content="#0b1422">\n' +
+    '<meta name="theme-color" content="#020817">\n' +
     '<link rel="icon" type="image/svg+xml" href="../images/moon-mark.svg">\n' +
     '<meta name="description" content="' + hubDescription + '">\n' +
     '<link rel="canonical" href="' + canonicalUrl + '">\n' +
@@ -175,6 +176,7 @@ function renderHubPage(allViewModels, canonicalUrl) {
     '<link rel="stylesheet" href="../css/style.css">\n' +
     '<link rel="stylesheet" href="../css/salon.css">\n' +
     '<link rel="stylesheet" href="../css/refresh.css">\n' +
+    '<link rel="stylesheet" href="../css/pocket.css">\n' +
     '</head>\n' +
     '<body>\n' +
     '<div id="app" class="tarot-page">\n' +
