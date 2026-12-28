@@ -65,10 +65,10 @@ html body .ny { max-width: 620px; margin: 0 auto; color: var(--ink-soft); font-s
 
 /* 리포트 */
 .ny-report [tabindex="-1"]:focus { outline: none; }
-.ny-cover { display: flex; flex-direction: column; justify-content: space-between; min-height: min(78vh, 640px); min-height: min(78svh, 640px); padding: 28px 0 36px; }
+.ny-cover { display: flex; flex-direction: column; justify-content: space-between; padding: 28px 0 36px; }
 .ny .ny-brand { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0; color: var(--muted); font-size: 14px; }
 .ny-brand b { display: none; flex: none; color: var(--gold); font-family: var(--font-serif); font-size: 17px; font-weight: 600; }
-.ny .ny-cover .ny-han { margin: 24px 0 20px; font-size: clamp(104px, 30vw, 172px); line-height: 1.08; }
+.ny .ny-cover .ny-han { margin: 24px 0 20px; font-size: clamp(104px, 30vw, 172px); line-height: 1.08; white-space: nowrap; }
 .ny-cover h2 { margin: 0; color: var(--ink); font-size: 30px; }
 .ny .ny-one { margin: 20px 0 0; color: var(--gold-strong); font: 500 21px/1.65 var(--font-serif); }
 .ny-actions { padding: 24px 0 0; border-top: 1px solid var(--ny-line); }

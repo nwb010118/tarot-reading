@@ -85,7 +85,7 @@
 
   function reportHtml(r, birth) {
     const cover = '<header class="ny-cover"><p class="ny-brand"><b>운명포켓</b><span>' + r.ilganName + ', ' + r.ilganImage + '</span></p>'
-      + '<div><p class="ny-han" aria-hidden="true">丁<br>未</p><h2 id="ny-title" tabindex="-1">2027 정미년 신년 리포트</h2>'
+      + '<div><p class="ny-han" aria-hidden="true">丁未</p><h2 id="ny-title" tabindex="-1">2027 정미년 신년 리포트</h2>'
       + '<p class="ny-one">' + r.cover + '</p></div></header>';
 
     const me = '<p class="ny-birth">입력한 생일: ' + birth + '</p>'
