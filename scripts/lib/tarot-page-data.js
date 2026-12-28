@@ -42,18 +42,19 @@ function suitKeyOf(deckCard) {
   return deckCard.cardId.split('_')[0];
 }
 
+// 투자·건강은 카드마다 같은 안전 안내만 나오므로 항목에서 빼고, 카드 페이지 위쪽에서 한 번만 안내한다(render-tarot-pages.js의 reading-context).
 function buildOrientationView(entity, orientation) {
   const categories = CATEGORY_ORDER.map(function (categoryKey) {
     const catObj = entity.categories[categoryKey];
     const raw = catObj[orientation];
     const subchoices = CATEGORY_SUBCHOICES[categoryKey];
     const items = subchoices
-      ? subchoices.map(function (sc) {
-          return { subLabel: sc.label, text: getSensitiveReading(categoryKey, sc.key, entity.keywords[orientation]) || resolveCanonical(raw[sc.key]) };
-        })
+      ? subchoices
+          .filter(function (sc) { return !getSensitiveReading(categoryKey, sc.key); })
+          .map(function (sc) { return { subLabel: sc.label, text: resolveCanonical(raw[sc.key]) }; })
       : [{ subLabel: null, text: resolveCanonical(raw) }];
     return { label: CATEGORY_LABELS[categoryKey], items: items };
-  });
+  }).filter(function (cat) { return cat.items.length > 0; });
 
   return {
     keywords: entity.keywords[orientation],

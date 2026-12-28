@@ -100,7 +100,7 @@ function renderCardPage(vm, nav) {
     '<h1>' + escapeHtml(vm.name) + (vm.nameEn ? ' (' + escapeHtml(vm.nameEn) + ')' : '') + '</h1>\n' +
     '<figure class="card-hero-page"><img src="../' + vm.image + '" alt="' + escapeHtml(vm.name) + ' 타로 카드 이미지" width="480" height="830" fetchpriority="high"><figcaption>그림: Pamela Colman Smith · RWS 덱 · <a href="' + escapeHtml(vm.imageSourceUrl) + '">Wikimedia Commons 원본·이용 조건</a></figcaption></figure>\n' +
     renderEditorial(vm.editorial) +
-    '<p class="reading-context">아래 상황별 문장은 상징을 일상에 연결하는 오락용 해석입니다. 실제 사건·건강 상태·투자 성과를 예측하지 않습니다.</p>\n' +
+    '<p class="reading-context">아래 상황별 문장은 상징을 일상에 연결하는 오락용 해석입니다. 건강과 투자는 카드로 판단할 일이 아니어서 카드별 풀이를 싣지 않습니다. <a href="../guides/sensitive-questions.html">건강·투자 질문을 다루는 방식</a></p>\n' +
     renderOrientationSection('정방향', vm.upright) +
     renderOrientationSection('역방향', vm.reversed) +
     '<nav class="card-pager" aria-label="다른 카드 보기">' +

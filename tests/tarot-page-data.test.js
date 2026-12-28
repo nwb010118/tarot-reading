@@ -43,17 +43,18 @@ deck.forEach(function (card) {
     const view = vm[orientation];
     assert.ok(Array.isArray(view.keywords) && view.keywords.length > 0, card.cardId + '.' + orientation + '.keywords');
     assert.ok(typeof view.advice === 'string' && view.advice.length > 0, card.cardId + '.' + orientation + '.advice');
-    assert.strictEqual(view.categories.length, CATEGORY_ORDER.length, card.cardId + '.' + orientation + ' category count');
+    assert.strictEqual(view.categories.length, CATEGORY_ORDER.length - 1, card.cardId + '.' + orientation + ' category count');
 
     let totalItems = 0;
     view.categories.forEach(function (cat) {
       cat.items.forEach(function (item) {
         totalItems++;
+        assert.ok(!item.text.includes('자기성찰 키워드'), card.cardId + ' 안전 안내 반복');
         assert.ok(typeof item.text === 'string' && item.text.length > 0, card.cardId + '.' + orientation + '.' + cat.label + ' text');
       });
     });
-    // 7개 카테고리 x 2개 subchoice + money(3개 subchoice: 소비/투자/수입) + 3개 단일 카테고리 = 20
-    assert.strictEqual(totalItems, 20, card.cardId + '.' + orientation + ' total category items (expected 20)');
+    // 투자·건강은 페이지에서 한 번만 안내하므로 뺀다: 6개 카테고리 x 2개 + money 2개(소비/수입) + 단일 3개 = 17
+    assert.strictEqual(totalItems, 17, card.cardId + '.' + orientation + ' total category items (expected 17)');
   });
 });
 
