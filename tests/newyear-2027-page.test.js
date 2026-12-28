@@ -45,6 +45,8 @@ async function main() {
   const w = app.window;
   let printed = 0;
   let cardSpec = null;
+  const counted = [];
+  w.ReportStats.count = function () { counted.push(Array.from(arguments)); };
   w.scrollTo = function () {};
   w.print = function () { printed += 1; };
   w.renderShareCard = function (spec) { cardSpec = spec; return Promise.reject(new Error('no canvas')); };
@@ -110,6 +112,9 @@ async function main() {
   assert.ok(!leak.test(w.document.title), 'title has no birth data');
   act('print');
   assert.strictEqual(printed, 1);
+  act('image');
+  await wait(20);
+  assert.deepStrictEqual(counted, [['done'], ['share'], ['pdf'], ['image']], 'statistics get fixed names only, and failed input is not counted');
 
   // 단계 버튼은 주소와 화면 기록을 바꾸지 않는다
   const depth = w.history.length;
