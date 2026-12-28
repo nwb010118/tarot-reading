@@ -198,7 +198,7 @@
     reportEl.innerHTML = reportHtml(report, birthText(input, report));
     history.pushState({ nyReport: true }, '');
     show(true);
-    ReportStats.count('done');
+    SiteStats.count('done');
   });
 
   reportEl.addEventListener('click', function (event) {
@@ -212,14 +212,14 @@
     }
     if (button.dataset.act === 'image') {
       saveShareImage(current.file, button);
-      ReportStats.count('image');
+      SiteStats.count('image');
     }
     if (button.dataset.act === 'share') {
       shareText(shareSummary(current.report), button);
-      ReportStats.count('share');
+      SiteStats.count('share');
     }
     if (button.dataset.act === 'print') {
-      ReportStats.count('pdf');
+      SiteStats.count('pdf');
       printOrGuide(PAGE_URL, button);
     }
     if (button.dataset.act === 'again') history.back();
@@ -233,5 +233,5 @@
   if (history.state && history.state.nyReport) history.replaceState(null, '');
   syncForm();
   showShared();
-  ReportStats.count('visit');
+  SiteStats.count('visit');
 })();

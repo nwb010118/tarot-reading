@@ -802,6 +802,7 @@
       screenReading.classList.remove('hidden');
       showZodiacSummary();
       saveZodiacReading();
+      SiteStats.count('zodiac');
       setupPromiseBox();
       return;
     }
@@ -820,6 +821,7 @@
       screenReading.classList.remove('hidden');
       showDdiSummary();
       saveDdiReading();
+      SiteStats.count('ddi');
       setupPromiseBox();
       return;
     }
@@ -833,6 +835,7 @@
       screenReading.classList.remove('hidden');
       showSajuSummary(input, saju);
       saveSajuReading(input, saju);
+      SiteStats.count('saju');
       setupPromiseBox();
       return;
     }
@@ -876,6 +879,7 @@
       screenReading.classList.remove('hidden');
       showCompatibilitySummary(label1, label2, tierInfo, saju1, saju2, { tier: tier, factors: factors, people: people, notes: notes, labels: [label1, label2] });
       saveCompatibilityReading(selectedCompatSubtype, label1, label2, tierInfo);
+      SiteStats.count('compatibility');
       return;
     }
 
@@ -1714,6 +1718,7 @@
         if (flippedCount === draw.length && !historySaved) {
           showSummary(draw);
           saveCurrentReading(draw);
+          if (!sharedView) SiteStats.count('tarot'); // 공유받은 결과를 열어 본 것은 세지 않는다
           setupPromiseBox();
           historySaved = true;
         }
@@ -2187,4 +2192,5 @@
     if (sharedReading && sharedReading.kind === 'tarot' && sharedReading.c) loadTarotFull().then(function () { showSharedReading(sharedReading); });
     else if (sharedReading) showSharedReading(sharedReading);
   }
+  SiteStats.count('home');
 })();

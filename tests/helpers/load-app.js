@@ -51,6 +51,7 @@ async function loadApp(options) {
       Object.keys(opts.storage || {}).forEach(function (key) {
         window.localStorage.setItem(key, opts.storage[key]);
       });
+      if (opts.init) opts.init(window);
       window.addEventListener('error', function (event) { errors.push(String(event.message)); });
     }
   });
