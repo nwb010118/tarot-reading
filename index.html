@@ -22,16 +22,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
-// 첫 화면의 큰 그림을 먼저 받고 나서 글꼴을 켠다. 느린 휴대폰에서 글꼴이 그림을 밀어내지 않게 한다.
+// 받는 순서: 큰 그림 → 운세 파일 → 글꼴. 느린 휴대폰에서 글꼴이 그림과 버튼을 늦추지 않게 한다.
+// 운세 파일이 늦어도 7초 뒤에는 글꼴을 켠다.
 function useFontAfterHero(link) {
-  const img = document.querySelector('.hero-art img');
-  if (!img && document.readyState === 'loading') { setTimeout(useFontAfterHero, 50, link); return; }
-  // 제목 글꼴은 이 페이지에 필요한 글자(text=)와 나머지 글자 목록을 함께 켠다. 뒤에 적은 앞의 것이 먼저 쓰인다.
+  // 제목 글꼴은 이 페이지에 필요한 글자(text=)와 나머지 글자 목록을 함께 켠다. 뒤에 적은 쪽(필요한 글자)이 먼저 쓰인다.
   const rest = /[&]text=/.test(link.href) && document.getElementById('serif-rest');
   const on = function () { link.media = 'all'; if (rest) rest.media = 'all'; };
-  if (!img || img.complete) { on(); return; }
-  img.addEventListener('load', on);
-  img.addEventListener('error', on);
+  if (window.homeReady) { on(); return; }
+  window.addEventListener('homeready', on);
+  setTimeout(on, 7000);
 }
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="useFontAfterHero(this)"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
@@ -503,6 +502,7 @@ function useFontAfterHero(link) {
       if (left) return;
       ready = true;
       window.homeReady = true;
+      window.dispatchEvent(new Event('homeready'));
       if (early && early.isConnected) early.click();
     };
     list.forEach(function (tag) {
