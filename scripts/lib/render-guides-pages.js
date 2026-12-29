@@ -1,5 +1,6 @@
 const { SITE_BASE } = require('./tarot-page-data.js');
 const { GUIDE_CATEGORY_LABELS, GUIDE_CATEGORY_ORDER, GUIDE_CATEGORY_INTROS } = require('../../data/guides-data.js');
+const { GUIDE_DATES } = require('../../data/guides-dates.js');
 
 var OG_IMAGE_URL = SITE_BASE + 'images/og-unmyeongpocket-velvet.jpg';
 var ADSENSE_SCRIPT_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3608292673018037" crossorigin="anonymous"></script>\n';
@@ -63,6 +64,11 @@ var GUIDE_TOOLS = {
   ddi: ['#ddi', '오늘의 띠운세 보기'], compatibility: ['#compatibility', '무료 궁합 보기'], standards: ['', '운명포켓에서 운세 보기']
 };
 
+function dateLabel(iso) {
+  const p = iso.split('-').map(Number);
+  return p[0] + '년 ' + p[1] + '월 ' + p[2] + '일';
+}
+
 // 검색 결과에 글의 위치가 '운세 가이드 > 글 제목'으로 나오도록 알려 준다
 function guideJsonLd(guide, canonicalUrl) {
   const data = [
@@ -70,7 +76,7 @@ function guideJsonLd(guide, canonicalUrl) {
       { '@type': 'ListItem', position: 1, name: '운명포켓', item: SITE_BASE },
       { '@type': 'ListItem', position: 2, name: '운세 가이드', item: SITE_BASE + 'guides/index.html' },
       { '@type': 'ListItem', position: 3, name: guide.title, item: canonicalUrl }] },
-    { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.description, inLanguage: 'ko-KR', image: OG_IMAGE_URL, mainEntityOfPage: canonicalUrl,
+    { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.description, dateModified: GUIDE_DATES[guide.slug], inLanguage: 'ko-KR', image: OG_IMAGE_URL, mainEntityOfPage: canonicalUrl,
       author: { '@type': 'Organization', name: '운명포켓', url: SITE_BASE + 'about.html' }, publisher: { '@type': 'Organization', name: '운명포켓', url: SITE_BASE } }
   ];
   return '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g, '\\u003c') + '</script>\n';
@@ -123,7 +129,7 @@ function renderGuidePage(guide, categoryGuides) {
     '<p class="hero-copy"><a href="' + GUIDES_DIR_LINKS.homeHref + '">홈</a> &gt; <a href="' + GUIDES_DIR_LINKS.guidesHref + '">운세 가이드</a> &gt; ' + escapeHtml(guide.title) + '</p>\n' +
     '<section class="legal-section">\n' +
     '<h1>' + escapeHtml(guide.title) + '</h1>\n' +
-    '<p class="eyebrow">' + escapeHtml(categoryLabel) + '</p>\n' +
+    '<p class="eyebrow">' + escapeHtml(categoryLabel) + ' · 수정: <time datetime="' + GUIDE_DATES[guide.slug] + '">' + dateLabel(GUIDE_DATES[guide.slug]) + '</time></p>\n' +
     guide.bodyHtml.join('\n') + '\n' +
     '</section>\n' +
     (NEWYEAR_REPORT_CATEGORIES.includes(guide.category) ? NEWYEAR_REPORT_LINK : '') +

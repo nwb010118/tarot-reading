@@ -7,6 +7,8 @@ GUIDES.forEach(function (g) {
   const rendered = renderGuidePage(g, GUIDES.filter(function (other) { return other.category === g.category; }));
   const headings = [...rendered.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(function (match) { return match[1]; });
   assert.deepStrictEqual(headings, [escapeHtml(g.title)], g.slug + ' must have exactly one H1 with its title');
+  const updated = (rendered.match(/수정: <time datetime="(\d{4}-\d{2}-\d{2})">\d{4}년 \d+월 \d+일<\/time>/) || [])[1];
+  assert.ok(updated && rendered.includes('"dateModified":"' + updated + '"'), g.slug + ' must show its last edited date (data/guides-dates.js)');
 });
 
 // what-is-tarot 카드 페이지 검증
