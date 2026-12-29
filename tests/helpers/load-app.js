@@ -63,6 +63,14 @@ async function loadApp(options) {
   await wait(50);
 
   const window = dom.window;
+  // 첫 화면은 큰 그림을 받은 뒤에 운세 파일을 받으므로, 그림이 왔다고 알리고 준비될 때까지 기다린다
+  const hero = window.document.querySelector('script[data-home-src]') && window.document.querySelector('.hero-art img');
+  if (hero && !opts.beforeHero) {
+    hero.dispatchEvent(new window.Event('load'));
+    for (let i = 0; i < 200 && !window.homeReady; i += 1) await wait(25);
+    if (!window.homeReady) throw new Error('home scripts did not finish loading');
+    await wait(50);
+  }
   // 타로의 주제별 글은 나중에 불러오므로, 따로 시험할 때가 아니면 미리 받아 둔다
   if (window.loadTarotFull && !opts.lazyTarot) await window.loadTarotFull();
   const doc = window.document;
