@@ -386,7 +386,7 @@ const NEW_GUIDES = [
         `<tr><th scope="row">삼합</th><td>같은 삼합 묶음의 두 띠</td><td>같은 방향으로 힘을 모음</td></tr>` +
         `<tr><th scope="row">육합</th><td>육합 여섯 쌍 중 하나</td><td>짝을 이루듯 끌림</td></tr>` +
         `<tr><th scope="row">동일 띠</th><td>두 사람의 띠가 같음</td><td>거울처럼 서로를 비춤</td></tr>` +
-        `<tr><th scope="row">무관계</th><td>위 어느 관계에도 속하지 않음</td><td>하기 나름인 담백한 사이</td></tr>` +
+        `<tr><th scope="row">담백한 사이</th><td>위 어느 관계에도 속하지 않음</td><td>두 사람이 하기 나름인 관계</td></tr>` +
         `<tr><th scope="row">충</th><td>정반대 자리의 두 띠</td><td>다름이 선명하게 드러남</td></tr>` +
         `</tbody></table>`,
       `<p>삼합, 육합, 충이 무엇인지는 <a href="ddi-samhap-yukhap-chung.html">띠의 삼합·육합·충 글</a>에서 표로 정리해 두었습니다.</p>`,

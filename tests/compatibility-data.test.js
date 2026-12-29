@@ -35,7 +35,7 @@ function assertPool(field, label) {
 
 const LOCKED_LABELS = {
   same_element: '동일원소', complement: '보완원소', other: '그 외 조합', samhap: '삼합', yukhap: '육합', same: '동일 띠',
-  none: '무관계', chung: '충', sangsaeng: '상생', bihwa: '비화', sanggeuk: '상극'
+  none: '담백한 사이', chung: '충', sangsaeng: '상생', bihwa: '비화', sanggeuk: '상극'
 };
 
 EXPECTED_TIERS.forEach(function (tier) {

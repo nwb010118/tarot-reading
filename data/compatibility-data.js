@@ -126,7 +126,7 @@ const COMPAT_TIER_DATA = {
     ]
   },
   none: {
-    label: '무관계',
+    label: '담백한 사이',
     text: {
       a: [
         '{a}와(과) {b}은(는) 특별한 상충 관계가 없는 무난한 궁합입니다.',

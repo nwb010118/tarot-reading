@@ -65,4 +65,26 @@ assert.strictEqual(tie.category, null);
 assert.deepStrictEqual(tie.candidates.slice().sort(), ['love', 'money']);
 assert.deepStrictEqual(classifyQuestion('오늘 하루는 어떨까요?').candidates, []);
 assert.deepStrictEqual(classifyQuestion('이직해도 될까요?').candidates, [], 'confident result has no candidates');
+// 2026-12-29 검사에서 놓친 질문들
+[['남자친구가 바람피우는 것 같아요', 'love', 'couple'], ['남편이랑 자꾸 싸워요', 'love', 'couple'], ['이혼해야 할까요?', 'love', 'couple'],
+  ['부모님이 반대하는 결혼 해도 될까요', 'love', 'couple'], ['직장 동료랑 사귀어도 될까', 'love', 'solo'], ['친구랑 사귀어도 될까요', 'love', 'solo'],
+  ['복권 사도 될까요', 'money', 'invest'], ['자격증 딸 수 있을까', 'study', 'exam'], ['운전면허 딸 수 있을까요', 'study', 'exam'],
+  ['요즘 잠을 못 자요', 'health', 'mind'], ['시어머니랑 사이가 안 좋아요', 'relationships', 'existing'], ['동생이랑 싸웠어요', 'relationships', null],
+  ['엄마 건강이 걱정돼요', 'health', 'body'], ['친구들과 사귀는 게 어려워요', 'relationships', null], ['아이폰 사도 될까요', null, null],
+  ['빌려준 돈 받아낼 수 있을까요', 'money', null], ['잃어버린 반지를 찾아내고 싶어요', null, null], ['영어 공부부터 할까요', 'study', null],
+  ['해외도 괜찮을까요', null, null], ['거래처가 자꾸 바뀌어요', 'business', 'running'], ['아내와 대화가 잘 될까요', 'love', 'couple'],
+  ['친구 결혼식에 가도 될까요', null, null], ['딸이 잘 자라고 있을까요', 'children', null], ['남자친구랑 화해할 수 있을까요', null, null]
+].forEach(function (c) {
+  const r = classifyQuestion(c[0]);
+  assert.strictEqual(r.category, c[1], 'category: ' + c[0]);
+  if (c[2]) assert.strictEqual(r.subchoice, c[2], 'subchoice: ' + c[0]);
+});
+
+// 한계에 다다랐다는 말은 상담 안내로, 흔한 과장이나 동식물 이야기는 그대로 둔다
+['죽을 것 같이 힘들어요', '죽을 것 같아요', '너무 힘들어서 죽을 거 같아요', '이러다가 죽을 것 같아요', '죽을 만큼 괴로워요', '죽을 만큼 너무 힘들어요', '외로워 죽겠어요', '죽고만 싶어요'].forEach(function (t) {
+  assert.ok(classifyQuestion(t).safetyMessage.indexOf('109') !== -1, 'at limit: ' + t);
+});
+['배고파 죽을 것 같아요', '보고 싶어 죽을 것 같아요', '더워서 진짜 죽을 것 같아', '화분이 죽을 것 같아요', '게임에서 죽을 것 같아', '죽을 만큼 사랑해요', '배고파 죽겠다', '심심해 죽겠어요'].forEach(function (t) {
+  assert.strictEqual(classifyQuestion(t).safety, false, 'ordinary: ' + t);
+});
 console.log('question-intent-colloquial ok');
