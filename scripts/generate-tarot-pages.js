@@ -10,6 +10,7 @@ global.TAROT_PENTACLES = require('../data/tarot-data-pentacles.js').TAROT_PENTAC
 const { getFullDeck } = require('../data/tarot-data.js');
 const { buildCardViewModel, SITE_BASE, slugify } = require('./lib/tarot-page-data.js');
 const { renderCardPage, renderHubPage } = require('./lib/render-tarot-pages.js');
+const { withSerifFont } = require('./lib/serif-font.js');
 
 const ROOT = path.join(__dirname, '..');
 const TAROT_DIR = path.join(ROOT, 'tarot');
@@ -44,11 +45,11 @@ function generate(options) {
   viewModels.forEach(function (vm, index) {
     const nav = buildNavFor(index, viewModels);
     const html = renderCardPage(vm, nav);
-    fs.writeFileSync(path.join(tarotDir, vm.slug + '.html'), html, 'utf8');
+    fs.writeFileSync(path.join(tarotDir, vm.slug + '.html'), withSerifFont(html), 'utf8');
   });
 
   const hubHtml = renderHubPage(viewModels, SITE_BASE + 'tarot/index.html');
-  fs.writeFileSync(path.join(tarotDir, 'index.html'), hubHtml, 'utf8');
+  fs.writeFileSync(path.join(tarotDir, 'index.html'), withSerifFont(hubHtml), 'utf8');
 
   writeSlugMap(deck, opts.slugMapPath || path.join(ROOT, 'data', 'tarot-slugs.js'));
 }

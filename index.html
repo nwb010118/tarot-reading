@@ -26,17 +26,19 @@
 function useFontAfterHero(link) {
   const img = document.querySelector('.hero-art img');
   if (!img && document.readyState === 'loading') { setTimeout(useFontAfterHero, 50, link); return; }
-  const on = function () { link.media = 'all'; };
+  // 제목 글꼴은 이 페이지에 필요한 글자(text=)와 나머지 글자 목록을 함께 켠다. 뒤에 적은 앞의 것이 먼저 쓰인다.
+  const rest = /[&]text=/.test(link.href) && document.getElementById('serif-rest');
+  const on = function () { link.media = 'all'; if (rest) rest.media = 'all'; };
   if (!img || img.complete) { on(); return; }
   img.addEventListener('load', on);
   img.addEventListener('error', on);
 }
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="useFontAfterHero(this)"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" media="print" onload="useFontAfterHero(this)"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap"></noscript>
+<link id="serif-rest" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" media="print"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&text=%20().0123456789%3F%C2%B7%E4%B8%81%E6%9C%AA%EA%B0%80%EA%B0%81%EA%B0%84%EA%B0%90%EA%B1%B0%EA%B1%B8%EA%B2%80%EA%B2%83%EA%B2%89%EA%B2%8C%EA%B2%A8%EA%B2%B0%EA%B3%84%EA%B3%A0%EA%B3%B3%EA%B3%BC%EA%B4%80%EA%B5%90%EA%B6%81%EA%B7%B8%EA%B8%80%EA%B8%88%EA%B8%89%EA%B8%B0%EA%B9%8C%EA%BA%BC%EA%BB%98%EB%82%98%EB%82%9C%EB%82%A8%EB%82%B4%EB%85%84%EB%86%93%EB%88%84%EB%88%88%EB%8A%94%EB%8A%98%EB%8A%A5%EB%8B%88%EB%8B%A4%EB%8B%A8%EB%8B%AC%EB%8B%B9%EB%8C%80%EB%8D%94%EB%8D%98%EB%8F%84%EB%8F%8C%EB%8F%99%EB%90%98%EB%91%90%EB%91%94%EB%91%98%EB%93%9C%EB%93%A0%EB%93%A4%EB%94%B0%EB%95%8C%EB%96%A0%EB%96%A4%EB%9C%BB%EB%9D%A0%EB%9D%BC%EB%9E%8C%EB%9E%98%EB%9F%AC%EB%A0%88%EB%A0%A4%EB%A0%A5%EB%A1%9C%EB%A1%9D%EB%A3%A8%EB%A5%98%EB%A5%B4%EB%A5%B8%EB%A5%BC%EB%A6%84%EB%A6%AC%EB%A6%B0%EB%A6%BC%EB%A7%88%EB%A7%8C%EB%A7%90%EB%A7%9E%EB%A7%A4%EB%A8%B8%EB%A8%BC%EB%A9%88%EB%A9%B0%EB%A9%B4%EB%AA%85%EB%AA%A8%EB%AA%A9%EB%AC%B4%EB%AC%B8%EB%AC%BB%EB%AC%BC%EB%AF%B8%EB%AF%BF%EB%B0%80%EB%B0%94%EB%B0%9B%EB%B0%9C%EB%B0%A9%EB%B2%88%EB%B2%95%EB%B3%80%EB%B3%84%EB%B3%B4%EB%B3%BC%EB%B6%80%EB%B6%84%EB%B6%99%EB%B9%84%EC%81%9C%EC%82%AC%EC%82%B4%EC%82%BC%EC%83%81%EC%83%88%EC%83%9D%EC%84%9C%EC%84%A0%EC%84%B1%EC%84%B8%EC%86%8C%EC%86%8D%EC%86%90%EC%86%94%EC%88%98%EC%88%9C%EC%88%A8%EC%8A%A4%EC%8A%B5%EC%8B%9C%EC%8B%9D%EC%8B%A0%EC%8B%A4%EC%8B%AC%EC%8C%93%EC%94%A9%EC%95%84%EC%95%85%EC%95%88%EC%95%8A%EC%95%9E%EC%95%BC%EC%96%91%EC%96%B4%EC%96%B5%EC%97%86%EC%97%87%EC%97%90%EC%97%AC%EC%97%AD%EC%97%B0%EC%98%A4%EC%98%A8%EC%98%AE%EC%99%84%EC%9A%94%EC%9A%B0%EC%9A%B4%EC%9B%80%EC%9B%8C%EC%9B%90%EC%9B%94%EC%9C%84%EC%9C%A0%EC%9C%BC%EC%9D%80%EC%9D%84%EC%9D%8C%EC%9D%98%EC%9D%B4%EC%9D%B8%EC%9D%BC%EC%9D%BD%EC%9E%85%EC%9E%88%EC%9E%90%EC%9E%91%EC%9E%A0%EC%9E%A1%EC%9E%A5%EC%A0%80%EC%A0%81%EC%A0%84%EC%A0%88%EC%A0%90%EC%A0%95%EC%A0%9C%EC%A0%B8%EC%A1%B0%EC%A2%85%EC%A2%8B%EC%A3%BC%EC%A3%BD%EC%A4%80%EC%A4%91%EC%A7%80%EC%A7%81%EC%A7%84%EC%A7%88%EC%A7%91%EC%B0%A8%EC%B0%BE%EC%B6%94%EC%B6%B0%EC%B9%98%EC%B9%B4%EC%BB%B5%EC%BC%93%ED%80%B4%ED%80%B8%ED%81%B4%ED%82%B9%ED%83%80%ED%83%91%ED%83%9C%ED%84%B0%ED%8A%B8%ED%8C%90%ED%8E%9C%ED%8E%B4%ED%8F%AC%ED%91%9C%ED%92%80%ED%95%98%ED%95%9C%ED%95%A0%ED%95%A8%ED%95%A9%ED%95%B4%ED%96%89%ED%96%A5%ED%98%84%ED%98%BC%ED%99%94%ED%99%95%ED%99%A9%ED%9A%8C%ED%9A%8D%ED%9D%90%ED%9D%94%ED%9E%88%ED%9E%98&display=swap" media="print" onload="useFontAfterHero(this)" onerror="useFontAfterHero(this)"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css?v=47792bca">
 <link rel="stylesheet" href="css/salon.css?v=724bdb6a">
-<link rel="stylesheet" href="css/refresh.css?v=bab29d78">
+<link rel="stylesheet" href="css/refresh.css?v=b97bc5b9">
 <link rel="stylesheet" href="css/pocket.css?v=fc2ca8e0">
 </head>
 <body>
@@ -51,7 +53,7 @@ function useFontAfterHero(link) {
   </header>
 
   <div class="hero free-hero home-hero">
-    <picture class="hero-art"><source media="(max-width: 700px)" srcset="images/pocket/hero-m.webp" width="780" height="882"><img src="images/pocket/hero.webp" alt="" width="1536" height="1024" fetchpriority="high"></picture>
+    <picture class="hero-art"><source media="(max-width: 700px)" type="image/avif" srcset="images/pocket/hero-m.avif" width="780" height="882"><source media="(max-width: 700px)" srcset="images/pocket/hero-m.webp" width="780" height="882"><source type="image/avif" srcset="images/pocket/hero.avif" width="1536" height="1024"><img src="images/pocket/hero.webp" alt="" width="1536" height="1024" fetchpriority="high"></picture>
     <div class="hero-message">
       <p class="eyebrow">주머니 속 나의 운세</p>
       <h1>오늘의 운세를<br><em>살며시</em> 꺼내 보세요</h1>
@@ -427,61 +429,61 @@ function useFontAfterHero(link) {
   <p id="site-disclaimer">운세는 가볍게, 선택은 당신답게.<br>오락 목적의 콘텐츠이며 전문적인 법률·의료·재정·심리 상담을 대체하지 않습니다.</p>
 </div>
 
-<script src="data/tarot-base.js?v=b590eec0" fetchpriority="low"></script>
+<script src="data/tarot-base.js?v=b590eec0" defer fetchpriority="low"></script>
 <script type="text/plain" data-src="data/tarot-data-major.js?v=b44d0a86"></script>
 <script type="text/plain" data-src="data/tarot-data-wands.js?v=bee9cbb9"></script>
 <script type="text/plain" data-src="data/tarot-data-cups.js?v=32b7656d"></script>
 <script type="text/plain" data-src="data/tarot-data-swords.js?v=50f31641"></script>
 <script type="text/plain" data-src="data/tarot-data-pentacles.js?v=1b843577"></script>
 <script type="text/plain" data-src="data/tarot-data.js?v=9c8cf99d"></script>
-<script src="data/tarot-onecard-major.js?v=47453451" fetchpriority="low"></script>
-<script src="data/tarot-onecard-wands.js?v=c809b28e" fetchpriority="low"></script>
-<script src="data/tarot-onecard-cups.js?v=c138d827" fetchpriority="low"></script>
-<script src="data/tarot-onecard-swords.js?v=d5078a39" fetchpriority="low"></script>
-<script src="data/tarot-onecard-pentacles.js?v=2749f6a8" fetchpriority="low"></script>
-<script src="data/tarot-onecard.js?v=10a3373a" fetchpriority="low"></script>
-<script src="data/tarot-spreads.js?v=5317b0ce" fetchpriority="low"></script>
-<script src="data/tarot-threecard.js?v=70b25f31" fetchpriority="low"></script>
-<script src="data/zodiac-data.js?v=bcb28e1e" fetchpriority="low"></script>
-<script src="data/zodiac-daily.js?v=549b5775" fetchpriority="low"></script>
-<script src="data/zodiac-flow.js?v=82a00a75" fetchpriority="low"></script>
-<script src="data/ddi-data.js?v=483850c3" fetchpriority="low"></script>
-<script src="data/ddi-daily.js?v=1327f1f8" fetchpriority="low"></script>
-<script src="data/ddi-flow.js?v=7479bfe5" fetchpriority="low"></script>
-<script src="data/lunar-table.js?v=60db5997" fetchpriority="low"></script>
-<script src="data/saju-data.js?v=d9cb59f2" fetchpriority="low"></script>
-<script src="data/saju-sections.js?v=feeac933" fetchpriority="low"></script>
-<script src="data/saju-depth.js?v=277d5dab" fetchpriority="low"></script>
-<script src="data/saju-chart-text.js?v=898da02c" fetchpriority="low"></script>
-<script src="data/saju-guide-text.js?v=6080421b" fetchpriority="low"></script>
-<script src="data/compatibility-data.js?v=6f691bac" fetchpriority="low"></script>
-<script src="data/compat-sections.js?v=af5b245e" fetchpriority="low"></script>
-<script src="data/compat-relation.js?v=0b70b295" fetchpriority="low"></script>
-<script src="data/voice.js?v=5f36a0a4" fetchpriority="low"></script>
-<script src="data/category-labels.js?v=a1aed877" fetchpriority="low"></script>
-<script src="data/tarot-slugs.js?v=14e4926e" fetchpriority="low"></script>
-<script src="js/seeded-random.js?v=24ac351c" fetchpriority="low"></script>
-<script src="js/journal-logic.js?v=ad6af214" fetchpriority="low"></script>
-<script src="js/share-logic.js?v=f7e0600a" fetchpriority="low"></script>
-<script src="js/share-card.js?v=2492e293" fetchpriority="low"></script>
-<script src="js/share-actions.js?v=62a7ca05" fetchpriority="low"></script>
-<script src="js/compat-relations.js?v=32e930a6" fetchpriority="low"></script>
-<script src="js/ddi-boundary.js?v=d1539198" fetchpriority="low"></script>
-<script src="js/question-intent.js?v=0d2836ff" fetchpriority="low"></script>
-<script src="js/deck-logic.js?v=70705a2b" fetchpriority="low"></script>
-<script src="js/history-store.js?v=dc7cd81a" fetchpriority="low"></script>
-<script src="js/lunar-convert.js?v=5aeaa53c" fetchpriority="low"></script>
-<script src="js/saju-calc.js?v=39c8599e" fetchpriority="low"></script>
-<script src="js/day-flow.js?v=e131a3a9" fetchpriority="low"></script>
-<script src="js/flow-reading.js?v=18d3ac7b" fetchpriority="low"></script>
-<script src="js/saju-interpret.js?v=0cfd7aa7" fetchpriority="low"></script>
-<script src="js/saju-chart.js?v=e42ac5bc" fetchpriority="low"></script>
-<script src="js/compatibility-calc.js?v=f9416760" fetchpriority="low"></script>
-<script src="data/reading-guidance.js?v=90813685" fetchpriority="low"></script>
-<script src="js/text-ending.js?v=acc154d8" fetchpriority="low"></script>
-<script src="js/birth-input.js?v=e7a3a041" fetchpriority="low"></script>
-<script src="js/site-stats.js?v=3fdd51fe" fetchpriority="low"></script>
-<script src="js/app.js?v=ea6f2040" fetchpriority="low"></script>
-<script src="js/salon-flow.js?v=723ed289" fetchpriority="low"></script>
+<script src="data/tarot-onecard-major.js?v=47453451" defer fetchpriority="low"></script>
+<script src="data/tarot-onecard-wands.js?v=c809b28e" defer fetchpriority="low"></script>
+<script src="data/tarot-onecard-cups.js?v=c138d827" defer fetchpriority="low"></script>
+<script src="data/tarot-onecard-swords.js?v=d5078a39" defer fetchpriority="low"></script>
+<script src="data/tarot-onecard-pentacles.js?v=2749f6a8" defer fetchpriority="low"></script>
+<script src="data/tarot-onecard.js?v=10a3373a" defer fetchpriority="low"></script>
+<script src="data/tarot-spreads.js?v=5317b0ce" defer fetchpriority="low"></script>
+<script src="data/tarot-threecard.js?v=70b25f31" defer fetchpriority="low"></script>
+<script src="data/zodiac-data.js?v=bcb28e1e" defer fetchpriority="low"></script>
+<script src="data/zodiac-daily.js?v=549b5775" defer fetchpriority="low"></script>
+<script src="data/zodiac-flow.js?v=82a00a75" defer fetchpriority="low"></script>
+<script src="data/ddi-data.js?v=483850c3" defer fetchpriority="low"></script>
+<script src="data/ddi-daily.js?v=1327f1f8" defer fetchpriority="low"></script>
+<script src="data/ddi-flow.js?v=7479bfe5" defer fetchpriority="low"></script>
+<script src="data/lunar-table.js?v=60db5997" defer fetchpriority="low"></script>
+<script src="data/saju-data.js?v=d9cb59f2" defer fetchpriority="low"></script>
+<script src="data/saju-sections.js?v=feeac933" defer fetchpriority="low"></script>
+<script src="data/saju-depth.js?v=277d5dab" defer fetchpriority="low"></script>
+<script src="data/saju-chart-text.js?v=898da02c" defer fetchpriority="low"></script>
+<script src="data/saju-guide-text.js?v=6080421b" defer fetchpriority="low"></script>
+<script src="data/compatibility-data.js?v=6f691bac" defer fetchpriority="low"></script>
+<script src="data/compat-sections.js?v=af5b245e" defer fetchpriority="low"></script>
+<script src="data/compat-relation.js?v=0b70b295" defer fetchpriority="low"></script>
+<script src="data/voice.js?v=5f36a0a4" defer fetchpriority="low"></script>
+<script src="data/category-labels.js?v=a1aed877" defer fetchpriority="low"></script>
+<script src="data/tarot-slugs.js?v=14e4926e" defer fetchpriority="low"></script>
+<script src="js/seeded-random.js?v=24ac351c" defer fetchpriority="low"></script>
+<script src="js/journal-logic.js?v=ad6af214" defer fetchpriority="low"></script>
+<script src="js/share-logic.js?v=f7e0600a" defer fetchpriority="low"></script>
+<script src="js/share-card.js?v=8972ea79" defer fetchpriority="low"></script>
+<script src="js/share-actions.js?v=62a7ca05" defer fetchpriority="low"></script>
+<script src="js/compat-relations.js?v=32e930a6" defer fetchpriority="low"></script>
+<script src="js/ddi-boundary.js?v=d1539198" defer fetchpriority="low"></script>
+<script src="js/question-intent.js?v=0d2836ff" defer fetchpriority="low"></script>
+<script src="js/deck-logic.js?v=70705a2b" defer fetchpriority="low"></script>
+<script src="js/history-store.js?v=dc7cd81a" defer fetchpriority="low"></script>
+<script src="js/lunar-convert.js?v=5aeaa53c" defer fetchpriority="low"></script>
+<script src="js/saju-calc.js?v=39c8599e" defer fetchpriority="low"></script>
+<script src="js/day-flow.js?v=e131a3a9" defer fetchpriority="low"></script>
+<script src="js/flow-reading.js?v=18d3ac7b" defer fetchpriority="low"></script>
+<script src="js/saju-interpret.js?v=0cfd7aa7" defer fetchpriority="low"></script>
+<script src="js/saju-chart.js?v=e42ac5bc" defer fetchpriority="low"></script>
+<script src="js/compatibility-calc.js?v=f9416760" defer fetchpriority="low"></script>
+<script src="data/reading-guidance.js?v=90813685" defer fetchpriority="low"></script>
+<script src="js/text-ending.js?v=acc154d8" defer fetchpriority="low"></script>
+<script src="js/birth-input.js?v=e7a3a041" defer fetchpriority="low"></script>
+<script src="js/site-stats.js?v=3fdd51fe" defer fetchpriority="low"></script>
+<script src="js/app.js?v=ea6f2040" defer fetchpriority="low"></script>
+<script src="js/salon-flow.js?v=723ed289" defer fetchpriority="low"></script>
 </body>
 </html>

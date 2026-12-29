@@ -11,13 +11,25 @@ function loadShareImage(src) {
   });
 }
 
-// 화면 글꼴이 아직 안 받아졌으면 기다린다 (실패해도 기본 글꼴로 그린다)
-function loadShareFonts() {
-  if (!document.fonts || !document.fonts.load) return Promise.resolve();
-  return Promise.all([
-    document.fonts.load('600 80px "Noto Serif KR"'),
-    document.fonts.load('500 44px "Pretendard Variable"')
-  ]).catch(function () {});
+// 화면 글꼴이 아직 안 받아졌으면 기다린다 (실패해도 기본 글꼴로 그린다).
+// document.fonts.load()는 이미 받은 글자의 글꼴 조각까지 또 받으므로, 안 보이는 글자를 한 번 놓아 필요한 것만 받게 한다.
+function loadShareFonts(titleText) {
+  if (!document.fonts || !document.fonts.ready) return Promise.resolve();
+  const startedAt = Date.now();
+  const whenListed = function () { // 글꼴 목록(media="print")이 켜질 때까지, 길어도 6초
+    if (!document.querySelector('link[rel="stylesheet"][media="print"]') || Date.now() - startedAt > 6000) return Promise.resolve();
+    return new Promise(function (resolve) { setTimeout(resolve, 100); }).then(whenListed);
+  };
+  return whenListed().then(function () {
+    const probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;font:600 20px ' + SHARE_CARD_SERIF;
+    probe.textContent = '운명포켓 · 마음을 비추는 곳' + titleText;
+    document.body.appendChild(probe);
+    void probe.offsetWidth;
+    const tooLong = new Promise(function (resolve) { setTimeout(resolve, 6000); });
+    return Promise.race([document.fonts.ready, tooLong]).then(function () { probe.remove(); });
+  }).catch(function () {});
 }
 
 // 공백 단위로 두 줄에 가장 고르게 나눈다 (예: '게자리 × 사수자리 / 궁합'). 안 되면 글자 단위로 줄바꿈.
@@ -45,7 +57,7 @@ function renderShareCard(spec) {
   if (!ctx) return Promise.reject(new Error('canvas unavailable'));
   const measure = function (t) { return ctx.measureText(t).width; };
 
-  return Promise.all([loadShareFonts()].concat((spec.images || []).map(function (i) { return loadShareImage(i.src); }))).then(function (results) {
+  return Promise.all([loadShareFonts(spec.title)].concat((spec.images || []).map(function (i) { return loadShareImage(i.src); }))).then(function (results) {
     const loaded = results.slice(1);
     const images = loaded.filter(Boolean);
 

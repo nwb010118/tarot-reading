@@ -3,8 +3,11 @@
    - 안쪽 페이지(가이드·카드 해설·FAQ·법적 고지): 가운데 읽기 칼럼, 큰 본문, 넉넉한 줄간격
    - 색: 채도 높은 금색(#d9bb7c) 대신 차분한 샴페인 금색 */
 
+/* 웹 글꼴이 오기 전 잠깐 보이는 맑은 고딕의 폭을 Pretendard에 맞춰, 줄 수가 바뀌며 화면이 밀리지 않게 한다 */
+@font-face { font-family: "Pretendard Fallback"; src: local("Malgun Gothic"), local("MalgunGothic"); size-adjust: 85.7%; unicode-range: U+20-7E, U+AC00-D7A3; }
+
 :root {
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, "Pretendard Fallback", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-serif: "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, serif;
   --gold: #d8c08f;
   --gold-strong: #ead6a8;
