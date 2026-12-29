@@ -135,7 +135,9 @@ function calculateSaju(input) {
   let hourPillar = null;
   if (!input.timeUnknown) {
     const hourBranchIdx = getHourBranchIndex(input.hour, input.minute, getHourShiftMinutes(input.year, input.month, input.day));
-    const hourStemIdx = getHourStemIndex(dayPillar.stemIdx, hourBranchIdx);
+    // 밤 자시(23:30~23:59)는 일주는 그날로 두되, 시간 글자는 곧 시작될 다음 날의 자시로 정한다(야자시).
+    const isLateJasi = hourBranchIdx === 0 && input.hour >= 12;
+    const hourStemIdx = getHourStemIndex(normalizeMod(dayPillar.stemIdx + (isLateJasi ? 1 : 0), 10), hourBranchIdx);
     hourPillar = { stemIdx: hourStemIdx, branchIdx: hourBranchIdx };
   }
 

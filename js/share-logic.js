@@ -106,6 +106,43 @@ function wrapText(measure, text, maxWidth, maxLines) {
   return kept;
 }
 
+// 낱말 단위 줄바꿈. 한 낱말이 한 줄보다 길 때만 글자 단위로 나눈다.
+function wrapWords(measure, text, maxWidth) {
+  const lines = [];
+  let line = '';
+  String(text).replace(/\s+/g, ' ').trim().split(' ').forEach(function (word) {
+    const next = line ? line + ' ' + word : word;
+    if (measure(next) <= maxWidth) { line = next; return; }
+    if (line) lines.push(line);
+    const parts = wrapText(measure, word, maxWidth, Infinity);
+    line = parts.pop() || '';
+    parts.forEach(function (p) { lines.push(p); });
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+
+// 이미지 카드의 풀이: 문장이 중간에 끊기지 않도록 들어가는 문장까지만 싣는다. 줄바꿈(\n)으로 나눈 글은 새 줄에서 시작한다.
+// 첫 문장조차 다 못 들어갈 때만 '…'로 줄인다.
+function fitSentences(measure, text, maxWidth, maxLines) {
+  let done = [];
+  const paragraphs = String(text).split('\n');
+  for (let p = 0; p < paragraphs.length; p += 1) {
+    const sentences = (paragraphs[p].trim().match(/.*?[.!?]+(?=\s|$)|.+$/g) || []).map(function (s) { return s.trim(); }).filter(Boolean);
+    let kept = '';
+    for (let i = 0; i < sentences.length; i += 1) {
+      const next = kept ? kept + ' ' + sentences[i] : sentences[i];
+      if (done.length + wrapWords(measure, next, maxWidth).length > maxLines) {
+        if (!kept && !done.length) return wrapText(measure, next, maxWidth, maxLines);
+        return kept ? done.concat(wrapWords(measure, kept, maxWidth)) : done;
+      }
+      kept = next;
+    }
+    if (kept) done = done.concat(wrapWords(measure, kept, maxWidth));
+  }
+  return done;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { buildShareHash, parseShareHash, wrapText, SHARE_KINDS };
+  module.exports = { buildShareHash, parseShareHash, wrapText, wrapWords, fitSentences, SHARE_KINDS };
 }

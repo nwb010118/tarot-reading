@@ -23,6 +23,10 @@ const TextEnding = (function () {
     // 결과를 장담하는 말로 들릴 수 있는 주제는 단정하는 꼴로 바꾸지 않는다
     if (/합격|당첨|수익|투자|임신|출산|완치|회복|승진|매출/.test(before + word)) return null;
     if (PLAIN.test(stem) || /지$|되$/.test(stem)) return polite(stem);
+    // 앞말이 이미 '~해야·~하게·~도록·~지 못·~려'로 끝나면 '~게 됩니다'를 덧붙이지 않는다('기다려야 하게 됩니다' 방지)
+    const prev = before.trim().split(/\s+/).pop() || '';
+    if (/^(하|해주|못하)$/.test(stem) && /(야|게|도록|지|려|려고|고자)$/.test(prev)) return polite(stem);
+    if (/시작하$/.test(stem) && /기$/.test(prev)) return polite(stem);
     const object = before.split(/[을를]\s/).slice(-1)[0];
     const hasObject = /[을를](\s|$)/.test(before) && !/[이가]\s/.test(object + ' ');
     if (hasObject || /하$/.test(stem)) return DROPPED_L.indexOf(stem.slice(-1)) === -1 ? stem + '게 됩니다' : null;

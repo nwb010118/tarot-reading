@@ -30,7 +30,7 @@ function zodiacFactors(key1, key2) {
 function ddiFactors(key1, key2) {
   if (inPairs(key1, key2, DDI_WONJIN_PAIRS)) return [{ key: 'ddi_wonjin', label: '원진 관계 (이유 없이 서로 서운해지기 쉬움)' }];
   if (inPairs(key1, key2, DDI_HAE_PAIRS)) return [{ key: 'ddi_hae', label: '육해 관계 (오해가 쌓이기 쉬움)' }];
-  return [{ key: 'ddi_none', label: '띠의 특별한 관계 표식 없음' }];
+  return [{ key: 'ddi_none', label: '원진·육해 관계 없음' }];
 }
 
 // 천간합: 갑기, 을경, 병신, 정임, 무계. 지지: 육합(합 1), 삼합(같은 묶음), 충(6칸 차이), 해(합 7).

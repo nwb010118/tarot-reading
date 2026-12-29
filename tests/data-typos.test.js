@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const BROKEN = ['우유꾸준', '못믿음직', '냉분위기', '불감증증'];
+const BROKEN = ['우유꾸준', '못믿음직', '냉분위기', '불감증증', '내딛어', '내딛었', '보여지', '한켠'];
 
 function batchim(ch) {
   return (ch.charCodeAt(0) - 0xac00) % 28;

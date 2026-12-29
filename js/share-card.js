@@ -98,7 +98,7 @@ function renderShareCard(spec) {
     const leadGap = 66;
     ctx.font = '500 ' + leadSize + 'px ' + SHARE_CARD_FONT;
     const leadMax = images.length ? 4 : 7;
-    const leadLines = !spec.lead ? [] : (spec.keepWords ? splitTitle : wrapText)(measure, spec.lead, 860, leadMax);
+    const leadLines = !spec.lead ? [] : (spec.keepWords ? splitTitle : fitSentences)(measure, spec.lead, 860, leadMax);
 
     const cardH = images.length === 1 ? 560 : 470;
     const blocks = [];

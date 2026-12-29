@@ -263,6 +263,11 @@ label, .group-label, .category-btn, .spread-btn { font-size: 15px; }
   .site-nav a { white-space: nowrap; }
 }
 @media (max-width: 380px) { .site-nav { width: 100%; justify-content: space-between; } }
+/* 글꼴이 늦게 바뀌어도 머리글이 두 줄에서 한 줄로 줄며 화면이 밀리지 않게, 처음부터 한 줄로 둔다. */
+@media (min-width: 381px) and (max-width: 700px) {
+  .site-header { flex-wrap: nowrap; gap: 8px; }
+  .site-nav { flex-wrap: nowrap; }
+}
 /* Free readings: value-first hero and result previews. */
 .free-hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 16px; padding: 52px 0 62px; min-height: 560px; overflow: visible; }
 .free-hero h1 { font-size: clamp(34px, 4.4vw, 49px); letter-spacing: -2.5px; line-height: 1.4; }

@@ -212,6 +212,18 @@ assert.deepStrictEqual(getSeunList(2024, 0), []);
 
 console.log('All getSeunList tests passed');
 
+// 밤 자시(23:30~23:59): 일주는 그날, 시간 글자는 다음 날 자시와 같다. 새벽 자시(00:00~01:29)는 그날 자시.
+const jasiCase = function (day, hour, minute, year) {
+  const r = calculateSaju({ year: year || 1995, month: 5, day: day, hour: hour, minute: minute, timeUnknown: false });
+  return pillarLabel(r.day) + ' ' + pillarLabel(r.hour);
+};
+assert.strictEqual(jasiCase(20, 0, 10), '신해 무자');
+assert.strictEqual(jasiCase(20, 23, 29), '신해 기해');
+assert.strictEqual(jasiCase(20, 23, 30), '신해 경자');
+assert.strictEqual(jasiCase(20, 23, 59), '신해 경자');
+assert.strictEqual(jasiCase(21, 0, 0), '임자 경자');
+assert.strictEqual(jasiCase(20, 23, 0, 1956).split(' ')[1], jasiCase(21, 0, 0, 1956).split(' ')[1], '표준시가 달랐던 때는 23시부터');
+
 // getWolunList: 연간 인덱스 -> 12개월 월운 간지 목록 (인월~축월 순서)
 // 갑(yearStemIdx=0) 기준: getMonthPillar(0, 0)=병인은 위 오호둔 표에서 이미 검증된 공식과 동일.
 const wolunGab = getWolunList(0);

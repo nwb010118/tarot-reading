@@ -473,7 +473,7 @@
     const texts = Array.prototype.map.call(summaryEl.querySelectorAll('.reading-lead, .reading-body'), function (el) { return el.textContent.trim(); })
       .filter(Boolean);
     let lead = texts[0] || '';
-    if (lead.length < 70 && texts[1]) lead += ' ' + texts[1];
+    if (lead.length < 70 && texts[1]) lead += (/[.!?]$/.test(lead) ? ' ' : '\n') + texts[1]; // 마침표 없는 제목 꼴이면 새 줄에
     return lead;
   }
 

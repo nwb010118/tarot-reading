@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { buildShareHash, parseShareHash, wrapText } = require('../js/share-logic.js');
+const { buildShareHash, parseShareHash, wrapText, wrapWords, fitSentences } = require('../js/share-logic.js');
 
 const ctx = {
   cardIds: new Set(['major_17', 'cups_2', 'wands_Ace']),
@@ -48,6 +48,12 @@ const clipped = wrapText(measure, '가나다라마바사아자차카타파하', 
 assert.strictEqual(clipped.length, 2);
 assert.ok(clipped[1].endsWith('…') && measure(clipped[1]) <= 40);
 assert.deepStrictEqual(wrapText(measure, '짧은 글', 100, 3), ['짧은 글']);
+// 이미지 카드 글: 낱말과 문장을 중간에 끊지 않는다
+assert.deepStrictEqual(wrapWords(measure, '가나 다라 마바', 50), ['가나 다라', '마바']);
+assert.deepStrictEqual(wrapWords(measure, '가나다라마바사', 40), ['가나다라', '마바사']);
+assert.deepStrictEqual(fitSentences(measure, '가나 다라. 마바 사아. 자차.', 60, 2), ['가나 다라.', '마바 사아.']);
+assert.deepStrictEqual(fitSentences(measure, '제목 글\n가나 다라. 마바 사아 자차 카타.', 60, 2), ['제목 글', '가나 다라.']);
+assert.ok(/…$/.test(fitSentences(measure, '가나 다라 마바 사아 자차 카타.', 40, 2).pop()), '첫 문장도 못 들어가면 줄인다');
 // 변주 값 v: 있으면 돌려주고, 없으면 예전 링크로 보고 빈 문자열, 이상한 값은 거부
 r = parseShareHash(buildShareHash({ kind: 'zodiac', z: 'leo', p: 'today', d: '2026-10-02', v: 'a1b2' }), ctx);
 assert.strictEqual(r.v, 'a1b2');
