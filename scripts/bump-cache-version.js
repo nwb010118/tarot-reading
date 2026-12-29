@@ -23,7 +23,8 @@ function bumpCacheVersion(options) {
   const updated = html.replace(ASSET_ATTR_RE, function (match, attr, assetPath) {
     if (isExternal(assetPath)) return match;
     const filePath = path.join(baseDir, assetPath);
-    const content = fs.readFileSync(filePath);
+    // 줄바꿈(CRLF/LF)은 폴더마다 다를 수 있어 맞춰 놓고 센다. 안 그러면 안 고친 파일까지 번호가 바뀐다.
+    const content = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
     const version = crypto.createHash('sha1').update(content).digest('hex').slice(0, 8);
     return attr + '="' + assetPath + '?v=' + version + '"';
   });

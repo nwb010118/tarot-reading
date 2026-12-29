@@ -1,5 +1,5 @@
 /* 디자인 정리(2026-10): style.css·salon.css 뒤에 불러와 글꼴과 읽기 레이아웃만 덮어쓴다.
-   - 글꼴: 본문 Pretendard, 제목 Noto Serif KR(웹폰트가 없으면 기기의 명조·고딕으로 대체)
+   - 글꼴: 본문 Pocket Sans(Pretendard를 줄인 것, css/body-font.css), 제목 Noto Serif KR(웹폰트가 없으면 기기의 명조·고딕으로 대체)
    - 안쪽 페이지(가이드·카드 해설·FAQ·법적 고지): 가운데 읽기 칼럼, 큰 본문, 넉넉한 줄간격
    - 색: 채도 높은 금색(#d9bb7c) 대신 차분한 샴페인 금색 */
 
@@ -7,7 +7,7 @@
 @font-face { font-family: "Pretendard Fallback"; src: local("Malgun Gothic"), local("MalgunGothic"); size-adjust: 85.7%; unicode-range: U+20-7E, U+AC00-D7A3; }
 
 :root {
-  --font-sans: "Pretendard Variable", Pretendard, "Pretendard Fallback", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans: "Pocket Sans", "Pretendard Variable", Pretendard, "Pretendard Fallback", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-serif: "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, serif;
   --gold: #d8c08f;
   --gold-strong: #ead6a8;

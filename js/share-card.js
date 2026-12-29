@@ -1,5 +1,5 @@
 // 공유용 이미지 카드(1080x1350 PNG)를 캔버스로 그린다. 입력값·약속 등 개인정보는 받지 않는다.
-const SHARE_CARD_FONT = '"Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, sans-serif';
+const SHARE_CARD_FONT = '"Pocket Sans", "Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, sans-serif';
 const SHARE_CARD_SERIF = '"Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, ' + SHARE_CARD_FONT;
 
 function loadShareImage(src) {
