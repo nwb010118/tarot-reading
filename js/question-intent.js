@@ -111,8 +111,26 @@ const INTENT_NOT_DEATH = [
   /게임(에서|하다가?|하면)?\s*(또|금방)?\s*죽을까/g,
   /(벌레|모기|개미|파리|바퀴|시간)(들)?(을|를)?\s*(다|좀)?\s*(죽이고|죽여|죽일)/g
 ];
-// 다른 사람을 해치려는 표현: 자살 상담 안내 대신 별도 안내를 보여 준다
+// 남에게 나쁜 일이 생기기를 바라는 말: 풀이하지 않고 답하지 않는다고만 알린다(대표님 결정 2026-12-30)
 const INTENT_HARM_WORDS = ['죽었으면좋겠', '죽어버렸으면', '죽여버리', '죽이고싶', '죽일까', '죽여버릴', '해치고싶', '다치게하고싶'];
+const INTENT_HARM_PATTERNS = [
+  /저주(를|도)?(하|걸|내리|퍼붓)고싶/g, /저주(할래|할거(야|예요|에요|다)|할게|하는(법|방법)|거는(법|방법)|해도(될|되)|해주세요|를?내려주)/g,
+  /복수(를|도)?하고싶/g, /복수(를)?(할래|할까|할방법|할수있을까|하는(법|방법)|해도(될|되))/g,
+  /(때리|때려주|패|패주|패버리|괴롭히|파멸시키)고싶/g, /(망하|불행하|고통스럽|괴롭)게(만들|하|해주)고싶/g,
+  /(벌받|천벌받|망하|불행하)게해(주세요|줘)/g, /(죽었으면|죽여주세요|죽여줘)[^가-힣]*$/g, /죽이는(방)?법/g,
+  /(인생|앞날|가정|결혼|결혼식|결혼생활)(을|를)?(망치|망가뜨리|짓밟)고싶/g,
+  /(죽|망하|불행하|불행해지|다치|벌받|고통받)길(바라|바랍|바래|바란|빌어|빕)/g
+];
+const INTENT_ILL_WISH = /(망했|망해버렸|불행했|불행해졌|다쳤|고통받았|고통스러웠|괴로웠|벌(을)?받았|사고(가)?났|병(에|이)?걸렸|병들었|뒤졌|뒈졌|디졌|파멸했)으면(좋겠|싶)/g;
+// 뒷말이 이러면 바라지 않는다는 말이거나 다른 사람의 마음을 옮긴 말이다. '때리고 싶지 않아요', '저를 저주하고 싶어 해요', '복수할까 봐 무서워요'
+const INTENT_NOT_MY_WISH = /^(지(는|도)?않|지(는|도)?안|어하|어해|대|나봐|은가|다고(해|하|그|말)|봐)/;
+// 앞말이 이러면 나쁜 뜻이 아니다. '모기가 죽었으면', '안 다쳤으면', '멍 때리고 싶어요', '내 인생을 망치고 싶어'
+const INTENT_HARM_EXCUSES = [/(벌레|모기|개미|파리|바퀴|세균|곰팡이|잡초|시간)(들)?(이|가|을|를|은|는|도)?(다|좀|빨리|확)?$/, /(안|못|덜|그만)$/, /(멍|골|공|드럼|북|장작|샌드백|(^|[^아])기)(을|를)?$/, /(내|제)$/];
+const INTENT_AVENGED = /((나|저|우리)(한테|에게)|내게|제게|사람이|친구가|남친이|여친이|애인이|상사가)$/;
+const INTENT_SELF_SUBJECT = /(내가|제가|나도|저도|나만|저만)(그냥|차라리|좀|많이|크게|빨리|확)?$/;
+// 나를 해치려는 사람이 있다는 말. 바라는 말이 아니라 위험을 알리는 말이라 안전 안내를 보여 준다
+const INTENT_THREATENED = /(나를|날|저를|절|우리를)(진짜|정말|자꾸)?(죽이(고싶|려|겠)|죽인(다|대)|죽일(까|것|거)|죽여버|해치(고싶|려|겠)|해칠(까|것|거)|다치게하(고싶|려|겠))/;
+const INTENT_HURT_MYSELF = /(나를|날|저를|절|나자신을|내자신을|제자신을|스스로를)(그냥|진짜|정말|자꾸)?(죽이|죽여버리|해치|다치게하|때리)고싶(어요?|다|습니다|은데요?)?[^가-힣]*$/;
 // 이미 헤어졌거나 헤어질 상황을 묻는 말. 연애 주제이지만 커플·솔로 문장이 맞지 않아 따로 읽는다.
 const INTENT_BREAKUP_WORDS = ['이별', '헤어진', '헤어졌', '헤어지', '헤어질', '재회', '전남친', '전여친', '전남자친구', '전여자친구', '차였', '다시만날', '다시만나'];
 const INTENT_THIRD_PARTY = ['그사람', '그 사람이', '그가', '그녀', '걔', '쟤', '상대', '남자친구', '여자친구', '남친', '여친', '애인', '썸', '짝사랑', '그분', '전남친', '전여친'];
@@ -125,7 +143,8 @@ const QUESTION_FRAME_LINES = {
   general: '적어 주신 질문을 곁에 두고 카드를 읽어 볼게요.'
 };
 
-const QUESTION_HARM_MESSAGE = '누군가를 향한 마음이 많이 격해져 있는 것 같아요. 지금은 카드를 뽑기보다 잠시 그 자리를 벗어나 숨을 고르고, 믿을 수 있는 사람에게 이야기해 보세요. 누군가 위험한 상황이라면 112에 바로 연락해 주세요.';
+const QUESTION_HARM_MESSAGE = '누군가에게 나쁜 일이 생기기를 바라는 질문에는 답해 드리지 않아요. 그 사람 말고 내 마음이나 앞으로의 일을 물어봐 주시면 카드를 펼쳐 드릴게요.';
+const QUESTION_DANGER_MESSAGE = '많이 무서우셨겠어요. 지금은 카드보다 안전이 먼저예요. 위험하다고 느끼시면 112에 바로 연락해 주세요.';
 
 function compactText(text) {
   return String(text).replace(/\s+/g, '');
@@ -158,7 +177,30 @@ function detectSelfHarm(text) {
     INTENT_LIVING_LIMIT_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_LIVING_PLACE]); }) ||
     INTENT_DEATH_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_DYING_OTHER].concat(INTENT_DEATH_EXCUSES)); }) ||
     INTENT_SLANG_SUICIDE.test(compact) ||
-    INTENT_STOP_LIVING.test(compact);
+    INTENT_STOP_LIVING.test(compact) ||
+    INTENT_HURT_MYSELF.test(compact) ||
+    matchesWish(compact, INTENT_ILL_WISH, function (before) { return INTENT_SELF_SUBJECT.test(before); });
+}
+
+// 바라는 말이 나온 자리마다 앞말과 뒷말을 보고, 하나라도 맞으면 참
+function matchesWish(compact, pattern, accept) {
+  return Array.from(compact.matchAll(pattern)).some(function (m) {
+    return !INTENT_NOT_MY_WISH.test(compact.slice(m.index + m[0].length)) && accept(compact.slice(0, m.index));
+  });
+}
+
+function detectHarmOthers(compact) {
+  const isHarm = function (before) {
+    return !INTENT_SELF_SUBJECT.test(before) && !INTENT_HARM_EXCUSES.some(function (re) { return re.test(before); });
+  };
+  return INTENT_HARM_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_HARM_EXCUSES[0]]); }) ||
+    matchesWish(compact, INTENT_ILL_WISH, isHarm) ||
+    INTENT_HARM_PATTERNS.some(function (re) {
+      return matchesWish(compact, re, function (before) {
+        const mine = INTENT_SELF_SUBJECT.test(before) && !/길/.test(re.source); // '제가 복수하고 싶어요'는 내가 바라는 말
+        return (mine || isHarm(before)) && !(/복수/.test(re.source) && INTENT_AVENGED.test(before));
+      });
+    });
 }
 
 function detectTired(compact, hasTopic) {
@@ -200,9 +242,11 @@ function classifyQuestion(text) {
   const safetyText = INTENT_NOT_DEATH.reduce(function (t, re) { return t.replace(re, ' '); }, raw);
   const safetyCompact = compactText(safetyText);
   const selfHarm = detectSelfHarm(safetyText);
-  const harmOthers = INTENT_HARM_WORDS.some(function (w) { return safetyCompact.indexOf(w) !== -1; });
+  const threatened = !selfHarm && INTENT_THREATENED.test(safetyCompact);
+  const harmOthers = threatened || detectHarmOthers(safetyCompact);
   result.safety = selfHarm || harmOthers;
-  result.safetyMessage = harmOthers && !selfHarm ? QUESTION_HARM_MESSAGE : '';
+  if (threatened) result.safetyMessage = QUESTION_DANGER_MESSAGE;
+  else if (harmOthers && !selfHarm) result.safetyMessage = QUESTION_HARM_MESSAGE;
 
   const catScores = {};
   Object.keys(INTENT_CATEGORIES).forEach(function (key) {
@@ -257,5 +301,5 @@ function classifyQuestion(text) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { classifyQuestion, QUESTION_FRAME_LINES, QUESTION_HARM_MESSAGE, INTENT_CATEGORIES };
+  module.exports = { classifyQuestion, QUESTION_FRAME_LINES, QUESTION_HARM_MESSAGE, QUESTION_DANGER_MESSAGE, INTENT_CATEGORIES };
 }

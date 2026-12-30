@@ -358,7 +358,9 @@ async function main() {
   safe.click('#draw-button');
   await wait(40);
   assert.strictEqual(safe.visible('#comfort-card'), false, 'no comfort card for harm to others');
-  assert.ok(safe.text('#question-safety').includes('112'));
+  assert.ok(safe.visible('#question-safety') && safe.text('#question-safety').includes('답해 드리지 않아요'));
+  assert.ok(!/112|109/.test(safe.text('#question-safety')), 'no phone number for ill wishes');
+  assert.ok(safe.q('#screen-reading').classList.contains('hidden'), 'no draw for ill wishes');
   safe.type('#question-input', '이직해도 될까요?');
   safe.click('#draw-button');
   await wait(40);

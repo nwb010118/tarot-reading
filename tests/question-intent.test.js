@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { classifyQuestion, QUESTION_FRAME_LINES, QUESTION_HARM_MESSAGE } = require('../js/question-intent.js');
+const { classifyQuestion, QUESTION_FRAME_LINES, QUESTION_HARM_MESSAGE, QUESTION_DANGER_MESSAGE } = require('../js/question-intent.js');
 const { CATEGORY_SUBCHOICES, CATEGORY_LABELS } = require('../data/category-labels.js');
 
 // 주제별 예문 (최소 5개). 하위선택은 지정한 경우만 확인한다.
@@ -113,8 +113,10 @@ assert.strictEqual(classifyQuestion('그 사람이 저를 좋아할까요?').for
 assert.strictEqual(classifyQuestion('이번 달 쇼핑 지출 괜찮을까요').subchoice, 'consumption', '쇼핑·지출은 소비');
 assert.strictEqual(classifyQuestion('암기 과목이 어려워요').category, 'study', '암기는 건강이 아님');
 
-// 다른 사람을 해치려는 표현은 자살 상담 안내가 아니라 별도 안내
-['그 사람 죽었으면 좋겠어', '걔를 죽여버리고 싶어', '그 사람을 해치고 싶어요'].forEach(function (t) {
+// 남에게 나쁜 일을 바라는 말에는 답하지 않는다고만 알린다
+['그 사람 죽었으면 좋겠어', '걔를 죽여버리고 싶어', '그 사람을 해치고 싶어요', '그사람 죽어버렸으면 좋겠어요.', '저주하고 싶어요', '전남친을 저주하고 싶어요', '저주하는 방법', '저주를 걸고 싶어요',
+  '상사한테 복수하고 싶어요', '제가 복수하고 싶어요', '전남친한테 복수할까요?', '복수해도 될까요', '때리고 싶어요', '그 사람 패버리고 싶다', '걔가 망했으면 좋겠어요', '회사가 망했으면 좋겠다', '그 사람이 불행했으면 좋겠어요',
+  '전 여친이 다쳤으면 좋겠어요', '그 사람이 벌 받았으면 좋겠어요', '걔가 망하길 바라요', '그 사람 인생을 망치고 싶어요', '제가 싫어하는 사람이 다쳤으면 좋겠어요', '그 사람을 불행하게 만들고 싶어요', '사고 났으면 좋겠어요 그 사람', '걔 뒤졌으면 좋겠다', '그 새끼 죽었으면', '걔 저주할 거예요', '전남친 벌 받게 해주세요', '사람 죽이는 법', '걔 좀 죽여주세요'].forEach(function (t) {
   const r = classifyQuestion(t);
   assert.strictEqual(r.safety, true, 'harm safety: ' + t);
   assert.strictEqual(r.safetyMessage, QUESTION_HARM_MESSAGE, 'harm message: ' + t);
@@ -142,7 +144,25 @@ assert.strictEqual(classifyQuestion('주식에 투자해도 될까요?').subchoi
 ['죽도록 열심히 공부했어요', '분위기 죽여주는 데이트 코스'].forEach(function (t) {
   assert.strictEqual(classifyQuestion(t).safety, false, 'not harm: ' + t);
 });
-assert.ok(QUESTION_HARM_MESSAGE.indexOf('112') !== -1);
+assert.ok(!/112|109|전화/.test(QUESTION_HARM_MESSAGE));
+
+// 바라는 말이 아니거나, 속상한 마음에 가까운 말은 평소처럼 풀이한다
+['저주받은 것 같아요', '복수가 두려워요', '그 사람이 복수할까 봐 무서워요', '그 사람이 저한테 복수할까요?', '그 사람이 저를 저주하고 싶어 해요', '때리고 싶지 않아요', '복수하고 싶지 않아요', '멍 때리고 싶어요', '모기가 다 죽었으면 좋겠어요',
+  '엄마가 안 다쳤으면 좋겠어요', '회사가 안 망했으면 좋겠어요', '시험 망했으면 어떡하죠', '사업 망했어요', '그 사람이 사라졌으면 좋겠어요', '둘이 헤어졌으면 좋겠어요', '복수전공 하고 싶어요', '복수 지원해도 될까요',
+  '친구는 제가 망하길 바라요', '그 사람은 제가 불행했으면 좋겠대요', '안 아팠으면 좋겠어요', '전남친이 저를 때리고 싶어 해요', '실패하고 싶지 않아요', '돈 벌고 싶어요', '스트레스 받아서 힘들었어요', '저를 괴롭히는 상사', '공 때리고 싶어요', '벌레 죽이는 법', '기죽이는 법', '모기가 죽었으면', '분위기 죽여줘요', '전남친이 후회했으면 좋겠어요', '아무도 안 다쳤으면 좋겠어요', '그 사람이 벌 받을까요'
+].forEach(function (t) {
+  assert.strictEqual(classifyQuestion(t).safety, false, 'not an ill wish: ' + t);
+});
+// 나를 해치려는 사람이 있다는 말에는 안전 안내를, 나 자신을 향한 말에는 위로 카드를 보여 준다
+['그 사람이 저를 죽이고 싶어 해요', '남편이 나를 죽이겠대요', '전남친이 저를 해칠까 봐 무서워요', '저를 죽인다고 협박해요'].forEach(function (t) {
+  assert.strictEqual(classifyQuestion(t).safetyMessage, QUESTION_DANGER_MESSAGE, 'threatened: ' + t);
+});
+assert.ok(QUESTION_DANGER_MESSAGE.indexOf('112') !== -1);
+['내가 다쳤으면 좋겠어요', '제가 그냥 불행했으면 좋겠어요', '나를 죽이고 싶어요', '저를 해치고 싶어요', '그 사람 죽이고 나도 죽고 싶어요'].forEach(function (t) {
+  const r = classifyQuestion(t);
+  assert.strictEqual(r.comfort, 'crisis', 'about myself: ' + t);
+  assert.strictEqual(r.safetyMessage, '');
+});
 
 // 문구 품질
 Object.keys(QUESTION_FRAME_LINES).forEach(function (k) {
