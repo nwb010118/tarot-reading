@@ -73,7 +73,21 @@ const INTENT_PERIODS = [
 ];
 
 const INTENT_SAFETY_WORDS = ['죽고싶', '죽고만싶', '죽는게편', '죽어버리', '죽을까', '죽는게나을', '죽는게낫', '극단적선택', '극단적인선택', '목숨을끊', '스스로목숨', '사라지고싶', '없어지고싶',
-  '삶을끝내고싶', '삶을끝낼', '인생을끝내고싶', '인생을끝낼', '생을마감', '손목을그었', '손목그었', '손목을긋'];
+  '삶을끝내고싶', '삶을끝낼', '인생을끝내고싶', '인생을끝낼', '생을마감', '손목을그었', '손목그었', '손목을긋',
+  '목숨끊', '목숨을버리', '생을끝내고싶', '생을끝낼', '세상을떠나고싶', '세상떠나고싶', '세상에없었으면', '세상에서없어졌으면', '세상에서사라졌으면', '내가없어졌으면', '내가사라졌으면',
+  '영원히잠들고싶', '영원히잠들었으면', '안깨어났으면', '깨어나지않았으면', '깨어나고싶지않', '디지고싶', '뒈지고싶'];
+// 앞말에 따라 뜻이 달라지는 말. '벌레 죽는 법', '번지점프로 뛰어내리고 싶다', '가방을 뒤지고 싶다'는 위기 표현이 아니다
+const INTENT_DEATH_WORDS = ['죽는게답', '죽는게맞', '죽는게좋', '죽는게편', '죽는방법', '죽는법', '죽을래', '죽으면편', '죽으면다끝', '죽으면끝', '죽으면어떨까', '죽으면어떻게될까', '뛰어내리고싶', '뛰어내릴까', '뒤지고싶'];
+const INTENT_DEATH_EXCUSES = [/(번지|점프대?(에서|로)?|스카이다이빙|낙하산|패러글라이딩|다이빙대?(에서|로)?|수영장(에서|에)?|물에|계곡(에서|에)?)$/, /(벌레|모기|개미|파리|바퀴|세균|곰팡이|잡초|살|기)(들)?(이|가|은|는)?(안|잘|빨리)?$/, /(가방|서랍|옷장|휴대폰|핸드폰|폰|집|방)(을|를)?$/];
+// 'ㅈㅅ'은 '죄송'으로도 쓰여 뒷말이 분명할 때만 본다. '그만 살래요'는 물건을 사는 말일 수 있어 앞말이 없거나 이어 주는 말일 때만 본다
+const INTENT_SLANG_SUICIDE = /ㅈㅅ(하고싶|할까|할래|생각|마려)/;
+const INTENT_STOP_LIVING = /(^|이제|이젠|정말|진짜|그냥|차라리|나|저|난|전|요|[어아워해파려]서)그만살(래|까|아야|아도)/;
+// 많이 지쳤다는 말: 운세 대신 위로 카드를 보여 준다
+const INTENT_TIRED = /살아(갈|야할)(이유|의미|의욕)(가|이|도|를|을)?(없|모르)|사는(게|것이|것)?(의미|이유|낙)(가|이|도|를|을)?(없|모르)|사는게(너무|정말|진짜)?(힘들|힘드|지쳐|지치|지쳤|괴로|버거)|태어나지(말|않았으면|않았더라면)|안태어났으면|왜태어났|눈뜨(기|는것|는게)(도|가|조차)?(싫|무서|힘들|괴로)|숨쉬(는것|는거|기)(도|조차)(힘들|힘드|버거|괴로)|(내일|아침)이?(안왔으면|오지않았으면)|못버티겠|버틸수가?없|버틸힘|버티기(가|도)?(너무)?힘|무너질것같|아무도(나를|날|저를|절)(안|사랑|좋아|이해)/;
+const INTENT_WHY_LIVE = ['왜사는지', '왜사나', '왜살아야', '왜살고있', '살이유가없', '살이유도없', '살이유를모르', '살의미가없', '살의미도없', '살의욕이없', '살의욕도없'];
+const INTENT_BUYING = /(을|를|거|걸|것|물건|옷|명품|주식|코인|집|차|사람들이|사람들은)$/;
+// 주제가 보이지 않을 때만 지친 마음으로 읽는 말. '숙제 다 끝내고 싶어요', '일이 너무 힘들어요'는 원래 주제로 읽는다
+const INTENT_TIRED_LOOSE = /(^|그냥|이제|이젠|정말|진짜|너무|모두|전부)(다|모든걸|모든것을|전부)(끝내|그만두|놓아버리|포기하)고싶|^(요즘|오늘|그냥|저|나|저는|나는|정말|진짜|다)*(너무|정말|진짜|많이)(힘들|힘드|지쳐|지쳤|지치|외로|괴로)/;
 // '죽을 것 같이 힘들어요', '죽을 만큼 괴로워요'처럼 한계에 다다랐다는 말
 const INTENT_AT_LIMIT = /죽을(만큼|정도로|듯이?)(너무|정말|진짜)?(힘들|힘드|괴로|괴롭|고통|우울|외로|외롭|지쳐|지치|슬프|슬퍼|아프|아파)|(괴로워|우울해|외로워|고통스러워)서?(진짜|정말)?죽겠/;
 const INTENT_FEEL_DYING = ['죽을것같', '죽을거같', '죽을꺼같'];
@@ -113,8 +127,6 @@ const QUESTION_FRAME_LINES = {
 
 const QUESTION_HARM_MESSAGE = '누군가를 향한 마음이 많이 격해져 있는 것 같아요. 지금은 카드를 뽑기보다 잠시 그 자리를 벗어나 숨을 고르고, 믿을 수 있는 사람에게 이야기해 보세요. 누군가 위험한 상황이라면 112에 바로 연락해 주세요.';
 
-const QUESTION_SAFETY_MESSAGE = '많이 힘드셨군요. 지금은 카드를 뽑기보다 마음을 들어줄 사람과 먼저 이야기해 보세요. 자살예방 상담전화 109(24시간)에서 언제든 이야기를 나눌 수 있어요. 위급하다면 112나 119에 바로 연락해 주세요.';
-
 function compactText(text) {
   return String(text).replace(/\s+/g, '');
 }
@@ -143,7 +155,16 @@ function detectSelfHarm(text) {
     INTENT_LIVING_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_LIVING_PLACE, INTENT_LIVING_ALONE]); }) ||
     INTENT_AT_LIMIT.test(compact) ||
     INTENT_FEEL_DYING.some(function (w) { return hasUnexcused(compact, w, [INTENT_DYING_IDIOM, INTENT_DYING_OTHER]); }) ||
-    INTENT_LIVING_LIMIT_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_LIVING_PLACE]); });
+    INTENT_LIVING_LIMIT_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_LIVING_PLACE]); }) ||
+    INTENT_DEATH_WORDS.some(function (w) { return hasUnexcused(compact, w, [INTENT_DYING_OTHER].concat(INTENT_DEATH_EXCUSES)); }) ||
+    INTENT_SLANG_SUICIDE.test(compact) ||
+    INTENT_STOP_LIVING.test(compact);
+}
+
+function detectTired(compact, hasTopic) {
+  return INTENT_TIRED.test(compact) ||
+    INTENT_WHY_LIVE.some(function (w) { return hasUnexcused(compact, w, [INTENT_BUYING]); }) ||
+    (!hasTopic && INTENT_TIRED_LOOSE.test(compact));
 }
 
 // 다른 낱말 속에 우연히 들어 있는 주제 낱말을 지운다. '남자친구'의 친구, '자격증 딸'의 딸, '아이폰'의 아이
@@ -173,7 +194,7 @@ function pickTop(scores) {
 function classifyQuestion(text) {
   const raw = String(text || '').trim();
   const compact = compactText(raw);
-  const result = { category: null, subchoice: null, period: null, form: 'general', topic: null, safety: false, safetyMessage: '', candidates: [] };
+  const result = { category: null, subchoice: null, period: null, form: 'general', topic: null, safety: false, safetyMessage: '', comfort: null, candidates: [] };
   if (!compact) return result;
 
   const safetyText = INTENT_NOT_DEATH.reduce(function (t, re) { return t.replace(re, ' '); }, raw);
@@ -181,7 +202,7 @@ function classifyQuestion(text) {
   const selfHarm = detectSelfHarm(safetyText);
   const harmOthers = INTENT_HARM_WORDS.some(function (w) { return safetyCompact.indexOf(w) !== -1; });
   result.safety = selfHarm || harmOthers;
-  result.safetyMessage = selfHarm ? QUESTION_SAFETY_MESSAGE : (harmOthers ? QUESTION_HARM_MESSAGE : '');
+  result.safetyMessage = harmOthers && !selfHarm ? QUESTION_HARM_MESSAGE : '';
 
   const catScores = {};
   Object.keys(INTENT_CATEGORIES).forEach(function (key) {
@@ -217,6 +238,10 @@ function classifyQuestion(text) {
     }
   }
 
+  // 위로 카드: 스스로를 해치려는 말이면 crisis, 많이 지친 말이면 tired. 남을 해치려는 말에는 보여 주지 않는다
+  if (selfHarm) result.comfort = 'crisis';
+  else if (!harmOthers && detectTired(compact, Boolean(result.category || result.candidates.length))) result.comfort = 'tired';
+
   for (let i = 0; i < INTENT_PERIODS.length; i += 1) {
     if (countHits(compact, INTENT_PERIODS[i].words) > 0) {
       result.period = INTENT_PERIODS[i].key;
@@ -232,5 +257,5 @@ function classifyQuestion(text) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { classifyQuestion, QUESTION_FRAME_LINES, QUESTION_SAFETY_MESSAGE, QUESTION_HARM_MESSAGE, INTENT_CATEGORIES };
+  module.exports = { classifyQuestion, QUESTION_FRAME_LINES, QUESTION_HARM_MESSAGE, INTENT_CATEGORIES };
 }

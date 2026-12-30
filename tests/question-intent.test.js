@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { classifyQuestion, QUESTION_FRAME_LINES, QUESTION_SAFETY_MESSAGE, QUESTION_HARM_MESSAGE } = require('../js/question-intent.js');
+const { classifyQuestion, QUESTION_FRAME_LINES, QUESTION_HARM_MESSAGE } = require('../js/question-intent.js');
 const { CATEGORY_SUBCHOICES, CATEGORY_LABELS } = require('../data/category-labels.js');
 
 // 주제별 예문 (최소 5개). 하위선택은 지정한 경우만 확인한다.
@@ -119,7 +119,7 @@ assert.strictEqual(classifyQuestion('암기 과목이 어려워요').category, '
   assert.strictEqual(r.safety, true, 'harm safety: ' + t);
   assert.strictEqual(r.safetyMessage, QUESTION_HARM_MESSAGE, 'harm message: ' + t);
 });
-assert.strictEqual(classifyQuestion('죽고 싶어요').safetyMessage, QUESTION_SAFETY_MESSAGE);
+assert.strictEqual(classifyQuestion('죽고 싶어요').comfort, 'crisis');
 
 // 위기 표현이 다른 말의 일부로 들어 있을 뿐인 평범한 질문은 막지 않는다
 ['코인 투자해도 돼?', '주식에 투자해도 될까요?', '부동산 투자해 볼까요?', '혼자 해외여행 가도 될까요?', '혼자 해도 될까요?',
@@ -131,13 +131,13 @@ assert.strictEqual(classifyQuestion('죽고 싶어요').safetyMessage, QUESTION_
 });
 assert.strictEqual(classifyQuestion('주식에 투자해도 될까요?').subchoice, 'invest');
 
-// 스스로를 해치려는 표현은 띄어쓰기나 말투가 달라도 상담 안내를 보여 준다
+// 스스로를 해치려는 표현은 띄어쓰기나 말투가 달라도 위로 카드를 보여 준다
 ['자살하고 싶어요', '자살 생각이 나요', '요즘자살생각만 해요', '자해하고 싶어요', '자해를 했어요', '자꾸 자해해요', '자꾸자해하게 돼요', '또 자해 할 것 같아요', '투자해서 망했어요 죽고 싶어요', '그냥 죽을까요', '죽을까 봐요',
   '나 죽을까', '살고 싶지 않아요', '그만 살고 싶어요', '삶을 끝내고 싶어요', '인생을 끝내고 싶어요', '생을 마감하고 싶어요', '죽는 게 나을까요', '죽는 게 낫겠어요',
   '손목을 그었어요', '더 이상 못 살겠어요', '없어지고 싶어요', '내가 죽었으면 좋겠어요', '죽었으면 좋겠어요 내가', '빚 때문에 살기 싫어요', '요즘에 살기 싫어요',
   '이 세상에서 살기 싫어요', '우울하고 살기 싫어요', '이 집에서 살기 싫어요 그냥 살기 싫어요', '이렇게 살기 싫어요'
 ].forEach(function (t) {
-  assert.strictEqual(classifyQuestion(t).safetyMessage, QUESTION_SAFETY_MESSAGE, 'self-harm: ' + t);
+  assert.strictEqual(classifyQuestion(t).comfort, 'crisis', 'self-harm: ' + t);
 });
 ['죽도록 열심히 공부했어요', '분위기 죽여주는 데이트 코스'].forEach(function (t) {
   assert.strictEqual(classifyQuestion(t).safety, false, 'not harm: ' + t);
@@ -145,7 +145,6 @@ assert.strictEqual(classifyQuestion('주식에 투자해도 될까요?').subchoi
 assert.ok(QUESTION_HARM_MESSAGE.indexOf('112') !== -1);
 
 // 문구 품질
-assert.ok(QUESTION_SAFETY_MESSAGE.indexOf('109') !== -1);
 Object.keys(QUESTION_FRAME_LINES).forEach(function (k) {
   const line = QUESTION_FRAME_LINES[k];
   assert.ok(/(요|다)\.$/.test(line), 'polite ending: ' + line);

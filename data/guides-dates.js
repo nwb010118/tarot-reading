@@ -19,7 +19,7 @@ const GUIDE_DATES = {
   'saju-reading-sections': '2026-12-24',
   'saju-sipseong-guide': '2026-10-01',
   'samjae-2027': '2026-12-23',
-  'sensitive-questions': '2026-10-01',
+  'sensitive-questions': '2026-12-30',
   'son-eomneun-nal-2027': '2026-12-23',
   'tarot-question-examples': '2026-10-01',
   'tarot-reading-journal': '2026-10-01',

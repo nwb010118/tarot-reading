@@ -145,6 +145,9 @@
   const questionInput = document.getElementById('question-input');
   const questionChip = document.getElementById('question-chip');
   const questionSafety = document.getElementById('question-safety');
+  const comfortCard = document.getElementById('comfort-card');
+  let comfortQuestion = ''; // 위로 카드를 보여 준 질문
+  let comfortCardId = null;
   const questionSuggest = document.getElementById('question-suggest');
   const historyOpenButton = document.getElementById('history-open-button');
   const historyModal = document.getElementById('history-modal');
@@ -349,11 +352,45 @@
     questionSuggest.innerHTML = '';
   }
 
+  function showQuestionSafety(intent) {
+    questionSafety.textContent = intent.safetyMessage;
+    questionSafety.classList.toggle('hidden', !intent.safetyMessage);
+  }
+  function hideComfortCard() {
+    comfortQuestion = '';
+    comfortCard.classList.add('hidden');
+    comfortCard.innerHTML = '';
+  }
+  // 힘든 마음을 적은 분께는 운세 대신 위로 카드를 보여 준다. 기록에 남기거나 방문 통계에 세지 않는다.
+  function showComfortCard(kind) {
+    comfortCardId = pickComfortCardId(comfortCardId);
+    const card = deck.find(function (c) { return c.cardId === comfortCardId; });
+    comfortQuestion = questionInput.value.trim();
+    comfortCard.innerHTML = '<p class="comfort-intro">' + escapeHtml(COMFORT_INTRO[kind]) + '</p>' +
+      '<div class="comfort-body"><img src="' + card.image + '" alt="' + escapeHtml(card.name) + ' 카드" width="110" height="189">' +
+      '<div><h3>' + escapeHtml(card.name) + '</h3><p class="comfort-text">' + escapeHtml(COMFORT_TEXTS[comfortCardId]) + '</p></div></div>' +
+      '<button type="button" class="comfort-more">다른 카드도 볼래요</button>' +
+      (kind === 'crisis' ? '<p class="comfort-helpline">' + escapeHtml(COMFORT_HELPLINE) + '</p>' : '');
+    questionChip.classList.add('hidden'); // 카드 안의 첫 문장과 겹친다
+    comfortCard.classList.remove('hidden');
+    comfortCard.querySelector('.comfort-more').addEventListener('click', function () {
+      showComfortCard(kind);
+      comfortCard.querySelector('.comfort-more').focus({ preventScroll: true });
+    });
+  }
+
   function applyQuestionIntent() {
     const text = questionInput.value.trim();
     questionIntent = classifyQuestion(text);
-    questionSafety.textContent = questionIntent.safetyMessage;
-    questionSafety.classList.toggle('hidden', !questionIntent.safety);
+    showQuestionSafety(questionIntent);
+    if (text !== comfortQuestion) hideComfortCard();
+    if (questionIntent.comfort) {
+      questionChip.textContent = '오늘은 운세 대신, 마음을 다독이는 카드를 펼쳐 드릴게요.';
+      questionChip.classList.remove('hidden');
+      hideQuestionSuggest();
+      lastAppliedIntent = '';
+      return;
+    }
     if (!text || questionIntent.safety) {
       questionChip.classList.add('hidden');
       hideQuestionSuggest();
@@ -896,9 +933,13 @@
 
     currentQuestion = questionInput.value.trim();
     questionIntent = currentQuestion ? classifyQuestion(currentQuestion) : null;
+    if (questionIntent && questionIntent.comfort) {
+      showComfortCard(questionIntent.comfort);
+      comfortCard.scrollIntoView({ block: 'start' });
+      return;
+    }
     if (questionIntent && questionIntent.safety) {
-      questionSafety.textContent = questionIntent.safetyMessage;
-      questionSafety.classList.remove('hidden');
+      showQuestionSafety(questionIntent);
       questionSafety.scrollIntoView({ block: 'center' });
       return;
     }
@@ -1870,6 +1911,7 @@
     questionChip.classList.add('hidden');
     hideQuestionSuggest();
     questionSafety.classList.add('hidden');
+    hideComfortCard();
     screenReading.classList.add('hidden');
     screenStart.classList.remove('hidden');
     categoryButtons.forEach(function (b) { b.classList.remove('selected'); });

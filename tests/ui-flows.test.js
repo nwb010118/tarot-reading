@@ -331,14 +331,38 @@ async function main() {
   assert.strictEqual(pick.visible('#question-suggest'), false, 'suggestions disappear after choosing');
   pick.close();
 
-  // 9. 위기 표현: 카드를 뽑지 않고 상담 안내
+  // 9. 위기 표현: 운세 대신 위로 카드를 보여 주고, 맨 아래에 109 한 줄만 둔다(대표님 결정 2026-12-30)
   const safe = await loadApp();
   safe.type('#question-input', '죽고 싶어요');
-  assert.ok(safe.visible('#question-safety'));
-  assert.ok(safe.text('#question-safety').includes('109'));
+  assert.strictEqual(safe.visible('#question-safety'), false);
   safe.click('#draw-button');
   await wait(40);
   assert.strictEqual(safe.q('#screen-reading').classList.contains('hidden'), true, 'no draw on crisis wording');
+  assert.ok(safe.visible('#comfort-card') && safe.q('#comfort-card img') && safe.text('#comfort-card .comfort-text'), 'comfort card');
+  assert.strictEqual(safe.text('#comfort-card .comfort-helpline'), '이야기할 곳이 필요하면 109 (24시간)');
+  assert.ok(safe.q('#comfort-card').lastElementChild.classList.contains('comfort-helpline'), 'helpline is the last line');
+  assert.ok(!/전화|112|119/.test(safe.text('#comfort-card') + safe.text('#question-safety')) && !safe.q('#comfort-card a'), 'no other phone notice or call button');
+  const firstCard = safe.text('#comfort-card h3');
+  safe.click('.comfort-more');
+  assert.notStrictEqual(safe.text('#comfort-card h3'), firstCard, 'another comfort card');
+  assert.ok(safe.q('#comfort-card .comfort-helpline'), 'helpline stays with the next card');
+  assert.ok(!/죽고 싶어요/.test(JSON.stringify(Object.assign({}, safe.window.localStorage))), 'question is not saved');
+  safe.type('#question-input', '왜 사는지 모르겠어요');
+  assert.strictEqual(safe.visible('#comfort-card'), false, 'card leaves when the question changes');
+  assert.strictEqual(safe.visible('#question-safety'), false);
+  safe.click('#draw-button');
+  await wait(40);
+  assert.strictEqual(safe.q('#screen-reading').classList.contains('hidden'), true, 'no fortune for tired wording');
+  assert.ok(safe.visible('#comfort-card') && !/전화|109/.test(safe.text('#comfort-card')));
+  safe.type('#question-input', '그 사람을 해치고 싶어요');
+  safe.click('#draw-button');
+  await wait(40);
+  assert.strictEqual(safe.visible('#comfort-card'), false, 'no comfort card for harm to others');
+  assert.ok(safe.text('#question-safety').includes('112'));
+  safe.type('#question-input', '이직해도 될까요?');
+  safe.click('#draw-button');
+  await wait(40);
+  assert.strictEqual(safe.q('#screen-reading').classList.contains('hidden'), false, 'ordinary question draws as before');
   safe.close();
 
   // 10. 확인일이 지난 약속은 홈에서 묻는다

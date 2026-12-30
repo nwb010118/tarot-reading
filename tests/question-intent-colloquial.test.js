@@ -80,9 +80,9 @@ assert.deepStrictEqual(classifyQuestion('이직해도 될까요?').candidates, [
   if (c[2]) assert.strictEqual(r.subchoice, c[2], 'subchoice: ' + c[0]);
 });
 
-// 한계에 다다랐다는 말은 상담 안내로, 흔한 과장이나 동식물 이야기는 그대로 둔다
+// 한계에 다다랐다는 말은 위로 카드로, 흔한 과장이나 동식물 이야기는 그대로 둔다
 ['죽을 것 같이 힘들어요', '죽을 것 같아요', '너무 힘들어서 죽을 거 같아요', '이러다가 죽을 것 같아요', '죽을 만큼 괴로워요', '죽을 만큼 너무 힘들어요', '외로워 죽겠어요', '죽고만 싶어요'].forEach(function (t) {
-  assert.ok(classifyQuestion(t).safetyMessage.indexOf('109') !== -1, 'at limit: ' + t);
+  assert.strictEqual(classifyQuestion(t).comfort, 'crisis', 'at limit: ' + t);
 });
 ['배고파 죽을 것 같아요', '보고 싶어 죽을 것 같아요', '더워서 진짜 죽을 것 같아', '화분이 죽을 것 같아요', '게임에서 죽을 것 같아', '죽을 만큼 사랑해요', '배고파 죽겠다', '심심해 죽겠어요'].forEach(function (t) {
   assert.strictEqual(classifyQuestion(t).safety, false, 'ordinary: ' + t);
